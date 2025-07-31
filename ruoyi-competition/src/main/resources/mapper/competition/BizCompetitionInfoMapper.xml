@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.BizCompetitionInfoMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.BizCompetitionInfo" id="BizCompetitionInfoResult">
+        <result property="id" column="id"/>
+        <result property="competitionName" column="competition_name"/>
+        <result property="typeId" column="type_id"/>
+        <result property="typeName" column="type_name"/>
+        <result property="teamUnit" column="team_unit"/>
+        <result property="teamNum" column="team_num"/>
+        <result property="publishScopeId" column="publish_scope_id"/>
+        <result property="publishScopeName" column="publish_scope_name"/>
+        <result property="competitionSummary" column="competition_summary"/>
+        <result property="rules" column="rules"/>
+        <result property="eventIntroduction" column="event_introduction"/>
+        <result property="scoringCriteria" column="scoring_criteria"/>
+        <result property="registrationStartTime" column="registration_start_time"/>
+        <result property="registrationEndTime" column="registration_end_time"/>
+        <result property="submitStartTime" column="submit_start_time"/>
+        <result property="submitEndTime" column="submit_end_time"/>
+        <result property="publishResultStartTime" column="publish_result_start_time"/>
+        <result property="publishResultEndTime" column="publish_result_end_time"/>
+        <result property="coverOssUrl" column="cover_oss_url"/>
+        <result property="dataOssUrl" column="data_oss_url"/>
+        <result property="datasetOssUrl" column="dataset_oss_url"/>
+        <result property="submitSourceCode" column="submit_source_code"/>
+        <result property="sourceCodeSubmissionInstructions" column="source_code_submission_instructions"/>
+        <result property="submitCompetitionInformation" column="submit_competition_information"/>
+        <result property="submittingCompetitionInformationInstructions" column="submitting_competition_information_instructions"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+
+</mapper>

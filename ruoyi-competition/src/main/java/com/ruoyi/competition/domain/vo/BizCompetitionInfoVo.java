@@ -1,0 +1,183 @@
+package com.ruoyi.competition.domain.vo;
+
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.annotation.ExcelDictFormat;
+import com.ruoyi.common.convert.ExcelDictConvert;
+import lombok.Data;
+import java.util.Date;
+
+import java.io.Serializable;
+
+/**
+ * 赛事信息视图对象 biz_competition_info
+ *
+ * @author ruoyi
+ * @date 2025-07-31
+ */
+@Data
+@ExcelIgnoreUnannotated
+public class BizCompetitionInfoVo implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @ExcelProperty(value = "主键")
+    private Long id;
+
+    /**
+     * 赛事名称
+     */
+    @ExcelProperty(value = "赛事名称")
+    private String competitionName;
+
+    /**
+     * 赛事类型ID
+     */
+    @ExcelProperty(value = "赛事类型ID")
+    private Long typeId;
+
+    /**
+     * 赛事类型名称
+     */
+    @ExcelProperty(value = "赛事类型名称")
+    private String typeName;
+
+    /**
+     * 队伍人数单位
+     */
+    @ExcelProperty(value = "队伍人数单位")
+    private String teamUnit;
+
+    /**
+     * 队伍人数
+     */
+    @ExcelProperty(value = "队伍人数")
+    private Long teamNum;
+
+    /**
+     * 发布范围ID
+     */
+    @ExcelProperty(value = "发布范围ID")
+    private Long publishScopeId;
+
+    /**
+     * 发布范围
+     */
+    @ExcelProperty(value = "发布范围")
+    private String publishScopeName;
+
+    /**
+     * 赛事概要
+     */
+    @ExcelProperty(value = "赛事概要")
+    private String competitionSummary;
+
+    /**
+     * 赛事规则
+     */
+    @ExcelProperty(value = "赛事规则")
+    private String rules;
+
+    /**
+     * 赛事介绍
+     */
+    @ExcelProperty(value = "赛事介绍")
+    private String eventIntroduction;
+
+    /**
+     * 评分标准
+     */
+    @ExcelProperty(value = "评分标准")
+    private String scoringCriteria;
+
+    /**
+     * 报名开始时间
+     */
+    @ExcelProperty(value = "报名开始时间")
+    private Date registrationStartTime;
+
+    /**
+     * 报名结束时间
+     */
+    @ExcelProperty(value = "报名结束时间")
+    private Date registrationEndTime;
+
+    /**
+     * 作品提交开始时间
+     */
+    @ExcelProperty(value = "作品提交开始时间")
+    private Date submitStartTime;
+
+    /**
+     * 作品提交结束时间
+     */
+    @ExcelProperty(value = "作品提交结束时间")
+    private Date submitEndTime;
+
+    /**
+     * 结果公示开始时间
+     */
+    @ExcelProperty(value = "结果公示开始时间")
+    private Date publishResultStartTime;
+
+    /**
+     * 结果公示结束时间
+     */
+    @ExcelProperty(value = "结果公示结束时间")
+    private Date publishResultEndTime;
+
+    /**
+     * 赛事封面
+     */
+    @ExcelProperty(value = "赛事封面")
+    private String coverOssUrl;
+
+    /**
+     * 赛事资料
+     */
+    @ExcelProperty(value = "赛事资料")
+    private String dataOssUrl;
+
+    /**
+     * 数据集
+     */
+    @ExcelProperty(value = "数据集")
+    private String datasetOssUrl;
+
+    /**
+     * 是否提交源码 0不提交 1需要提交
+     */
+    @ExcelProperty(value = "是否提交源码 0不提交 1需要提交")
+    private Long submitSourceCode;
+
+    /**
+     * 源码提交说明
+     */
+    @ExcelProperty(value = "源码提交说明")
+    private String sourceCodeSubmissionInstructions;
+
+    /**
+     * 是否提交参赛信息 0不提交 1需要提交
+     */
+    @ExcelProperty(value = "是否提交参赛信息 0不提交 1需要提交")
+    private Long submitCompetitionInformation;
+
+    /**
+     * 参赛信息提交说明
+     */
+    @ExcelProperty(value = "参赛信息提交说明")
+    private String submittingCompetitionInformationInstructions;
+
+    /**
+     * 状态
+     */
+    @ExcelProperty(value = "状态")
+    private Long status;
+
+
+}

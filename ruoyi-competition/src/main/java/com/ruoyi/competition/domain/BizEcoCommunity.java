@@ -1,0 +1,62 @@
+package com.ruoyi.competition.domain;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import java.io.Serializable;
+import java.util.Date;
+import java.math.BigDecimal;
+
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 生态社区对象 biz_eco_community
+ *
+ * @author ruoyi
+ * @date 2025-07-31
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("biz_eco_community")
+public class BizEcoCommunity extends BaseEntity {
+
+    private static final long serialVersionUID=1L;
+
+    /**
+     * ID
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
+    /**
+     * 评论人
+     */
+    private Long commentUserId;
+    /**
+     * 是否删除
+     */
+    @TableLogic
+    private Long delFlag;
+    /**
+     * 评论时间
+     */
+    private Date commentTime;
+    /**
+     * 评论内容
+     */
+    private String commentContent;
+    /**
+     * 点赞人数
+     */
+    private Long likeNum;
+    /**
+     * 关联上级评论ID
+     */
+    private Long relCommentId;
+
+}

@@ -1,0 +1,62 @@
+package com.ruoyi.competition.domain;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import java.io.Serializable;
+import java.util.Date;
+import java.math.BigDecimal;
+
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 赛事新闻对象 biz_news
+ *
+ * @author ruoyi
+ * @date 2025-07-30
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("biz_news")
+public class BizNews extends BaseEntity {
+
+    private static final long serialVersionUID=1L;
+
+    /**
+     * ID
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+    /**
+     * 新闻名称
+     */
+    private String newsName;
+    /**
+     * 所属赛事ID
+     */
+    private Long belongCompetitionId;
+    /**
+     * 所属赛事名称
+     */
+    private String belongCompetitionName;
+    /**
+     * 浏览量
+     */
+    private Long viewNum;
+    /**
+     * 发布时间
+     */
+    private Date publishTime;
+    /**
+     * 状态 0发布中 1已废弃
+     */
+    private Long status;
+    /**
+     * 删除标志 0未删除 1删除
+     */
+    @TableLogic
+    private Long delFlag;
+
+}

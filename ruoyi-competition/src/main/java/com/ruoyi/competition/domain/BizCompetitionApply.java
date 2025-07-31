@@ -1,0 +1,48 @@
+package com.ruoyi.competition.domain;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import java.io.Serializable;
+import java.util.Date;
+import java.math.BigDecimal;
+
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 参赛报名对象 biz_competition_apply
+ *
+ * @author ruoyi
+ * @date 2025-07-31
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("biz_competition_apply")
+public class BizCompetitionApply extends BaseEntity {
+
+    private static final long serialVersionUID=1L;
+
+    /**
+     * ID
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+    /**
+     * 团队ID
+     */
+    private Long teamId;
+    /**
+     * 用户ID
+     */
+    private Long userId;
+    /**
+     * 是否删除
+     */
+    @TableLogic
+    private Long delFlag;
+    /**
+     * 用户类型 0个人 1团队
+     */
+    private Long userType;
+
+}

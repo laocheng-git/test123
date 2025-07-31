@@ -1,0 +1,49 @@
+package com.ruoyi.competition.service;
+
+import com.ruoyi.competition.domain.BizEcoCommunity;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
+import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.domain.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 生态社区Service接口
+ *
+ * @author ruoyi
+ * @date 2025-07-31
+ */
+public interface IBizEcoCommunityService {
+
+    /**
+     * 查询生态社区
+     */
+    BizEcoCommunityVo queryById(Long id);
+
+    /**
+     * 查询生态社区列表
+     */
+    TableDataInfo<BizEcoCommunityVo> queryPageList(BizEcoCommunityBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询生态社区列表
+     */
+    List<BizEcoCommunityVo> queryList(BizEcoCommunityBo bo);
+
+    /**
+     * 新增生态社区
+     */
+    Boolean insertByBo(BizEcoCommunityBo bo);
+
+    /**
+     * 修改生态社区
+     */
+    Boolean updateByBo(BizEcoCommunityBo bo);
+
+    /**
+     * 校验并批量删除生态社区信息
+     */
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+}

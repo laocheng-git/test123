@@ -1,0 +1,49 @@
+package com.ruoyi.competition.service;
+
+import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.domain.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 赛事信息Service接口
+ *
+ * @author ruoyi
+ * @date 2025-07-31
+ */
+public interface IBizCompetitionInfoService {
+
+    /**
+     * 查询赛事信息
+     */
+    BizCompetitionInfoVo queryById(Long id);
+
+    /**
+     * 查询赛事信息列表
+     */
+    TableDataInfo<BizCompetitionInfoVo> queryPageList(BizCompetitionInfoBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询赛事信息列表
+     */
+    List<BizCompetitionInfoVo> queryList(BizCompetitionInfoBo bo);
+
+    /**
+     * 新增赛事信息
+     */
+    Boolean insertByBo(BizCompetitionInfoBo bo);
+
+    /**
+     * 修改赛事信息
+     */
+    Boolean updateByBo(BizCompetitionInfoBo bo);
+
+    /**
+     * 校验并批量删除赛事信息信息
+     */
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+}

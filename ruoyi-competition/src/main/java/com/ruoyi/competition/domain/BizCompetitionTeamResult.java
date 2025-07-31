@@ -1,0 +1,54 @@
+package com.ruoyi.competition.domain;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import java.io.Serializable;
+import java.util.Date;
+import java.math.BigDecimal;
+
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 赛事团队结果对象 biz_competition_team_result
+ *
+ * @author ruoyi
+ * @date 2025-07-31
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("biz_competition_team_result")
+public class BizCompetitionTeamResult extends BaseEntity {
+
+    private static final long serialVersionUID=1L;
+
+    /**
+     * ID
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+    /**
+     * 团队ID
+     */
+    private String teamId;
+    /**
+     * 是否删除
+     */
+    @TableLogic
+    private Long delFlag;
+    /**
+     * 提交时间
+     */
+    private Date submitTime;
+    /**
+     * 模型编码
+     */
+    private String modelCode;
+    /**
+     * 最高得分
+     */
+    private Long topScore;
+
+}
