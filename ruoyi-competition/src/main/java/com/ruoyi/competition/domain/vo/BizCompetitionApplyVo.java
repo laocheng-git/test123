@@ -45,5 +45,20 @@ public class BizCompetitionApplyVo implements Serializable {
     @ExcelProperty(value = "用户类型 0个人 1团队")
     private Long userType;
 
-
+    /**
+     * 状态 0待审核 1通过 2驳回
+     */
+    private Long status;
+    /**
+     * 申请时间
+     */
+    private Date applyTime;
+    /**
+     * 审核状态
+     */
+    private Long applyStatus;
+    /**
+     * 申请人ID
+     */
+    private Long applyUserId;
 }

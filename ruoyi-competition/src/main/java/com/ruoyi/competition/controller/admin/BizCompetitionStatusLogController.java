@@ -48,6 +48,16 @@ public class BizCompetitionStatusLogController extends BaseController {
         return iBizCompetitionStatusLogService.queryPageList(bo, pageQuery);
     }
 
+
+    /**
+     * 查询赛事状态追踪列表 不分页
+     */
+    @SaCheckPermission("competition:competitionStatusLog:list")
+    @GetMapping("/queryList")
+    public R<List<BizCompetitionStatusLogVo>> queryList(BizCompetitionStatusLogBo bo) {
+        return R.ok(iBizCompetitionStatusLogService.queryList(bo));
+    }
+
     /**
      * 导出赛事状态追踪列表
      */

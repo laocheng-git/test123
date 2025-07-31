@@ -1,0 +1,48 @@
+package com.ruoyi.competition.domain.vo;
+
+import lombok.Data;
+import java.util.Date;
+import java.util.List;
+
+@Data
+public class ApiCommunityTreeVo {
+
+    /**
+     * 评论ID
+     */
+    private Long id;
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
+
+    /**
+     * 评论人
+     */
+    private Long commentUserId;
+
+    /**
+     * 评论时间
+     */
+    private Date commentTime;
+
+    /**
+     * 评论内容
+     */
+    private String commentContent;
+
+    /**
+     * 点赞人数
+     */
+    private Long likeNum;
+
+    /**
+     * 评论人数
+     */
+    private Long commentNum;
+
+    /**
+     * 子评论列表
+     */
+    private List<BizEcoCommunityVo> childrenList;
+}

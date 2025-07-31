@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
@@ -104,5 +106,28 @@ public class BizCompetitionApplyController extends BaseController {
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(iBizCompetitionApplyService.deleteWithValidByIds(Arrays.asList(ids), true));
+    }
+
+    /**
+     * 审核通过
+     */
+    @SaCheckPermission("competition:competitionApply:approval")
+    @Log(title = "赛事报名审核通过", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/approvalPass")
+    public R<Void> approvalPass(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoApplyApprovalBo bo) {
+        return toAjax(iBizCompetitionApplyService.approvalPass(bo));
+    }
+
+
+    /**
+     * 审核驳回
+     */
+    @SaCheckPermission("competition:competitionApply:approval")
+    @Log(title = "赛事报名审核驳回", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/approvalReject")
+    public R<Void> approvalReject(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoApplyApprovalBo bo) {
+        return toAjax(iBizCompetitionApplyService.approvalReject(bo));
     }
 }

@@ -64,6 +64,4 @@ public class BizCompetitionTeamApplyVo implements Serializable {
      */
     @ExcelProperty(value = "申请人ID")
     private Long applyUserId;
-
-
 }

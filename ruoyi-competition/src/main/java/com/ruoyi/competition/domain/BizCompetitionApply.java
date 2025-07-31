@@ -44,5 +44,20 @@ public class BizCompetitionApply extends BaseEntity {
      * 用户类型 0个人 1团队
      */
     private Long userType;
-
+    /**
+     * 审核人ID
+     */
+    private Long approvalUserId;
+    /**
+     * 申请时间
+     */
+    private Date applyTime;
+    /**
+     * 审核状态
+     */
+    private Long approvalStatus;
+    /**
+     * 审核意见
+     */
+    private String approvalOpinion;
 }

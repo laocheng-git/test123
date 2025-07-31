@@ -16,7 +16,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="status" column="status"/>
         <result property="applyTime" column="apply_time"/>
         <result property="applyStatus" column="apply_status"/>
-        <result property="applyUserId" column="apply_user_id"/>
     </resultMap>
 
 

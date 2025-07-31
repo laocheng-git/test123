@@ -57,6 +57,10 @@ public class BizEcoCommunity extends BaseEntity {
     /**
      * 关联上级评论ID
      */
-    private Long relCommentId;
+    private Long parentId;
+    /**
+     * 层级
+     */
+    private Long levelNum;
 
 }

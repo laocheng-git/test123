@@ -171,13 +171,55 @@ public class BizCompetitionInfoBo extends BaseEntity {
      * 参赛信息提交说明
      */
     @NotBlank(message = "参赛信息提交说明不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String submittingCompetitionInformationInstructions;
+    private String submitCompetitionInformationInstructions;
 
     /**
      * 状态
      */
-//    @NotNull(message = "状态不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "状态不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long status;
+
+    /**
+     * 审核状态
+     */
+    @NotNull(message = "审核状态不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long approvalStatus;
+
+    /**
+     * 申请人ID
+     */
+    @NotNull(message = "申请人ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long applyUserId;
+
+    /**
+     * 赛事模式ID
+     */
+    @NotNull(message = "赛事模式ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long modelTypeId;
+
+    /**
+     * 赛事模式名称
+     */
+    @NotBlank(message = "赛事模式名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String modelTypeName;
+
+    /**
+     * 关联需求ID
+     */
+    @NotNull(message = "关联需求ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long needId;
+
+    /**
+     * 关联需求名称
+     */
+    @NotBlank(message = "关联需求名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String needName;
+
+    /**
+     * 标准集
+     */
+    @NotBlank(message = "标准集不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String standardOssUrl;
 
 
 }

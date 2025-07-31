@@ -16,7 +16,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="commentTime" column="comment_time"/>
         <result property="commentContent" column="comment_content"/>
         <result property="likeNum" column="like_num"/>
-        <result property="relCommentId" column="rel_comment_id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="levelNum" column="level_num"/>
     </resultMap>
 
 

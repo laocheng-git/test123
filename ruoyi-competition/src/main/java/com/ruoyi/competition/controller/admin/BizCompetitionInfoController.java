@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
@@ -108,8 +110,38 @@ public class BizCompetitionInfoController extends BaseController {
         return toAjax(iBizCompetitionInfoService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
 
-    // todo:审核通过
+
+    /**
+     * 审核通过
+     */
+    @SaCheckPermission("competition:competitionInfo:approval")
+    @Log(title = "赛事信息审核通过", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/approvalPass")
+    public R<Void> approvalPass(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoApprovalBo bo) {
+        return toAjax(iBizCompetitionInfoService.approvalPass(bo));
+    }
 
 
-    // todo:审核驳回
+    /**
+     * 审核驳回
+     */
+    @SaCheckPermission("competition:competitionInfo:approval")
+    @Log(title = "赛事信息审核驳回", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/approvalReject")
+    public R<Void> approvalReject(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoApprovalBo bo) {
+        return toAjax(iBizCompetitionInfoService.approvalReject(bo));
+    }
+
+    /**
+     * 废弃赛事
+     */
+    @SaCheckPermission("competition:competitionInfo:invalid")
+    @Log(title = "废弃赛事", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/invalid")
+    public R<Void> invalid(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoInvalidBo bo) {
+        return toAjax(iBizCompetitionInfoService.invalid(bo));
+    }
 }

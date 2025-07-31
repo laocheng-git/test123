@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service;
 
 import com.ruoyi.competition.domain.BizCompetitionApply;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionApplyVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionApplyBo;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -46,4 +47,8 @@ public interface IBizCompetitionApplyService {
      * 校验并批量删除参赛报名信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean approvalPass(BizCompetitionInfoApplyApprovalBo bo);
+
+    Boolean approvalReject(BizCompetitionInfoApplyApprovalBo bo);
 }

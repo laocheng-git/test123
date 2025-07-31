@@ -1,0 +1,63 @@
+package com.ruoyi.competition.domain.bo;
+
+import lombok.Data;
+
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+
+@Data
+public class ApiCommentReqBo {
+
+    @Data
+    public static class AddCommentBo {
+
+        /**
+         * 赛事ID
+         */
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+
+        /**
+         * 评论内容
+         */
+        @NotEmpty(message = "评论内容不能为空")
+        private String content;
+
+        /**
+         * 父级评论ID
+         */
+        private Long parentId;
+    }
+
+    @Data
+    public static class CollectCommentBo {
+
+        /**
+         * 赛事ID
+         */
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+
+        /**
+         * 评论内容
+         */
+        @NotNull(message = "评论ID不能为空")
+        private Long id;
+    }
+
+    @Data
+    public static class LikeCommentBo {
+
+        /**
+         * 赛事ID
+         */
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+
+        /**
+         * 评论内容
+         */
+        @NotNull(message = "评论ID不能为空")
+        private Long id;
+    }
+}

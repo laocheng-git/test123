@@ -59,7 +59,6 @@ public class BizCompetitionStatusLogServiceImpl implements IBizCompetitionStatus
     }
 
     private LambdaQueryWrapper<BizCompetitionStatusLog> buildQueryWrapper(BizCompetitionStatusLogBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionStatusLog> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getCompetitionId() != null, BizCompetitionStatusLog::getCompetitionId, bo.getCompetitionId());
         lqw.eq(bo.getStatusId() != null, BizCompetitionStatusLog::getStatusId, bo.getStatusId());
@@ -69,6 +68,8 @@ public class BizCompetitionStatusLogServiceImpl implements IBizCompetitionStatus
         lqw.eq(bo.getOperateTime() != null, BizCompetitionStatusLog::getOperateTime, bo.getOperateTime());
         lqw.eq(StringUtils.isNotBlank(bo.getAuditResult()), BizCompetitionStatusLog::getAuditResult, bo.getAuditResult());
         lqw.eq(StringUtils.isNotBlank(bo.getAuditOpinion()), BizCompetitionStatusLog::getAuditOpinion, bo.getAuditOpinion());
+
+        lqw.orderByAsc(BizCompetitionStatusLog::getCreateTime);
         return lqw;
     }
 

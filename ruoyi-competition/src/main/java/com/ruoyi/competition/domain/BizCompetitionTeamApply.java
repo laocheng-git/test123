@@ -58,5 +58,4 @@ public class BizCompetitionTeamApply extends BaseEntity {
      * 申请人ID
      */
     private Long applyUserId;
-
 }

@@ -63,7 +63,12 @@ public class BizEcoCommunityBo extends BaseEntity {
      * 关联上级评论ID
      */
     @NotNull(message = "关联上级评论ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long relCommentId;
+    private Long parentId;
+
+    /**
+     * 层级数
+     */
+    private Long levelNum;
 
 
 }

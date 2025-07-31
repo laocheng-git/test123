@@ -1,12 +1,21 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.BizCompetitionStatusLog;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
+import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
+import com.ruoyi.competition.enums.CompetitionLogStatusEnum;
+import com.ruoyi.competition.enums.DelFlagEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCompetitionApplyBo;
@@ -15,6 +24,7 @@ import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -107,5 +117,47 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public Boolean approvalPass(BizCompetitionInfoApplyApprovalBo bo) {
+        BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(bo.getId());
+        if (bizCompetitionApply == null) {
+            throw new RuntimeException("赛事报名信息不存在");
+        }
+
+
+        BizCompetitionApply update = new BizCompetitionApply();
+        update.setId(bo.getId());
+        update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
+        update.setApprovalUserId(LoginHelper.getUserId());
+        update.setApprovalOpinion(bo.getOpinion());
+        update.setApplyTime(new Date());
+        update.setUpdateBy(LoginHelper.getUsername());
+        update.setUpdateTime(new Date());
+        return baseMapper.updateById(update)>0;
+
+        // todo:发送消息提醒
+    }
+
+    @Override
+    public Boolean approvalReject(BizCompetitionInfoApplyApprovalBo bo) {
+        BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(bo.getId());
+        if (bizCompetitionApply == null) {
+            throw new RuntimeException("赛事报名信息不存在");
+        }
+
+
+        BizCompetitionApply update = new BizCompetitionApply();
+        update.setId(bo.getId());
+        update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode());
+        update.setApprovalUserId(LoginHelper.getUserId());
+        update.setApprovalOpinion(bo.getOpinion());
+        update.setApplyTime(new Date());
+        update.setUpdateBy(LoginHelper.getUsername());
+        update.setUpdateTime(new Date());
+        return baseMapper.updateById(update)>0;
+
+        // todo:发送消息提醒
     }
 }

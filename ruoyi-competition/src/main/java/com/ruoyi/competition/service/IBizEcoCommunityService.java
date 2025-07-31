@@ -1,6 +1,9 @@
 package com.ruoyi.competition.service;
 
+import com.ruoyi.common.core.domain.R;
 import com.ruoyi.competition.domain.BizEcoCommunity;
+import com.ruoyi.competition.domain.bo.ApiCommentReqBo;
+import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -46,4 +49,16 @@ public interface IBizEcoCommunityService {
      * 校验并批量删除生态社区信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    TableDataInfo<ApiCommunityTreeVo> treeList(Long competitionId, PageQuery pageQuery);
+
+    Boolean addComment(ApiCommentReqBo.AddCommentBo bo);
+
+    Boolean collectComment(ApiCommentReqBo.CollectCommentBo bo);
+
+    Boolean likeComment(ApiCommentReqBo.LikeCommentBo bo);
+
+    Boolean cancelCollectComment(ApiCommentReqBo.CollectCommentBo bo);
+
+    Boolean cancelLikeComment(ApiCommentReqBo.LikeCommentBo bo);
 }

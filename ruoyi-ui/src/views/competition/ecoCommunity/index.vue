@@ -33,9 +33,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="关联上级评论ID" prop="relCommentId">
+      <el-form-item label="关联上级评论ID" prop="parentId">
         <el-input
-          v-model="queryParams.relCommentId"
+          v-model="queryParams.parentId"
           placeholder="请输入关联上级评论ID"
           clearable
           @keyup.enter.native="handleQuery"
@@ -105,7 +105,7 @@
       </el-table-column>
       <el-table-column label="评论内容" align="center" prop="commentContent" />
       <el-table-column label="点赞人数" align="center" prop="likeNum" />
-      <el-table-column label="关联上级评论ID" align="center" prop="relCommentId" />
+      <el-table-column label="关联上级评论ID" align="center" prop="parentId" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -157,8 +157,8 @@
         <el-form-item label="点赞人数" prop="likeNum">
           <el-input v-model="form.likeNum" placeholder="请输入点赞人数" />
         </el-form-item>
-        <el-form-item label="关联上级评论ID" prop="relCommentId">
-          <el-input v-model="form.relCommentId" placeholder="请输入关联上级评论ID" />
+        <el-form-item label="关联上级评论ID" prop="parentId">
+          <el-input v-model="form.parentId" placeholder="请输入关联上级评论ID" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -205,7 +205,7 @@ export default {
         commentTime: undefined,
         commentContent: undefined,
         likeNum: undefined,
-        relCommentId: undefined
+        parentId: undefined
       },
       // 表单参数
       form: {},
@@ -229,7 +229,7 @@ export default {
         likeNum: [
           { required: true, message: "点赞人数不能为空", trigger: "blur" }
         ],
-        relCommentId: [
+        parentId: [
           { required: true, message: "关联上级评论ID不能为空", trigger: "blur" }
         ]
       }
@@ -267,7 +267,7 @@ export default {
         commentTime: undefined,
         commentContent: undefined,
         likeNum: undefined,
-        relCommentId: undefined
+        parentId: undefined
       };
       this.resetForm("form");
     },

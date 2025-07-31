@@ -45,5 +45,24 @@ public class BizCompetitionApplyBo extends BaseEntity {
     @NotNull(message = "用户类型 0个人 1团队不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long userType;
 
-
+    /**
+     * 申请人ID
+     */
+    private Long applyUserId;
+    /**
+     * 审核人ID
+     */
+    private Long approvalUserId;
+    /**
+     * 申请时间
+     */
+    private Date applyTime;
+    /**
+     * 审核状态
+     */
+    private Long approvalStatus;
+    /**
+     * 审核意见
+     */
+    private String approvalOpinion;
 }

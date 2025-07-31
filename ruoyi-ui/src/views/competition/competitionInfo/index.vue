@@ -185,9 +185,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="参赛信息提交说明" prop="submittingCompetitionInformationInstructions">
+      <el-form-item label="参赛信息提交说明" prop="submitCompetitionInformationInstructions">
         <el-input
-          v-model="queryParams.submittingCompetitionInformationInstructions"
+          v-model="queryParams.submitCompetitionInformationInstructions"
           placeholder="请输入参赛信息提交说明"
           clearable
           @keyup.enter.native="handleQuery"
@@ -295,7 +295,7 @@
       <el-table-column label="是否提交源码 0不提交 1需要提交" align="center" prop="submitSourceCode" />
       <el-table-column label="源码提交说明" align="center" prop="sourceCodeSubmissionInstructions" />
       <el-table-column label="是否提交参赛信息 0不提交 1需要提交" align="center" prop="submitCompetitionInformation" />
-      <el-table-column label="参赛信息提交说明" align="center" prop="submittingCompetitionInformationInstructions" />
+      <el-table-column label="参赛信息提交说明" align="center" prop="submitCompetitionInformationInstructions" />
       <el-table-column label="状态" align="center" prop="status" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -427,8 +427,8 @@
         <el-form-item label="是否提交参赛信息 0不提交 1需要提交" prop="submitCompetitionInformation">
           <el-input v-model="form.submitCompetitionInformation" placeholder="请输入是否提交参赛信息 0不提交 1需要提交" />
         </el-form-item>
-        <el-form-item label="参赛信息提交说明" prop="submittingCompetitionInformationInstructions">
-          <el-input v-model="form.submittingCompetitionInformationInstructions" type="textarea" placeholder="请输入内容" />
+        <el-form-item label="参赛信息提交说明" prop="submitCompetitionInformationInstructions">
+          <el-input v-model="form.submitCompetitionInformationInstructions" type="textarea" placeholder="请输入内容" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -493,7 +493,7 @@ export default {
         submitSourceCode: undefined,
         sourceCodeSubmissionInstructions: undefined,
         submitCompetitionInformation: undefined,
-        submittingCompetitionInformationInstructions: undefined,
+        submitCompetitionInformationInstructions: undefined,
         status: undefined
       },
       // 表单参数
@@ -572,7 +572,7 @@ export default {
         submitCompetitionInformation: [
           { required: true, message: "是否提交参赛信息 0不提交 1需要提交不能为空", trigger: "blur" }
         ],
-        submittingCompetitionInformationInstructions: [
+        submitCompetitionInformationInstructions: [
           { required: true, message: "参赛信息提交说明不能为空", trigger: "blur" }
         ],
         status: [
@@ -626,7 +626,7 @@ export default {
         submitSourceCode: undefined,
         sourceCodeSubmissionInstructions: undefined,
         submitCompetitionInformation: undefined,
-        submittingCompetitionInformationInstructions: undefined,
+        submitCompetitionInformationInstructions: undefined,
         createBy: undefined,
         updateBy: undefined,
         createTime: undefined,

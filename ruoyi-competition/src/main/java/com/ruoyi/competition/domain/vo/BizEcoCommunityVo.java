@@ -63,7 +63,10 @@ public class BizEcoCommunityVo implements Serializable {
      * 关联上级评论ID
      */
     @ExcelProperty(value = "关联上级评论ID")
-    private Long relCommentId;
+    private Long parentId;
 
-
+    /**
+     * 评论层级
+     */
+    private Long levelNum;
 }

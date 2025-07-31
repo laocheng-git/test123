@@ -27,7 +27,7 @@ public class BizCompetitionInfo extends BaseEntity {
     /**
      * 主键
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id")
     private Long id;
     /**
      * 赛事名称
@@ -124,7 +124,7 @@ public class BizCompetitionInfo extends BaseEntity {
     /**
      * 参赛信息提交说明
      */
-    private String submittingCompetitionInformationInstructions;
+    private String submitCompetitionInformationInstructions;
     /**
      * 删除标记
      */
@@ -134,14 +134,33 @@ public class BizCompetitionInfo extends BaseEntity {
      * 状态
      */
     private Long status;
-
     /**
      * 审核状态
      */
     private Long approvalStatus;
     /**
-     * 申请用户ID
+     * 申请人ID
      */
     private Long applyUserId;
+    /**
+     * 赛事模式ID
+     */
+    private Long modelTypeId;
+    /**
+     * 赛事模式名称
+     */
+    private String modelTypeName;
+    /**
+     * 关联需求ID
+     */
+    private Long needId;
+    /**
+     * 关联需求名称
+     */
+    private String needName;
+    /**
+     * 标准集
+     */
+    private String standardOssUrl;
 
 }

@@ -1,11 +1,12 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.bo.ApiCompetiontionInfoBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
-
 import java.util.Collection;
 import java.util.List;
 
@@ -46,4 +47,12 @@ public interface IBizCompetitionInfoService {
      * 校验并批量删除赛事信息信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean approvalPass(BizCompetitionInfoApprovalBo bo);
+
+    Boolean approvalReject(BizCompetitionInfoApprovalBo bo);
+
+    Boolean invalid(BizCompetitionInfoInvalidBo bo);
+
+    List<BizCompetitionInfoVo> queryApiList(ApiCompetiontionInfoBo bo);
 }

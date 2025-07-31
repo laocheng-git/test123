@@ -171,13 +171,55 @@ public class BizCompetitionInfoVo implements Serializable {
      * 参赛信息提交说明
      */
     @ExcelProperty(value = "参赛信息提交说明")
-    private String submittingCompetitionInformationInstructions;
+    private String submitCompetitionInformationInstructions;
 
     /**
      * 状态
      */
     @ExcelProperty(value = "状态")
     private Long status;
+
+    /**
+     * 审核状态
+     */
+    @ExcelProperty(value = "审核状态")
+    private Long approvalStatus;
+
+    /**
+     * 申请人ID
+     */
+    @ExcelProperty(value = "申请人ID")
+    private Long applyUserId;
+
+    /**
+     * 赛事模式ID
+     */
+    @ExcelProperty(value = "赛事模式ID")
+    private Long modelTypeId;
+
+    /**
+     * 赛事模式名称
+     */
+    @ExcelProperty(value = "赛事模式名称")
+    private String modelTypeName;
+
+    /**
+     * 关联需求ID
+     */
+    @ExcelProperty(value = "关联需求ID")
+    private Long needId;
+
+    /**
+     * 关联需求名称
+     */
+    @ExcelProperty(value = "关联需求名称")
+    private String needName;
+
+    /**
+     * 标准集
+     */
+    @ExcelProperty(value = "标准集")
+    private String standardOssUrl;
 
 
 }

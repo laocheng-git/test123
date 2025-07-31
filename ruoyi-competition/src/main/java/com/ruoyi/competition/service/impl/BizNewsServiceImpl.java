@@ -73,6 +73,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
         lqw.eq(bo.getViewNum() != null, BizNews::getViewNum, bo.getViewNum());
         lqw.eq(bo.getPublishTime() != null, BizNews::getPublishTime, bo.getPublishTime());
         lqw.eq(bo.getStatus() != null, BizNews::getStatus, bo.getStatus());
+        lqw.orderByDesc(BizNews::getCreateTime);
         return lqw;
     }
 
