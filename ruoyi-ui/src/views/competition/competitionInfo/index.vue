@@ -410,7 +410,8 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="赛事封面" prop="coverOssUrl">
-          <el-input v-model="form.coverOssUrl" placeholder="请输入赛事封面" />
+<!--          <el-input v-model="form.coverOssUrl" placeholder="请输入赛事封面" />-->
+          <image-upload v-model="form.coverOssUrl" :limit="1"/>
         </el-form-item>
         <el-form-item label="赛事资料" prop="dataOssUrl">
           <el-input v-model="form.dataOssUrl" placeholder="请输入赛事资料" />

@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.competition.domain.BizCompetitionStatusLog;
-import com.ruoyi.competition.domain.bo.ApiCompetiontionInfoBo;
+import com.ruoyi.competition.domain.bo.api.ApiCompetiontionInfoBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
 import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;

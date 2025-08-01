@@ -32,7 +32,7 @@ public class BizCompetitionTeamApply extends BaseEntity {
     /**
      * 团队ID
      */
-    private String teamId;
+    private Long teamId;
     /**
      * 是否删除
      */
@@ -50,12 +50,4 @@ public class BizCompetitionTeamApply extends BaseEntity {
      * 申请时间
      */
     private Date applyTime;
-    /**
-     * 审核状态
-     */
-    private Long applyStatus;
-    /**
-     * 申请人ID
-     */
-    private Long applyUserId;
 }

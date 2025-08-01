@@ -33,7 +33,7 @@ public class BizCompetitionTeamResultBo extends BaseEntity {
      * 团队ID
      */
     @NotBlank(message = "团队ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String teamId;
+    private Long teamId;
 
     /**
      * 提交时间

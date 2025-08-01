@@ -32,7 +32,7 @@ public class BizCompetitionTeamResult extends BaseEntity {
     /**
      * 团队ID
      */
-    private String teamId;
+    private Long teamId;
     /**
      * 是否删除
      */

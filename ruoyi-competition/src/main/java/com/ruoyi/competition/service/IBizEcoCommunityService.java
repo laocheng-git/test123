@@ -1,8 +1,6 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.common.core.domain.R;
-import com.ruoyi.competition.domain.BizEcoCommunity;
-import com.ruoyi.competition.domain.bo.ApiCommentReqBo;
+import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
 import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;

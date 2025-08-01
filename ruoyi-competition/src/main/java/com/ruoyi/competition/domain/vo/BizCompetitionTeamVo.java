@@ -39,5 +39,8 @@ public class BizCompetitionTeamVo implements Serializable {
     @ExcelProperty(value = "团队描述")
     private String teamDesc;
 
-
+    /**
+     * 队长ID
+     */
+    private Long leaderUserId;
 }

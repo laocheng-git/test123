@@ -4,16 +4,13 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.competition.domain.bo.ApiCommentReqBo;
-import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
+import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
 import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Tag(name = "消息评论Controller", description = "消息评论")
 @Validated

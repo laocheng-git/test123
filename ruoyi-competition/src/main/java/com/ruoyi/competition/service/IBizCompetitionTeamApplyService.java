@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service;
 
 import com.ruoyi.competition.domain.BizCompetitionTeamApply;
+import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamApplyBo;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -46,4 +47,15 @@ public interface IBizCompetitionTeamApplyService {
      * 校验并批量删除参赛队伍申请信息信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizCompetitionTeamApplyVo> applyList();
+
+    Boolean applyPass(ApiTeamReqBo.ApplyPassBo bo);
+
+    /**
+     * 申请拒绝
+     * @param bo
+     * @return
+     */
+    Boolean applyRefuse(ApiTeamReqBo.ApplyRefuseBo bo);
 }

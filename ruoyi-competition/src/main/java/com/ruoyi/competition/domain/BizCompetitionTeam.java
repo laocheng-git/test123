@@ -41,4 +41,5 @@ public class BizCompetitionTeam extends BaseEntity {
     @TableLogic
     private Long delFlag;
 
+    private Long leaderUserId;
 }

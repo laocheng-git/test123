@@ -40,4 +40,5 @@ public class BizCompetitionTeamBo extends BaseEntity {
     private String teamDesc;
 
 
+    private Long leaderUserId;
 }

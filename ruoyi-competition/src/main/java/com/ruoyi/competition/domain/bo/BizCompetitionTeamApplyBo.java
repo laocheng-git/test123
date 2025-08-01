@@ -33,7 +33,7 @@ public class BizCompetitionTeamApplyBo extends BaseEntity {
      * 团队ID
      */
     @NotBlank(message = "团队ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String teamId;
+    private Long teamId;
 
     /**
      * 申请人ID
@@ -52,18 +52,5 @@ public class BizCompetitionTeamApplyBo extends BaseEntity {
      */
     @NotNull(message = "申请时间不能为空", groups = { AddGroup.class, EditGroup.class })
     private Date applyTime;
-
-    /**
-     * 审核状态
-     */
-    @NotNull(message = "审核状态不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long applyStatus;
-
-    /**
-     * 申请人ID
-     */
-    @NotNull(message = "申请人ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long applyUserId;
-
 
 }

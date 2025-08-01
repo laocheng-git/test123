@@ -77,7 +77,9 @@
                r.role_key,
                r.role_sort,
                r.data_scope,
-               r.status as role_status
+               r.status as role_status,
+               u.technical_advantage as technicalAdvantage,
+               u.field_advantage as fieldAdvantage
         from sys_user u
             left join sys_dept d on u.dept_id = d.dept_id
             left join sys_user_role sur on u.user_id = sur.user_id

@@ -1,0 +1,137 @@
+package com.ruoyi.competition.controller.api;
+
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.competition.domain.BizCompetitionTeamApply;
+import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
+import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.service.IBizCompetitionTeamApplyService;
+import com.ruoyi.competition.service.IBizCompetitionTeamService;
+import com.ruoyi.system.service.ISysUserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Date;
+import java.util.List;
+
+@Tag(name = "队伍Controller", description = "队伍")
+@Validated
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/api/team")
+public class ApiTeamController extends BaseController {
+
+    private final IBizCompetitionTeamService teamService;
+    private final IBizCompetitionTeamApplyService applyService;
+
+    /**
+     * 我的队伍列表
+     * @return
+     */
+    @PostMapping("/myTeamList")
+    public R<List<BizCompetitionTeamVo>> myTeamList() {
+        return R.ok(teamService.myTeamList());
+    }
+
+
+    /**
+     * 队伍详情
+     * @return
+     */
+    @GetMapping("/temaDetail/{teamId}")
+    public R<BizCompetitionTeamVo> temaDetail(@PathVariable Long id) {
+
+        return R.ok(teamService.queryById(id));
+    }
+
+
+
+    /**
+     * 创建队伍
+     * @param createBo
+     * @return
+     */
+    @PostMapping("/create")
+    public R<Void> create(@RequestBody ApiTeamReqBo.CreateBo createBo) {
+
+        return toAjax(teamService.createTeam(createBo));
+    }
+
+    /**
+     * 加入队伍
+     * @param joinBo
+     * @return
+     */
+    @PostMapping("/join")
+    public R<Void> join(@RequestBody ApiTeamReqBo.JoinBo joinBo) {
+
+        return toAjax(teamService.join(joinBo));
+    }
+
+    /**
+     * 解散队伍
+     * @param dismissBo
+     * @return
+     */
+    @PostMapping("/dismiss")
+    public R<Void> dismiss(@RequestBody ApiTeamReqBo.DismissBo dismissBo) {
+        return toAjax(teamService.dismiss(dismissBo));
+    }
+
+    /**
+     * 申请列表
+     * @return
+     */
+    @PostMapping("/applyList")
+    public R<List<BizCompetitionTeamApplyVo>> applyList() {
+        return R.ok(applyService.applyList());
+    }
+
+
+    /**
+     * 申请通过
+     * @param bo
+     * @return
+     */
+    @PostMapping("/applyPass")
+    public R<Void> applyPass(@RequestBody ApiTeamReqBo.ApplyPassBo bo) {
+        return toAjax(applyService.applyPass(bo));
+    }
+
+    /**
+     * 申请拒绝
+     * @param bo
+     * @return
+     */
+    @PostMapping("/applyRefuse")
+    public R<Void> applyRefuse(@RequestBody ApiTeamReqBo.ApplyRefuseBo bo) {
+        return toAjax(applyService.applyRefuse(bo));
+    }
+
+    /**
+     * 移除队员
+     * @param bo
+     * @return
+     */
+    @PostMapping("/removeUser")
+    public R<Void> removeUser(@RequestBody ApiTeamReqBo.RemoveUserBo bo) {
+        return toAjax(teamService.removeUser(bo));
+    }
+
+    /**
+     * 移交队长
+     * @param bo
+     * @return
+     */
+    @PostMapping("/transferLeader")
+    public R<Void> transferLeader(@RequestBody ApiTeamReqBo.TransferLeaderBo bo) {
+        return toAjax(teamService.transferLeader(bo));
+    }
+
+}

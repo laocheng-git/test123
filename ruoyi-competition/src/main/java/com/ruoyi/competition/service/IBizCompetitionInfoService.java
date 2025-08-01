@@ -1,6 +1,6 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.bo.ApiCompetiontionInfoBo;
+import com.ruoyi.competition.domain.bo.api.ApiCompetiontionInfoBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;

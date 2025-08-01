@@ -1,12 +1,26 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.domain.BizCompetitionTeamApply;
+import com.ruoyi.competition.domain.BizCompetitionTeamUser;
+import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
+import com.ruoyi.competition.enums.CommonYesOrNoEnum;
+import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
+import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
+import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
@@ -14,9 +28,10 @@ import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
 import com.ruoyi.competition.domain.BizCompetitionTeam;
 import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 参赛队伍Service业务层处理
@@ -28,7 +43,10 @@ import java.util.Collection;
 @Service
 public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService {
 
+    private final ISysUserService sysUserService;
     private final BizCompetitionTeamMapper baseMapper;
+    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
+    private final BizCompetitionTeamApplyMapper bizCompetitionTeamApplyMapper;
 
     /**
      * 查询参赛队伍
@@ -105,5 +123,210 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Boolean createTeam(ApiTeamReqBo.CreateBo createBo) {
+        String userIds = createBo.getUserIds();
+        if (userIds != null && !userIds.isEmpty()) {
+            String[] userIdArr = userIds.split(",");
+            for (String userId : userIdArr) {
+                SysUser sysUser = sysUserService.selectUserById(Long.parseLong(userId));
+                if (sysUser==null) {
+                    throw new RuntimeException("用户【"+userId+"】不存在");
+                }
+            }
+        }
+        Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
+                            .eq(BizCompetitionTeam::getTeamName, createBo.getName()));
+        if (count>0) {
+            throw new RuntimeException("队伍名称已存在");
+        }
+
+        BizCompetitionTeam addBo = new BizCompetitionTeam();
+        addBo.setTeamName(createBo.getName());
+        addBo.setTeamDesc(createBo.getDesc());
+        addBo.setLeaderUserId(LoginHelper.getUserId());
+        addBo.setCreateBy(LoginHelper.getUsername());
+        addBo.setCreateTime(new Date());
+        addBo.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        baseMapper.insert(addBo);
+
+        Long teamId = addBo.getId();
+        List<BizCompetitionTeamUser> teamUsers = new ArrayList<>();
+        if (userIds != null && !userIds.isEmpty()) {
+            String[] userIdArr = userIds.split(",");
+            for (String userId : userIdArr) {
+                BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
+                teamUser.setTeamId(teamId);
+                teamUser.setUserId(Long.parseLong(userId));
+                teamUser.setCreateBy(LoginHelper.getUsername());
+                teamUser.setCreateTime(new Date());
+                teamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
+                teamUser.setLeader(CommonYesOrNoEnum.NO.getCode());
+                teamUsers.add(teamUser);
+            }
+        }
+        BizCompetitionTeamUser leadUser = new BizCompetitionTeamUser();
+        leadUser.setTeamId(teamId);
+        leadUser.setUserId(LoginHelper.getUserId());
+        leadUser.setCreateBy(LoginHelper.getUsername());
+        leadUser.setCreateTime(new Date());
+        leadUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        leadUser.setLeader(CommonYesOrNoEnum.YES.getCode());
+
+        teamUsers.add(leadUser);
+
+        return bizCompetitionTeamUserMapper.insertBatch(teamUsers);
+    }
+
+    @Override
+    public Boolean join(ApiTeamReqBo.JoinBo joinBo) {
+
+        Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
+            .eq(BizCompetitionTeam::getTeamName, joinBo.getName()));
+        if (count == 0) {
+            throw new RuntimeException("队伍已存在");
+        }
+        List<BizCompetitionTeamVo> bizCompetitionTeams = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>()
+            .eq(BizCompetitionTeam::getTeamName, joinBo.getName()));
+
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeams.get(0);
+        Long teamId = bizCompetitionTeamVo.getId();
+
+        Long aLong = bizCompetitionTeamUserMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId).eq(BizCompetitionTeamUser::getUserId, LoginHelper.getUserId()));
+        if (aLong > 0) {
+            throw new RuntimeException("已加入该队伍,无需再次申请");
+        }
+        List<BizCompetitionTeamApplyVo> bizCompetitionTeamApplyVos = bizCompetitionTeamApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamApply>().eq(BizCompetitionTeamApply::getTeamId, teamId)
+            .orderByDesc(BizCompetitionTeamApply::getApplyTime)
+            .last("limit 1"));
+        BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = bizCompetitionTeamApplyVos.get(0);
+        if (bizCompetitionTeamApplyVo.getStatus() == 0) {
+            throw new RuntimeException("已存在申请信息，无需重复申请");
+        }
+
+        BizCompetitionTeamApply addBo = new BizCompetitionTeamApply();
+        addBo.setTeamId(teamId);
+        addBo.setApplyTime(new Date());
+        addBo.setUserId(LoginHelper.getUserId());
+        addBo.setCreateBy(LoginHelper.getUsername());
+        addBo.setCreateTime(new Date());
+        addBo.setStatus(0L);
+        addBo.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        return bizCompetitionTeamApplyMapper.insert(addBo) > 0;
+    }
+
+    /**
+     * 解散队伍
+     * @param dismissBo
+     * @return
+     */
+    @Override
+    public Boolean dismiss(ApiTeamReqBo.DismissBo dismissBo) {
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(dismissBo.getTeamId());
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+
+        if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("没有权限解散队伍");
+        }
+
+        BizCompetitionTeam updateBo = new BizCompetitionTeam();
+        updateBo.setId(dismissBo.getTeamId());
+        updateBo.setDelFlag(DelFlagEnum.DELETED.getCode());
+        updateBo.setUpdateBy(LoginHelper.getUsername());
+        updateBo.setUpdateTime(new Date());
+        return baseMapper.updateById(updateBo)>0;
+//        return baseMapper.deleteById(dismissBo.getTeamId())>0;
+    }
+
+
+    /**
+     * 移除队员
+     *
+     * @param bo
+     * @return
+     */
+    @Override
+    public Boolean removeUser(ApiTeamReqBo.RemoveUserBo bo) {
+        BizCompetitionTeamUserVo bizCompetitionTeamUserVo = bizCompetitionTeamUserMapper.selectVoById(bo.getTeamUserId());
+        if (bizCompetitionTeamUserVo == null) {
+            throw new RuntimeException("队员不存在");
+        }
+
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(bo.getTeamId());
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+
+        if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("没有权限移除队员");
+        }
+
+        return bizCompetitionTeamUserMapper.deleteById(bo.getTeamUserId())>0;
+    }
+
+    @Override
+    public List<BizCompetitionTeamVo> myTeamList() {
+
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVos = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
+            .eq(BizCompetitionTeamUser::getUserId, LoginHelper.getUserId()));
+
+        List<Long> teamIds = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getTeamId).collect(Collectors.toList());
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>().in(BizCompetitionTeam::getId, teamIds).orderByDesc(BizCompetitionTeam::getCreateTime));
+    }
+
+    @Override
+    public Boolean transferLeader(ApiTeamReqBo.TransferLeaderBo bo) {
+
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(bo.getTeamId());
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+        if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("没有权限移交队长");
+        }
+
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVos = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
+        if (CollectionUtil.isEmpty(bizCompetitionTeamUserVos)) {
+            throw new RuntimeException("队伍没有队员");
+        }
+        List<Long> collect = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        if (!collect.contains(bo.getUserId())) {
+            throw new RuntimeException("该用户不是该队伍的队员");
+        }
+
+        BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
+        bizCompetitionTeam.setId(bo.getTeamId());
+        bizCompetitionTeam.setLeaderUserId(bo.getUserId());
+        bizCompetitionTeam.setUpdateTime(new Date());
+        bizCompetitionTeam.setUpdateBy(LoginHelper.getUsername());
+        baseMapper.updateById(bizCompetitionTeam);
+
+
+        BizCompetitionTeamUserVo bizCompetitionTeamUserVo = bizCompetitionTeamUserVos.stream().filter(item -> item.getUserId().equals(LoginHelper.getUserId())).findFirst().orElse(null);
+        if (bizCompetitionTeamUserVo != null) {
+            BizCompetitionTeamUser bizCompetitionTeamUser = new BizCompetitionTeamUser();
+            bizCompetitionTeamUser.setId(bizCompetitionTeamUserVo.getId());
+            bizCompetitionTeamUser.setLeader(0L);
+            bizCompetitionTeamUser.setUpdateTime(new Date());
+            bizCompetitionTeamUser.setUpdateBy(LoginHelper.getUsername());
+            bizCompetitionTeamUserMapper.updateById(bizCompetitionTeamUser);
+        }
+
+        BizCompetitionTeamUserVo bizCompetitionTeamUserVo2 = bizCompetitionTeamUserVos.stream().filter(item -> item.getUserId().equals(bo.getUserId())).findFirst().orElse(null);
+        if (bizCompetitionTeamUserVo2 != null) {
+            BizCompetitionTeamUser bizCompetitionTeamUser = new BizCompetitionTeamUser();
+            bizCompetitionTeamUser.setId(bizCompetitionTeamUserVo.getId());
+            bizCompetitionTeamUser.setLeader(1L);
+            bizCompetitionTeamUser.setUpdateTime(new Date());
+            bizCompetitionTeamUser.setUpdateBy(LoginHelper.getUsername());
+            bizCompetitionTeamUserMapper.updateById(bizCompetitionTeamUser);
+        }
+
+        return true;
     }
 }

@@ -195,7 +195,15 @@ public class SysUser extends BaseEntity {
     private Long roleId;
 
 
+    /**
+     * 技术专长
+     */
+    private String technicalAdvantage;
 
+    /**
+     * 领域专长
+     */
+    private String fieldAdvantage;
 
 
     public SysUser(Long userId) {

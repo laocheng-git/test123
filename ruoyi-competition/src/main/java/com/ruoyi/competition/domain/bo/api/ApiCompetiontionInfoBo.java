@@ -1,4 +1,4 @@
-package com.ruoyi.competition.domain.bo;
+package com.ruoyi.competition.domain.bo.api;
 
 import lombok.Data;
 

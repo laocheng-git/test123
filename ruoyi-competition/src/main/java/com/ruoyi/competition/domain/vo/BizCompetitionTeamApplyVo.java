@@ -33,7 +33,7 @@ public class BizCompetitionTeamApplyVo implements Serializable {
      * 团队ID
      */
     @ExcelProperty(value = "团队ID")
-    private String teamId;
+    private Long teamId;
 
     /**
      * 申请人ID
@@ -52,16 +52,4 @@ public class BizCompetitionTeamApplyVo implements Serializable {
      */
     @ExcelProperty(value = "申请时间")
     private Date applyTime;
-
-    /**
-     * 审核状态
-     */
-    @ExcelProperty(value = "审核状态")
-    private Long applyStatus;
-
-    /**
-     * 申请人ID
-     */
-    @ExcelProperty(value = "申请人ID")
-    private Long applyUserId;
 }
