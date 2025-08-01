@@ -61,7 +61,7 @@ public class BizCompetitionTeamResultServiceImpl implements IBizCompetitionTeamR
     private LambdaQueryWrapper<BizCompetitionTeamResult> buildQueryWrapper(BizCompetitionTeamResultBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionTeamResult> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getTeamId()), BizCompetitionTeamResult::getTeamId, bo.getTeamId());
+        lqw.eq(bo.getTeamId()!=null, BizCompetitionTeamResult::getTeamId, bo.getTeamId());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionTeamResult::getSubmitTime, bo.getSubmitTime());
         lqw.eq(StringUtils.isNotBlank(bo.getModelCode()), BizCompetitionTeamResult::getModelCode, bo.getModelCode());
         lqw.eq(bo.getTopScore() != null, BizCompetitionTeamResult::getTopScore, bo.getTopScore());

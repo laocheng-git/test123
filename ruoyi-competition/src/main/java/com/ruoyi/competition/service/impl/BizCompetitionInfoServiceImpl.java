@@ -263,4 +263,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
         return baseMapper.selectVoList(lqw);
     }
+
+    @Override
+    public List<BizCompetitionInfoVo> relatedCompetitionList() {
+        return null;
+    }
 }

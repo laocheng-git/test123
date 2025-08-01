@@ -1,15 +1,22 @@
 package com.ruoyi.competition.controller.api;
 
 import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.service.UserService;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.service.IBizCompetitionModelService;
+import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.system.service.ISysUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @Tag(name = "用户Controller", description = "用户")
 @Validated
@@ -19,6 +26,8 @@ import org.springframework.web.bind.annotation.*;
 public class ApiUserController extends BaseController {
 
     private final ISysUserService userService;
+    private final IBizCompetitionInfoService bizCompetitionInfoService;
+    private final IBizCompetitionModelService bizCompetitionModelService;
 
 
     /**
@@ -49,14 +58,46 @@ public class ApiUserController extends BaseController {
     }
 
 
-    // 相关赛事
+    /**
+     * 相关赛事列表
+     */
+    @GetMapping("/relatedCompetitionList")
+    public R<List<BizCompetitionInfoVo>> relatedCompetitionList() {
+        return R.ok(bizCompetitionInfoService.relatedCompetitionList());
+    }
 
 
-    // 提交模型
+    /**
+     * 团队提交模型
+     * @param bo
+     * @return
+     */
+    @PostMapping("/submitTeamModel")
+    public R<Void> submitTeamModel(@RequestBody ApiUserReqBo.SubmitTeamModelBo bo) {
+        return toAjax(bizCompetitionModelService.submitTeamModel(bo));
+    }
 
+    /**
+     * 个人提交模型
+     * @param bo
+     * @return
+     */
+    @PostMapping("/submitPersonalModel")
+    public R<Void> submitPersonalModel(@RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) {
+        return toAjax(bizCompetitionModelService.submitPersonalModel(bo));
+    }
 
-    // 查询模型成绩
-
+    /**
+     * 查询模型成绩
+     * @param bo
+     * @return
+     */
+    @GetMapping("/queryScoreList")
+    public TableDataInfo<BizCompetitionModelVo> queryPageList(@RequestBody ApiUserReqBo.ScoreBo bo, PageQuery pageQuery) {
+        BizCompetitionModelBo modelBo = new BizCompetitionModelBo();
+        modelBo.setCompetitionId(bo.getCompetitionId());
+        return bizCompetitionModelService.queryPageList(modelBo, pageQuery);
+    }
 
     // todo:在线开发
 
@@ -67,6 +108,11 @@ public class ApiUserController extends BaseController {
     // 赛事收藏列表
 
 
+    // 赛事详情
+
     // 评论收藏列表
+
+
+    // 评论详情
 
 }

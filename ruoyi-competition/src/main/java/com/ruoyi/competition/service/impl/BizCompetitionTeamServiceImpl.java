@@ -223,6 +223,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
      * @param dismissBo
      * @return
      */
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean dismiss(ApiTeamReqBo.DismissBo dismissBo) {
         BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(dismissBo.getTeamId());
@@ -239,8 +240,15 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         updateBo.setDelFlag(DelFlagEnum.DELETED.getCode());
         updateBo.setUpdateBy(LoginHelper.getUsername());
         updateBo.setUpdateTime(new Date());
-        return baseMapper.updateById(updateBo)>0;
-//        return baseMapper.deleteById(dismissBo.getTeamId())>0;
+        baseMapper.updateById(updateBo);
+
+
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, dismissBo.getTeamId()));
+        if (CollectionUtil.isNotEmpty(bizCompetitionTeamUserVoList)) {
+            List<Long> userIds = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+            bizCompetitionTeamUserMapper.deleteBatchIds(userIds);
+        }
+        return true;
     }
 
 

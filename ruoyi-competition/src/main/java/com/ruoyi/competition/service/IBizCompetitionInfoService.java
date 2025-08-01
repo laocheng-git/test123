@@ -55,4 +55,6 @@ public interface IBizCompetitionInfoService {
     Boolean invalid(BizCompetitionInfoInvalidBo bo);
 
     List<BizCompetitionInfoVo> queryApiList(ApiCompetiontionInfoBo bo);
+
+    List<BizCompetitionInfoVo> relatedCompetitionList();
 }
