@@ -34,7 +34,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/system/CompetitionModel")
+@RequestMapping("/competition/CompetitionModel")
 public class BizCompetitionModelController extends BaseController {
 
     private final IBizCompetitionModelService iBizCompetitionModelService;
@@ -42,7 +42,7 @@ public class BizCompetitionModelController extends BaseController {
     /**
      * 查询模型列表
      */
-    @SaCheckPermission("system:CompetitionModel:list")
+    @SaCheckPermission("competition:CompetitionModel:list")
     @GetMapping("/list")
     public TableDataInfo<BizCompetitionModelVo> list(BizCompetitionModelBo bo, PageQuery pageQuery) {
         return iBizCompetitionModelService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizCompetitionModelController extends BaseController {
     /**
      * 导出模型列表
      */
-    @SaCheckPermission("system:CompetitionModel:export")
+    @SaCheckPermission("competition:CompetitionModel:export")
     @Log(title = "模型", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionModelBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizCompetitionModelController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("system:CompetitionModel:query")
+    @SaCheckPermission("competition:CompetitionModel:query")
     @GetMapping("/{id}")
     public R<BizCompetitionModelVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizCompetitionModelController extends BaseController {
     /**
      * 新增模型
      */
-    @SaCheckPermission("system:CompetitionModel:add")
+    @SaCheckPermission("competition:CompetitionModel:add")
     @Log(title = "模型", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizCompetitionModelController extends BaseController {
     /**
      * 修改模型
      */
-    @SaCheckPermission("system:CompetitionModel:edit")
+    @SaCheckPermission("competition:CompetitionModel:edit")
     @Log(title = "模型", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizCompetitionModelController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("system:CompetitionModel:remove")
+    @SaCheckPermission("competition:CompetitionModel:remove")
     @Log(title = "模型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

@@ -39,5 +39,5 @@ public class BizCompetitionCollectBo extends BaseEntity {
     @NotNull(message = "评论ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long commentId;
 
-
+    private Long userId;
 }

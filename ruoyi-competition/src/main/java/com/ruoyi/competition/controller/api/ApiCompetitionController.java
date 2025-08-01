@@ -2,7 +2,8 @@ package com.ruoyi.competition.controller.api;
 
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.R;
-import com.ruoyi.competition.domain.bo.api.ApiCompetiontionInfoBo;
+import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
+import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,12 +26,54 @@ public class ApiCompetitionController extends BaseController {
 
     /**
      * 赛事列表
-     * @param apiCompetiontionInfoBo
+     * @param bo
      * @return
      */
     @PostMapping("/list")
-    public R<List<BizCompetitionInfoVo>> list(@RequestBody ApiCompetiontionInfoBo apiCompetiontionInfoBo) {
+    public R<List<BizCompetitionInfoVo>> list(ApiCompetiontionReqBo.CompetiontionInfoBo bo) {
 
-       return R.ok(bizCompetitionInfoService.queryApiList(apiCompetiontionInfoBo));
-    };
+       return R.ok(bizCompetitionInfoService.queryApiList(bo));
+    }
+
+
+    /**
+     * 团队报名
+     * @param bo
+     * @return
+     */
+    @PostMapping("/teamApply")
+    public R<Void> teamApply(@RequestBody @Validated ApiCompetiontionReqBo.TeamApplyBo bo) {
+        return toAjax(bizCompetitionInfoService.teamApply(bo));
+    }
+
+
+    /**
+     * 个人报名
+     * @param bo
+     * @return
+     */
+    @PostMapping("/personalApply")
+    public R<Void> personalApply(@RequestBody @Validated ApiCompetiontionReqBo.PersonalApplyBo bo) {
+        return toAjax(bizCompetitionInfoService.personalApply(bo));
+    }
+
+    /**
+     * 收藏消息
+     * @param bo
+     * @return
+     */
+    @PostMapping("/collect")
+    public R<Void> collect(@RequestBody @Validated ApiCompetiontionReqBo.CollectBo bo) {
+        return toAjax(bizCompetitionInfoService.collect(bo));
+    }
+
+    /**
+     * 取消收藏消息
+     * @param bo
+     * @return
+     */
+    @PostMapping("/cancelCollect")
+    public R<Void> cancelCollect(@RequestBody @Validated ApiCompetiontionReqBo.CancelCollectBo bo) {
+        return toAjax(bizCompetitionInfoService.cancelCollect(bo));
+    }
 }

@@ -40,5 +40,6 @@ public class BizCommentCollect extends BaseEntity {
      */
     @TableLogic
     private Long delFlag;
+    private Long userId;
 
 }

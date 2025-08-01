@@ -60,4 +60,14 @@ public class BizCompetitionApply extends BaseEntity {
      * 审核意见
      */
     private String approvalOpinion;
+
+    /**
+     * 参赛资料
+     */
+    private String informationFileUrl;
+
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
 }

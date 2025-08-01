@@ -50,6 +50,10 @@ public class BizCompetitionApplyBo extends BaseEntity {
      */
     private Long applyUserId;
     /**
+     * 赛事ID
+     */
+    private Long competitionId;
+    /**
      * 审核人ID
      */
     private Long approvalUserId;
@@ -65,4 +69,9 @@ public class BizCompetitionApplyBo extends BaseEntity {
      * 审核意见
      */
     private String approvalOpinion;
+
+    /**
+     * 参赛资料
+     */
+    private String informationFileUrl;
 }

@@ -7,8 +7,9 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.service.IBizCommentCollectService;
+import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.system.service.ISysUserService;
@@ -28,6 +29,8 @@ public class ApiUserController extends BaseController {
     private final ISysUserService userService;
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final IBizCompetitionModelService bizCompetitionModelService;
+    private final IBizCommentCollectService bizCommentCollectService;
+    private final IBizCompetitionCollectService bizCompetitionCollectService;
 
 
     /**
@@ -105,13 +108,23 @@ public class ApiUserController extends BaseController {
     // todo:下载赛事资料
 
 
-    // 赛事收藏列表
+    /**
+     * 赛事收藏列表
+     * @return
+     */
+    @GetMapping("/myCollectCompetitionList")
+    public R<List<BizCompetitionInfoVo>> myCollectCompetitionList() {
+        return R.ok(bizCompetitionCollectService.myCollectCompetitionList());
+    }
 
-
-    // 赛事详情
-
-    // 评论收藏列表
-
+    /**
+     * 评论收藏列表
+     * @return
+     */
+    @GetMapping("/myCollectCommentList")
+    public R<List<BizEcoCommunityVo>> myCollectCommentList() {
+        return R.ok(bizCommentCollectService.myCollectCommentList());
+    }
 
     // 评论详情
 

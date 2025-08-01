@@ -5,6 +5,7 @@ import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +47,6 @@ public interface IBizCompetitionCollectService {
      * 校验并批量删除赛事收藏信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizCompetitionInfoVo> myCollectCompetitionList();
 }

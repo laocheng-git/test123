@@ -7,12 +7,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="com.ruoyi.competition.domain.BizCompetitionCollect" id="BizCompetitionCollectResult">
         <result property="id" column="id"/>
         <result property="competitionId" column="competition_id"/>
-        <result property="commentId" column="comment_id"/>
         <result property="createBy" column="create_by"/>
         <result property="updateBy" column="update_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
         <result property="delFlag" column="del_flag"/>
+        <result property="userId" column="user_id"/>
     </resultMap>
 
 

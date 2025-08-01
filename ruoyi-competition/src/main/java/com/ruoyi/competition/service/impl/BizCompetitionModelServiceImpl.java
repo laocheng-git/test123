@@ -8,11 +8,18 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
+import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
+import com.ruoyi.competition.service.IBizCompetitionApplyService;
+import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
@@ -20,7 +27,6 @@ import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +43,9 @@ import java.util.Collection;
 public class BizCompetitionModelServiceImpl implements IBizCompetitionModelService {
 
     private final BizCompetitionModelMapper baseMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final IBizCompetitionInfoService bizCompetitionInfoService;
+    private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
+    private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
 
     /**
      * 查询模型
@@ -127,9 +135,34 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         // todo: 提交到第三方
 
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoService.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
+        }
+        Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
+        if (!CompetitionInfoApprovalStatusEnum.PASS.getCode().equals(approvalStatus)) {
+            throw new RuntimeException("赛事未通过审核");
+        }
+
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bo.getTeamId());
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+
+        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
+            .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
+            .eq(BizCompetitionApply::getTeamId, bo.getTeamId())
+        );
+        if (bizCompetitionApplies.isEmpty()) {
+            throw new RuntimeException("未报名");
+        }
+        BizCompetitionApply bizCompetitionApply = bizCompetitionApplies.get(0);
+        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+            throw new RuntimeException("报名未通过审核");
+        }
+
+        if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("只有队长可以提交");
         }
 
         BizCompetitionModel model = new BizCompetitionModel();
@@ -148,10 +181,27 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Override
     public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoService.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
+        Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
+        if (!CompetitionInfoApprovalStatusEnum.PASS.getCode().equals(approvalStatus)) {
+            throw new RuntimeException("赛事未通过审核");
+        }
+        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
+            .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
+            .eq(BizCompetitionApply::getUserId, LoginHelper.getUserId())
+        );
+        if (bizCompetitionApplies.isEmpty()) {
+            throw new RuntimeException("未报名");
+        }
+        BizCompetitionApply bizCompetitionApply = bizCompetitionApplies.get(0);
+        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+            throw new RuntimeException("报名未通过审核");
+        }
+
+
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
         model.setUserId(LoginHelper.getUserId());
@@ -170,4 +220,5 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public List<BizCompetitionModelVo> queryScoreList(ApiUserReqBo.ScoreBo bo) {
         return null;
     }
+
 }

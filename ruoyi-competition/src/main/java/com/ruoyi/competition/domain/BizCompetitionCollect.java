@@ -32,13 +32,10 @@ public class BizCompetitionCollect extends BaseEntity {
      */
     private Long competitionId;
     /**
-     * 评论ID
-     */
-    private Long commentId;
-    /**
      * 是否删除
      */
     @TableLogic
     private Long delFlag;
 
+    private Long userId;
 }

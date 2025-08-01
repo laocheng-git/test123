@@ -1,0 +1,18 @@
+package com.ruoyi.competition.domain.bo;
+
+import lombok.Data;
+import javax.validation.constraints.NotNull;
+import java.io.Serializable;
+
+/**
+ * @author zhangyd
+ */
+@Data
+public class BizCompetitionInfoPublishBo implements Serializable {
+
+    /**
+     * 赛事ID
+     */
+    @NotNull(message = "赛事ID不能为空")
+    private Long id;
+}

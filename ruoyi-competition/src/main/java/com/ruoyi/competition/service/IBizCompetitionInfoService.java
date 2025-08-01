@@ -1,8 +1,9 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.bo.api.ApiCompetiontionInfoBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoPublishBo;
+import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -54,7 +55,17 @@ public interface IBizCompetitionInfoService {
 
     Boolean invalid(BizCompetitionInfoInvalidBo bo);
 
-    List<BizCompetitionInfoVo> queryApiList(ApiCompetiontionInfoBo bo);
+    List<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo);
 
     List<BizCompetitionInfoVo> relatedCompetitionList();
+
+    Boolean teamApply(ApiCompetiontionReqBo.TeamApplyBo bo);
+
+    Boolean personalApply(ApiCompetiontionReqBo.PersonalApplyBo bo);
+
+    Boolean collect(ApiCompetiontionReqBo.CollectBo bo);
+
+    Boolean cancelCollect(ApiCompetiontionReqBo.CancelCollectBo bo);
+
+    Boolean publish(BizCompetitionInfoPublishBo bo);
 }

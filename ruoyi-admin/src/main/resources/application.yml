@@ -230,6 +230,10 @@ springdoc:
       packages-to-scan: com.ruoyi.web
     - group: 3.代码生成模块
       packages-to-scan: com.ruoyi.generator
+    - group: 4.模型比赛
+      packages-to-scan: com.ruoyi.competition
+    - group: 5.系统管理
+      packages-to-scan: com.ruoyi.system
 
 
 # 防止XSS攻击

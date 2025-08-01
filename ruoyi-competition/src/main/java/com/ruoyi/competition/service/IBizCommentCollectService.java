@@ -5,6 +5,7 @@ import com.ruoyi.competition.domain.vo.BizCommentCollectVo;
 import com.ruoyi.competition.domain.bo.BizCommentCollectBo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +47,6 @@ public interface IBizCommentCollectService {
      * 校验并批量删除评论收藏信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizEcoCommunityVo> myCollectCommentList();
 }

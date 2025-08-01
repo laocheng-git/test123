@@ -1,0 +1,87 @@
+package com.ruoyi.competition.domain.bo.api;
+
+import lombok.Data;
+
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+
+@Data
+public class ApiCompetiontionReqBo {
+
+    @Data
+    public static class CompetiontionInfoBo {
+
+        /**
+         * 赛事类型ID
+         */
+        private Long typeId;
+
+        /**
+         * 赛事模式ID
+         */
+        private Long modelTypeId;
+
+        /**
+         * 阶段
+         */
+        private Long status;
+
+        /**
+         * 发布范围ID
+         */
+        private Long publishScopeId;
+
+        /**
+         * 排序 0 热门  1发布时间
+         */
+        private Long orderType=1L;
+
+    }
+
+    @Data
+    public static class TeamApplyBo {
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+
+        @NotEmpty(message = "参赛资料")
+        private String informationFileUrl;
+
+        @NotNull(message = "团队ID不能为空")
+        private Long teamId;
+    }
+
+    @Data
+    public static class PersonalApplyBo {
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+
+        @NotEmpty(message = "参赛资料")
+        private String informationFileUrl;
+    }
+
+    @Data
+    public static class CollectBo {
+
+        /**
+         * 赛事ID
+         */
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+
+    }
+
+    @Data
+    public static class CancelCollectBo {
+
+        /**
+         * 取消收藏ID
+         */
+        @NotNull(message = "收藏ID不能为空")
+        private Long id;
+        /**
+         * 赛事ID
+         */
+        @NotNull(message = "赛事ID不能为空")
+        private Long competitionId;
+    }
+}

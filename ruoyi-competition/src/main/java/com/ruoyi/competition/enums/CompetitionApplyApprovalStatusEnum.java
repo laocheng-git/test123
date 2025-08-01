@@ -10,6 +10,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum CompetitionApplyApprovalStatusEnum {
+    WAIT(0L, "待审核"),
     PASS(1L, "审核通过"),
     NOT_PASS(2L, "审核未通过");
 

@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit;
 
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoPublishBo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
@@ -122,6 +123,17 @@ public class BizCompetitionInfoController extends BaseController {
         return toAjax(iBizCompetitionInfoService.approvalPass(bo));
     }
 
+
+    /**
+     * 赛事发布
+     */
+    @SaCheckPermission("competition:competitionInfo:publish")
+    @Log(title = "赛事信息赛事发布", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/publish")
+    public R<Void> publish(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoPublishBo bo) {
+        return toAjax(iBizCompetitionInfoService.publish(bo));
+    }
 
     /**
      * 审核驳回

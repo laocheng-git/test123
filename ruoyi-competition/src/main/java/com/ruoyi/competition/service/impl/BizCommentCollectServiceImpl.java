@@ -1,13 +1,22 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.domain.BizCompetitionCollect;
+import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.BizEcoCommunity;
+import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
+import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCommentCollectBo;
 import com.ruoyi.competition.domain.vo.BizCommentCollectVo;
@@ -15,9 +24,11 @@ import com.ruoyi.competition.domain.BizCommentCollect;
 import com.ruoyi.competition.mapper.BizCommentCollectMapper;
 import com.ruoyi.competition.service.IBizCommentCollectService;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 评论收藏Service业务层处理
@@ -25,11 +36,13 @@ import java.util.Collection;
  * @author ruoyi
  * @date 2025-07-31
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BizCommentCollectServiceImpl implements IBizCommentCollectService {
 
     private final BizCommentCollectMapper baseMapper;
+    private final BizEcoCommunityMapper bizEcoCommunityMapper;
 
     /**
      * 查询评论收藏
@@ -106,5 +119,19 @@ public class BizCommentCollectServiceImpl implements IBizCommentCollectService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<BizEcoCommunityVo> myCollectCommentList() {
+        List<BizCommentCollectVo> collectVoList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCommentCollect>().eq(BizCommentCollect::getUserId, LoginHelper.getUserId()));
+        if (CollectionUtil.isEmpty(collectVoList)) {
+            log.info("用户没有评论");
+            return Collections.emptyList();
+        }
+        List<Long> collect = collectVoList.stream().map(BizCommentCollectVo::getCommentId).collect(Collectors.toList());
+        return bizEcoCommunityMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
+            .in(BizEcoCommunity::getId, collect)
+            .orderByDesc(BizEcoCommunity::getCreateTime)
+        );
     }
 }

@@ -1,13 +1,19 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
@@ -15,9 +21,11 @@ import com.ruoyi.competition.domain.BizCompetitionCollect;
 import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 赛事收藏Service业务层处理
@@ -25,11 +33,13 @@ import java.util.Collection;
  * @author ruoyi
  * @date 2025-07-31
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectService {
 
     private final BizCompetitionCollectMapper baseMapper;
+    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
 
     /**
      * 查询赛事收藏
@@ -62,7 +72,6 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionCollect> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getCompetitionId() != null, BizCompetitionCollect::getCompetitionId, bo.getCompetitionId());
-        lqw.eq(bo.getCommentId() != null, BizCompetitionCollect::getCommentId, bo.getCommentId());
         return lqw;
     }
 
@@ -106,5 +115,19 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<BizCompetitionInfoVo> myCollectCompetitionList() {
+        List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
+        if (CollectionUtil.isEmpty(bizCompetitionCollectVos)) {
+            log.info("用户没有收藏赛事");
+            return Collections.emptyList();
+        }
+        List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getCompetitionId).collect(Collectors.toList());
+        return bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
+            .in(BizCompetitionInfo::getId, collect)
+            .orderByDesc(BizCompetitionInfo::getCreateTime)
+        );
     }
 }

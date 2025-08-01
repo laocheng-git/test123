@@ -33,11 +33,6 @@ public class BizCompetitionCollectVo implements Serializable {
     @ExcelProperty(value = "赛事ID")
     private Long competitionId;
 
-    /**
-     * 评论ID
-     */
-    @ExcelProperty(value = "评论ID")
-    private Long commentId;
 
-
+    private Long userId;
 }

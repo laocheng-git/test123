@@ -17,6 +17,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="approvalUserId" column="approval_user_id"/>
         <result property="approvalStatus" column="approval_status"/>
         <result property="approvalOpinion" column="approval_opinion"/>
+        <result property="competitionId" column="competition_id"/>
+        <result property="informationFileUrl" column="information_file_url"/>
     </resultMap>
 
 

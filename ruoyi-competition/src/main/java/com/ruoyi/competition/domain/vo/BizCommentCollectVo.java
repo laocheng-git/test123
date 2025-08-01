@@ -38,6 +38,6 @@ public class BizCommentCollectVo implements Serializable {
      */
     @ExcelProperty(value = "评论ID")
     private Long commentId;
-
+    private Long userId;
 
 }
