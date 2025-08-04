@@ -42,7 +42,7 @@ public class BizCompetitionUserController extends BaseController {
     /**
      * 查询赛事和人员关系列表
      */
-    @SaCheckPermission("competition:competitionUser:list")
+    // @SaCheckPermission("competition:competitionUser:list")
     @GetMapping("/list")
     public TableDataInfo<BizCompetitionUserVo> list(BizCompetitionUserBo bo, PageQuery pageQuery) {
         return iBizCompetitionUserService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizCompetitionUserController extends BaseController {
     /**
      * 导出赛事和人员关系列表
      */
-    @SaCheckPermission("competition:competitionUser:export")
+    // @SaCheckPermission("competition:competitionUser:export")
     @Log(title = "赛事和人员关系", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionUserBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizCompetitionUserController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:competitionUser:query")
+    // @SaCheckPermission("competition:competitionUser:query")
     @GetMapping("/{id}")
     public R<BizCompetitionUserVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizCompetitionUserController extends BaseController {
     /**
      * 新增赛事和人员关系
      */
-    @SaCheckPermission("competition:competitionUser:add")
+    // @SaCheckPermission("competition:competitionUser:add")
     @Log(title = "赛事和人员关系", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizCompetitionUserController extends BaseController {
     /**
      * 修改赛事和人员关系
      */
-    @SaCheckPermission("competition:competitionUser:edit")
+    // @SaCheckPermission("competition:competitionUser:edit")
     @Log(title = "赛事和人员关系", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizCompetitionUserController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:competitionUser:remove")
+    // @SaCheckPermission("competition:competitionUser:remove")
     @Log(title = "赛事和人员关系", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

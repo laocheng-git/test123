@@ -1,5 +1,6 @@
 package com.ruoyi.competition.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
@@ -52,7 +53,7 @@ public interface IBizCompetitionInfoService {
 
     Boolean invalid(BizCompetitionInfoInvalidBo bo);
 
-    List<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo);
+    TableDataInfo<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery);
 
     List<BizCompetitionInfoVo> relatedCompetitionList();
 

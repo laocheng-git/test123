@@ -1,8 +1,9 @@
 package com.ruoyi.competition.controller.api;
 
 import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
-import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
@@ -13,8 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.List;
 
+/**
+ * @author zhangyd
+ */
 @Tag(name = "赛事Controller", description = "赛事")
 @Validated
 @RequiredArgsConstructor
@@ -30,9 +33,8 @@ public class ApiCompetitionController extends BaseController {
      * @return
      */
     @PostMapping("/list")
-    public R<List<BizCompetitionInfoVo>> list(ApiCompetiontionReqBo.CompetiontionInfoBo bo) {
-
-       return R.ok(bizCompetitionInfoService.queryApiList(bo));
+    public TableDataInfo<BizCompetitionInfoVo> list(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
+        return bizCompetitionInfoService.queryApiList(bo, pageQuery);
     }
 
 

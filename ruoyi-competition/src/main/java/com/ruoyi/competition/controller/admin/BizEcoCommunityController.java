@@ -42,7 +42,7 @@ public class BizEcoCommunityController extends BaseController {
     /**
      * 查询生态社区列表
      */
-    @SaCheckPermission("competition:ecoCommunity:list")
+    // @SaCheckPermission("competition:ecoCommunity:list")
     @GetMapping("/list")
     public TableDataInfo<BizEcoCommunityVo> list(BizEcoCommunityBo bo, PageQuery pageQuery) {
         return iBizEcoCommunityService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizEcoCommunityController extends BaseController {
     /**
      * 导出生态社区列表
      */
-    @SaCheckPermission("competition:ecoCommunity:export")
+    // @SaCheckPermission("competition:ecoCommunity:export")
     @Log(title = "生态社区", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizEcoCommunityBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizEcoCommunityController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:ecoCommunity:query")
+    // @SaCheckPermission("competition:ecoCommunity:query")
     @GetMapping("/{id}")
     public R<BizEcoCommunityVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizEcoCommunityController extends BaseController {
     /**
      * 新增生态社区
      */
-    @SaCheckPermission("competition:ecoCommunity:add")
+    // @SaCheckPermission("competition:ecoCommunity:add")
     @Log(title = "生态社区", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizEcoCommunityController extends BaseController {
     /**
      * 修改生态社区
      */
-    @SaCheckPermission("competition:ecoCommunity:edit")
+    // @SaCheckPermission("competition:ecoCommunity:edit")
     @Log(title = "生态社区", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizEcoCommunityController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:ecoCommunity:remove")
+    // @SaCheckPermission("competition:ecoCommunity:remove")
     @Log(title = "生态社区", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

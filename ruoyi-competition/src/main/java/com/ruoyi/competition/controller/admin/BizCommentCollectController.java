@@ -42,7 +42,7 @@ public class BizCommentCollectController extends BaseController {
     /**
      * 查询评论收藏列表
      */
-    @SaCheckPermission("competition:commentCollect:list")
+    // @SaCheckPermission("competition:commentCollect:list")
     @GetMapping("/list")
     public TableDataInfo<BizCommentCollectVo> list(BizCommentCollectBo bo, PageQuery pageQuery) {
         return iBizCommentCollectService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizCommentCollectController extends BaseController {
     /**
      * 导出评论收藏列表
      */
-    @SaCheckPermission("competition:commentCollect:export")
+    // @SaCheckPermission("competition:commentCollect:export")
     @Log(title = "评论收藏", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCommentCollectBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizCommentCollectController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:commentCollect:query")
+    // @SaCheckPermission("competition:commentCollect:query")
     @GetMapping("/{id}")
     public R<BizCommentCollectVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizCommentCollectController extends BaseController {
     /**
      * 新增评论收藏
      */
-    @SaCheckPermission("competition:commentCollect:add")
+    // @SaCheckPermission("competition:commentCollect:add")
     @Log(title = "评论收藏", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizCommentCollectController extends BaseController {
     /**
      * 修改评论收藏
      */
-    @SaCheckPermission("competition:commentCollect:edit")
+    // @SaCheckPermission("competition:commentCollect:edit")
     @Log(title = "评论收藏", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizCommentCollectController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:commentCollect:remove")
+    // @SaCheckPermission("competition:commentCollect:remove")
     @Log(title = "评论收藏", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

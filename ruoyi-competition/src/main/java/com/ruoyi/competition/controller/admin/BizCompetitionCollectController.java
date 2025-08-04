@@ -42,7 +42,7 @@ public class BizCompetitionCollectController extends BaseController {
     /**
      * 查询赛事收藏列表
      */
-    @SaCheckPermission("competition:competitionCollect:list")
+    // @SaCheckPermission("competition:competitionCollect:list")
     @GetMapping("/list")
     public TableDataInfo<BizCompetitionCollectVo> list(BizCompetitionCollectBo bo, PageQuery pageQuery) {
         return iBizCompetitionCollectService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizCompetitionCollectController extends BaseController {
     /**
      * 导出赛事收藏列表
      */
-    @SaCheckPermission("competition:competitionCollect:export")
+    // @SaCheckPermission("competition:competitionCollect:export")
     @Log(title = "赛事收藏", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionCollectBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizCompetitionCollectController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:competitionCollect:query")
+    // @SaCheckPermission("competition:competitionCollect:query")
     @GetMapping("/{id}")
     public R<BizCompetitionCollectVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizCompetitionCollectController extends BaseController {
     /**
      * 新增赛事收藏
      */
-    @SaCheckPermission("competition:competitionCollect:add")
+    // @SaCheckPermission("competition:competitionCollect:add")
     @Log(title = "赛事收藏", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizCompetitionCollectController extends BaseController {
     /**
      * 修改赛事收藏
      */
-    @SaCheckPermission("competition:competitionCollect:edit")
+    // @SaCheckPermission("competition:competitionCollect:edit")
     @Log(title = "赛事收藏", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizCompetitionCollectController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:competitionCollect:remove")
+    // @SaCheckPermission("competition:competitionCollect:remove")
     @Log(title = "赛事收藏", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

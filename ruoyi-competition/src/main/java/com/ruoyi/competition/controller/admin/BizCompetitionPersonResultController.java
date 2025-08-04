@@ -42,7 +42,7 @@ public class BizCompetitionPersonResultController extends BaseController {
     /**
      * 查询赛事个人结果列表
      */
-    @SaCheckPermission("competition:competitionPersonResult:list")
+    // @SaCheckPermission("competition:competitionPersonResult:list")
     @GetMapping("/list")
     public TableDataInfo<BizCompetitionPersonResultVo> list(BizCompetitionPersonResultBo bo, PageQuery pageQuery) {
         return iBizCompetitionPersonResultService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizCompetitionPersonResultController extends BaseController {
     /**
      * 导出赛事个人结果列表
      */
-    @SaCheckPermission("competition:competitionPersonResult:export")
+    // @SaCheckPermission("competition:competitionPersonResult:export")
     @Log(title = "赛事个人结果", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionPersonResultBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizCompetitionPersonResultController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:competitionPersonResult:query")
+    // @SaCheckPermission("competition:competitionPersonResult:query")
     @GetMapping("/{id}")
     public R<BizCompetitionPersonResultVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizCompetitionPersonResultController extends BaseController {
     /**
      * 新增赛事个人结果
      */
-    @SaCheckPermission("competition:competitionPersonResult:add")
+    // @SaCheckPermission("competition:competitionPersonResult:add")
     @Log(title = "赛事个人结果", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizCompetitionPersonResultController extends BaseController {
     /**
      * 修改赛事个人结果
      */
-    @SaCheckPermission("competition:competitionPersonResult:edit")
+    // @SaCheckPermission("competition:competitionPersonResult:edit")
     @Log(title = "赛事个人结果", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizCompetitionPersonResultController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:competitionPersonResult:remove")
+    // @SaCheckPermission("competition:competitionPersonResult:remove")
     @Log(title = "赛事个人结果", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

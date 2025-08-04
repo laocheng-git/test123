@@ -163,4 +163,9 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private String standardOssUrl;
 
+    /**
+     * 收藏数量
+     */
+    private Long collectNum;
+
 }

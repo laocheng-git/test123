@@ -42,7 +42,7 @@ public class BizRemindMessageController extends BaseController {
     /**
      * 查询消息提醒列表
      */
-    @SaCheckPermission("competition:remindMessage:list")
+    // @SaCheckPermission("competition:remindMessage:list")
     @GetMapping("/list")
     public TableDataInfo<BizRemindMessageVo> list(BizRemindMessageBo bo, PageQuery pageQuery) {
         return iBizRemindMessageService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizRemindMessageController extends BaseController {
     /**
      * 导出消息提醒列表
      */
-    @SaCheckPermission("competition:remindMessage:export")
+    // @SaCheckPermission("competition:remindMessage:export")
     @Log(title = "消息提醒", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizRemindMessageBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizRemindMessageController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:remindMessage:query")
+    // @SaCheckPermission("competition:remindMessage:query")
     @GetMapping("/{id}")
     public R<BizRemindMessageVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizRemindMessageController extends BaseController {
     /**
      * 新增消息提醒
      */
-    @SaCheckPermission("competition:remindMessage:add")
+    // @SaCheckPermission("competition:remindMessage:add")
     @Log(title = "消息提醒", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizRemindMessageController extends BaseController {
     /**
      * 修改消息提醒
      */
-    @SaCheckPermission("competition:remindMessage:edit")
+    // @SaCheckPermission("competition:remindMessage:edit")
     @Log(title = "消息提醒", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizRemindMessageController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:remindMessage:remove")
+    // @SaCheckPermission("competition:remindMessage:remove")
     @Log(title = "消息提醒", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

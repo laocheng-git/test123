@@ -46,7 +46,7 @@ public class BizNewsController extends BaseController {
      * 查询赛事新闻列表
      */
     @Operation(summary = "查询赛事新闻列表")
-    @SaCheckPermission("competition:bizNews:list")
+    // @SaCheckPermission("competition:bizNews:list")
     @GetMapping("/list")
     public TableDataInfo<BizNewsVo> list(BizNewsBo bo, PageQuery pageQuery) {
         return iBizNewsService.queryPageList(bo, pageQuery);
@@ -55,7 +55,7 @@ public class BizNewsController extends BaseController {
     /**
      * 导出赛事新闻列表
      */
-    @SaCheckPermission("competition:bizNews:export")
+    // @SaCheckPermission("competition:bizNews:export")
     @Log(title = "赛事新闻", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizNewsBo bo, HttpServletResponse response) {
@@ -68,7 +68,7 @@ public class BizNewsController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:bizNews:query")
+    // @SaCheckPermission("competition:bizNews:query")
     @GetMapping("/{id}")
     public R<BizNewsVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -78,7 +78,7 @@ public class BizNewsController extends BaseController {
     /**
      * 新增赛事新闻
      */
-    @SaCheckPermission("competition:bizNews:add")
+    // @SaCheckPermission("competition:bizNews:add")
     @Log(title = "赛事新闻", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -89,7 +89,7 @@ public class BizNewsController extends BaseController {
     /**
      * 修改赛事新闻
      */
-    @SaCheckPermission("competition:bizNews:edit")
+    // @SaCheckPermission("competition:bizNews:edit")
     @Log(title = "赛事新闻", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -97,7 +97,7 @@ public class BizNewsController extends BaseController {
         return toAjax(iBizNewsService.updateByBo(bo));
     }
 
-    @SaCheckPermission("competition:bizNews:invalid")
+    // @SaCheckPermission("competition:bizNews:invalid")
     @Log(title = "作废赛事新闻", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/invalid")
@@ -110,7 +110,7 @@ public class BizNewsController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:bizNews:remove")
+    // @SaCheckPermission("competition:bizNews:remove")
     @Log(title = "赛事新闻", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

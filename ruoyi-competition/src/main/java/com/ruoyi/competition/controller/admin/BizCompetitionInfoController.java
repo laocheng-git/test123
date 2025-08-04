@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
-import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -48,19 +47,22 @@ public class BizCompetitionInfoController extends BaseController {
     /**
      * 查询赛事信息列表
      */
-    @SaCheckPermission("competition:competitionInfo:list")
-    @GetMapping("/list")
-    public TableDataInfo<BizCompetitionInfoVo> list(BizCompetitionInfoBo bo, PageQuery pageQuery) {
+    // @SaCheckPermission("competition:competitionInfo:list")
+    @PostMapping("/list")
+    public TableDataInfo<BizCompetitionInfoVo> list(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
+        // 创建人只能查询自己管理的数据
+        bo.setApplyUserId(getLoginUser().getUserId());
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
 
     /**
      * 导出赛事信息列表
      */
-    @SaCheckPermission("competition:competitionInfo:export")
+    // @SaCheckPermission("competition:competitionInfo:export")
     @Log(title = "赛事信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionInfoBo bo, HttpServletResponse response) {
+        bo.setApplyUserId(getLoginUser().getUserId());
         List<BizCompetitionInfoVo> list = iBizCompetitionInfoService.queryList(bo);
         ExcelUtil.exportExcel(list, "赛事信息", BizCompetitionInfoVo.class, response);
     }
@@ -70,7 +72,7 @@ public class BizCompetitionInfoController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:competitionInfo:query")
+    // @SaCheckPermission("competition:competitionInfo:query")
     @GetMapping("/{id}")
     public R<BizCompetitionInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -80,7 +82,7 @@ public class BizCompetitionInfoController extends BaseController {
     /**
      * 新增赛事信息
      */
-    @SaCheckPermission("competition:competitionInfo:add")
+    // @SaCheckPermission("competition:competitionInfo:add")
     @Log(title = "赛事信息", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -91,7 +93,7 @@ public class BizCompetitionInfoController extends BaseController {
     /**
      * 修改赛事信息
      */
-    @SaCheckPermission("competition:competitionInfo:edit")
+    // @SaCheckPermission("competition:competitionInfo:edit")
     @Log(title = "赛事信息", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -104,7 +106,7 @@ public class BizCompetitionInfoController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:competitionInfo:remove")
+    // @SaCheckPermission("competition:competitionInfo:remove")
     @Log(title = "赛事信息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
@@ -116,11 +118,11 @@ public class BizCompetitionInfoController extends BaseController {
     /**
      * 审核通过
      */
-    @SaCheckPermission("competition:competitionInfo:approval")
+    // @SaCheckPermission("competition:competitionInfo:approval")
     @Log(title = "赛事信息审核通过", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/approvalPass")
-    public R<Void> approvalPass(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoApprovalBo bo) {
+    public R<Void> approvalPass(@Validated @RequestBody BizCompetitionInfoApprovalBo bo) {
         return toAjax(iBizCompetitionInfoService.approvalPass(bo));
     }
 
@@ -128,33 +130,33 @@ public class BizCompetitionInfoController extends BaseController {
     /**
      * 赛事发布
      */
-    @SaCheckPermission("competition:competitionInfo:publish")
+    // @SaCheckPermission("competition:competitionInfo:publish")
     @Log(title = "赛事信息赛事发布", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/publish")
-    public R<Void> publish(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoPublishBo bo) {
+    public R<Void> publish(@Validated @RequestBody BizCompetitionInfoPublishBo bo) {
         return toAjax(iBizCompetitionInfoService.publish(bo));
     }
 
     /**
      * 审核驳回
      */
-    @SaCheckPermission("competition:competitionInfo:approval")
+    // @SaCheckPermission("competition:competitionInfo:approval")
     @Log(title = "赛事信息审核驳回", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/approvalReject")
-    public R<Void> approvalReject(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoApprovalBo bo) {
+    public R<Void> approvalReject(@Validated @RequestBody BizCompetitionInfoApprovalBo bo) {
         return toAjax(iBizCompetitionInfoService.approvalReject(bo));
     }
 
     /**
      * 废弃赛事
      */
-    @SaCheckPermission("competition:competitionInfo:invalid")
+    // @SaCheckPermission("competition:competitionInfo:invalid")
     @Log(title = "废弃赛事", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/invalid")
-    public R<Void> invalid(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoInvalidBo bo) {
+    public R<Void> invalid(@Validated @RequestBody BizCompetitionInfoInvalidBo bo) {
         return toAjax(iBizCompetitionInfoService.invalid(bo));
     }
 
@@ -163,7 +165,7 @@ public class BizCompetitionInfoController extends BaseController {
      * @param bo
      * @return
      */
-    @SaCheckPermission("competition:competitionInfo:revoke")
+    // @SaCheckPermission("competition:competitionInfo:revoke")
     @Log(title = "撤销赛事", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/revoke")
@@ -176,7 +178,7 @@ public class BizCompetitionInfoController extends BaseController {
      * @param bo
      * @return
      */
-    @SaCheckPermission("competition:competitionInfo:cancel")
+    // @SaCheckPermission("competition:competitionInfo:cancel")
     @Log(title = "取消赛事", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/cancel")
@@ -184,7 +186,13 @@ public class BizCompetitionInfoController extends BaseController {
         return toAjax(iBizCompetitionInfoService.cancel(bo));
     }
 
-    @SaCheckPermission("competition:competitionInfo:import")
+    /**
+     * 数据导入
+     * @param file
+     * @return
+     * @throws IOException
+     */
+    // @SaCheckPermission("competition:competitionInfo:import")
     @Log(title = "赛事信息", businessType = BusinessType.IMPORT)
     @RepeatSubmit()
     @PostMapping("/import")
@@ -209,7 +217,7 @@ public class BizCompetitionInfoController extends BaseController {
      * @param id
      * @return
      */
-    @SaCheckPermission("competition:competitionInfo:reSubmit")
+    // @SaCheckPermission("competition:competitionInfo:reSubmit")
     @GetMapping("/getReSubmitInfo/{id}")
     public R<BizCompetitionInfoBo> reSubmit(@PathVariable Long id) {
         BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(id);

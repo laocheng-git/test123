@@ -42,7 +42,7 @@ public class BizCommentLikeController extends BaseController {
     /**
      * 查询评论点赞列表
      */
-    @SaCheckPermission("competition:commentLike:list")
+    // @SaCheckPermission("competition:commentLike:list")
     @GetMapping("/list")
     public TableDataInfo<BizCommentLikeVo> list(BizCommentLikeBo bo, PageQuery pageQuery) {
         return iBizCommentLikeService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class BizCommentLikeController extends BaseController {
     /**
      * 导出评论点赞列表
      */
-    @SaCheckPermission("competition:commentLike:export")
+    // @SaCheckPermission("competition:commentLike:export")
     @Log(title = "评论点赞", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCommentLikeBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class BizCommentLikeController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:commentLike:query")
+    // @SaCheckPermission("competition:commentLike:query")
     @GetMapping("/{id}")
     public R<BizCommentLikeVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class BizCommentLikeController extends BaseController {
     /**
      * 新增评论点赞
      */
-    @SaCheckPermission("competition:commentLike:add")
+    // @SaCheckPermission("competition:commentLike:add")
     @Log(title = "评论点赞", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class BizCommentLikeController extends BaseController {
     /**
      * 修改评论点赞
      */
-    @SaCheckPermission("competition:commentLike:edit")
+    // @SaCheckPermission("competition:commentLike:edit")
     @Log(title = "评论点赞", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class BizCommentLikeController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:commentLike:remove")
+    // @SaCheckPermission("competition:commentLike:remove")
     @Log(title = "评论点赞", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

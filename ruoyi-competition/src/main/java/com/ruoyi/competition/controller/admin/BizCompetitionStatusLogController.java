@@ -42,7 +42,7 @@ public class BizCompetitionStatusLogController extends BaseController {
     /**
      * 查询赛事状态追踪列表
      */
-    @SaCheckPermission("competition:competitionStatusLog:list")
+    // @SaCheckPermission("competition:competitionStatusLog:list")
     @GetMapping("/list")
     public TableDataInfo<BizCompetitionStatusLogVo> list(BizCompetitionStatusLogBo bo, PageQuery pageQuery) {
         return iBizCompetitionStatusLogService.queryPageList(bo, pageQuery);
@@ -52,7 +52,7 @@ public class BizCompetitionStatusLogController extends BaseController {
     /**
      * 查询赛事状态追踪列表 不分页
      */
-    @SaCheckPermission("competition:competitionStatusLog:list")
+    // @SaCheckPermission("competition:competitionStatusLog:list")
     @GetMapping("/queryList")
     public R<List<BizCompetitionStatusLogVo>> queryList(BizCompetitionStatusLogBo bo) {
         return R.ok(iBizCompetitionStatusLogService.queryList(bo));
@@ -61,7 +61,7 @@ public class BizCompetitionStatusLogController extends BaseController {
     /**
      * 导出赛事状态追踪列表
      */
-    @SaCheckPermission("competition:competitionStatusLog:export")
+    // @SaCheckPermission("competition:competitionStatusLog:export")
     @Log(title = "赛事状态追踪", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionStatusLogBo bo, HttpServletResponse response) {
@@ -74,7 +74,7 @@ public class BizCompetitionStatusLogController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("competition:competitionStatusLog:query")
+    // @SaCheckPermission("competition:competitionStatusLog:query")
     @GetMapping("/{id}")
     public R<BizCompetitionStatusLogVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -84,7 +84,7 @@ public class BizCompetitionStatusLogController extends BaseController {
     /**
      * 新增赛事状态追踪
      */
-    @SaCheckPermission("competition:competitionStatusLog:add")
+    // @SaCheckPermission("competition:competitionStatusLog:add")
     @Log(title = "赛事状态追踪", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -95,7 +95,7 @@ public class BizCompetitionStatusLogController extends BaseController {
     /**
      * 修改赛事状态追踪
      */
-    @SaCheckPermission("competition:competitionStatusLog:edit")
+    // @SaCheckPermission("competition:competitionStatusLog:edit")
     @Log(title = "赛事状态追踪", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -108,7 +108,7 @@ public class BizCompetitionStatusLogController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("competition:competitionStatusLog:remove")
+    // @SaCheckPermission("competition:competitionStatusLog:remove")
     @Log(title = "赛事状态追踪", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

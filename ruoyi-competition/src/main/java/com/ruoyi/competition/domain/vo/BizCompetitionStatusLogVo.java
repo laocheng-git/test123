@@ -77,5 +77,9 @@ public class BizCompetitionStatusLogVo implements Serializable {
     @ExcelProperty(value = "审核意见")
     private String auditOpinion;
 
-
+    /**
+     * 业务时间
+     */
+    @ExcelProperty(value = "业务时间")
+    private Date businessTime;
 }

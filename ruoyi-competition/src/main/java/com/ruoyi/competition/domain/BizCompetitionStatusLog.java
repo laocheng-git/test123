@@ -55,6 +55,11 @@ public class BizCompetitionStatusLog extends BaseEntity {
      * 操作时间
      */
     private Date operateTime;
+
+    /**
+     * 业务时间
+     */
+    private Date businessTime;
     /**
      * 审核结果
      */

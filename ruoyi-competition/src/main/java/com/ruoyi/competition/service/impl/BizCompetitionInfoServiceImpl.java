@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.ruoyi.common.core.service.OssService;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -15,6 +16,8 @@ import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
+import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.mapper.SysOssMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
@@ -39,6 +42,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final BizCompetitionStatusLogMapper competitionStatusLogMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
+    private final SysOssMapper sysOssMapper;
 
     /**
      * 查询赛事信息
@@ -69,7 +73,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     }
 
     private LambdaQueryWrapper<BizCompetitionInfo> buildQueryWrapper(BizCompetitionInfoBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionInfo> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionInfo::getCompetitionName, bo.getCompetitionName());
         lqw.eq(bo.getTypeId() != null, BizCompetitionInfo::getTypeId, bo.getTypeId());
@@ -89,13 +92,12 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         lqw.eq(bo.getPublishResultStartTime() != null, BizCompetitionInfo::getPublishResultStartTime, bo.getPublishResultStartTime());
         lqw.eq(bo.getPublishResultEndTime() != null, BizCompetitionInfo::getPublishResultEndTime, bo.getPublishResultEndTime());
         lqw.eq(StringUtils.isNotBlank(bo.getCoverOssUrl()), BizCompetitionInfo::getCoverOssUrl, bo.getCoverOssUrl());
-        lqw.eq(StringUtils.isNotBlank(bo.getDataOssUrl()), BizCompetitionInfo::getDataOssUrl, bo.getDataOssUrl());
-        lqw.eq(StringUtils.isNotBlank(bo.getDatasetOssUrl()), BizCompetitionInfo::getDatasetOssUrl, bo.getDatasetOssUrl());
         lqw.eq(bo.getSubmitSourceCode() != null, BizCompetitionInfo::getSubmitSourceCode, bo.getSubmitSourceCode());
         lqw.eq(StringUtils.isNotBlank(bo.getSourceCodeSubmissionInstructions()), BizCompetitionInfo::getSourceCodeSubmissionInstructions, bo.getSourceCodeSubmissionInstructions());
         lqw.eq(bo.getSubmitCompetitionInformation() != null, BizCompetitionInfo::getSubmitCompetitionInformation, bo.getSubmitCompetitionInformation());
         lqw.eq(StringUtils.isNotBlank(bo.getSubmitCompetitionInformationInstructions()), BizCompetitionInfo::getSubmitCompetitionInformationInstructions, bo.getSubmitCompetitionInformationInstructions());
         lqw.eq(bo.getStatus() != null, BizCompetitionInfo::getStatus, bo.getStatus());
+        lqw.eq(bo.getApplyUserId() != null, BizCompetitionInfo::getApplyUserId, bo.getApplyUserId());
         return lqw;
     }
 
@@ -114,6 +116,15 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setStatus(CompetitionStatusEnum.APPROVAL_ING.getCode()); // 审核中
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
+            Long datasetOssId = bo.getDatasetOss();
+            Long standardOssId = bo.getStandardOss();
+
+            SysOssVo datasetSysOss = sysOssMapper.selectVoById(datasetOssId);
+            SysOssVo standardSysOss = sysOssMapper.selectVoById(standardOssId);
+
+//            if
+
+
             bo.setId(add.getId());
 
             // 维护赛事状态
@@ -215,11 +226,18 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean invalid(BizCompetitionInfoInvalidBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = this.getCompetitionInfoById(bo.getId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
 
+        if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            throw new RuntimeException("赛事已开始报名,不能废弃赛事");
+        }
+
+        if (!CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            throw new RuntimeException("非即将报名状态，不能进行作废赛事");
+        }
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
@@ -233,25 +251,71 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             .setCompetitionId(bo.getId())
             .setStatusId(CompetitionLogStatusEnum.INVALID.getCode())
              .setStatusName(CompetitionLogStatusEnum.INVALID.getMsg())
-//            .setAuditResult(CompetitionLogStatusEnum.CANCELED.getMsg())
-//             .setAuditOpinion(bo.getReason())
         );
 
         return true;
     }
 
+    private BizCompetitionInfoVo getCompetitionInfoById(Long id) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
+        if (bizCompetitionInfoVo==null){
+            return null;
+        }
+        // 处理报名
+        Long status = bizCompetitionInfoVo.getStatus();
+        Date registrationStartTime = bizCompetitionInfoVo.getRegistrationStartTime();
+        Date registrationEndTime = bizCompetitionInfoVo.getRegistrationEndTime();
+        if (CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode().equals(status)) {
+            if (registrationStartTime.compareTo(new Date())<=0) {
+                bizCompetitionInfoVo.setStatus(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode());
+
+                BizCompetitionInfo competitionInfoUpdate = new BizCompetitionInfo();
+                competitionInfoUpdate.setId(id);
+                competitionInfoUpdate.setStatus(bizCompetitionInfoVo.getStatus());
+                baseMapper.updateById(competitionInfoUpdate);
+
+                this.addLog(new BizCompetitionStatusLog()
+                        .setCompetitionId(id)
+                        .setStatusId(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode())
+                        .setStatusName(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getMsg())
+                        .setBusinessTime(registrationStartTime)
+                );
+            }
+        } else  if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(status)) {
+            if (registrationEndTime.compareTo(new Date())<=0) {
+                bizCompetitionInfoVo.setStatus(CompetitionStatusEnum.REGISTRATION_ENDED.getCode());
+
+                BizCompetitionInfo competitionInfoUpdate = new BizCompetitionInfo();
+                competitionInfoUpdate.setId(id);
+                competitionInfoUpdate.setStatus(bizCompetitionInfoVo.getStatus());
+                baseMapper.updateById(competitionInfoUpdate);
+
+                this.addLog(new BizCompetitionStatusLog()
+                    .setCompetitionId(id)
+                    .setStatusId(CompetitionLogStatusEnum.REGISTRATION_ENDED.getCode())
+                    .setStatusName(CompetitionLogStatusEnum.REGISTRATION_ENDED.getMsg())
+                    .setBusinessTime(registrationEndTime)
+                );
+            }
+        }
+        return bizCompetitionInfoVo;
+    }
+
     @Override
-    public List<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo) {
+    public TableDataInfo<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
         BizCompetitionInfoBo query = new BizCompetitionInfoBo();
         BeanUtil.copyProperties(bo, query);
+
         LambdaQueryWrapper<BizCompetitionInfo> lqw = buildQueryWrapper(query);
         Long orderType = bo.getOrderType();
-        if (orderType == 1L) {
+        if (ApiCompetitionOrderTypeEnum.PUBLISH_TIME.getCode().equals(orderType)) {
             lqw.orderByDesc(BizCompetitionInfo::getCreateTime);
-        } else if (orderType==2L){
-            // todo: 热门是什么逻辑
+        } else if (ApiCompetitionOrderTypeEnum.HOT.getCode().equals(orderType)) {
+            lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
         }
-        return baseMapper.selectVoList(lqw);
+        lqw.ge(BizCompetitionInfo::getStatus,CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode());
+        Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
     }
 
     @Override

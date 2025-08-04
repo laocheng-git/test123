@@ -143,11 +143,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     @NotBlank(message = "赛事资料不能为空", groups = { AddGroup.class, EditGroup.class })
     private String dataOssUrl;
 
-    /**
-     * 数据集
-     */
-    @NotBlank(message = "数据集不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String datasetOssUrl;
+
 
     /**
      * 是否提交源码 0不提交 1需要提交
@@ -218,7 +214,11 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 标准集
      */
-    @NotBlank(message = "标准集不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String standardOssUrl;
-
+    @NotNull(message = "标准集不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long standardOss;
+    /**
+     * 数据集
+     */
+    @NotNull(message = "数据集不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long datasetOss;
 }
