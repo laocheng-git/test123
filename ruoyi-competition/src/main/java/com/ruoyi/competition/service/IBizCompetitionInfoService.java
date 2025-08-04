@@ -67,4 +67,6 @@ public interface IBizCompetitionInfoService {
     Boolean publish(BizCompetitionInfoPublishBo bo);
 
     Boolean revoke(BizCompetitionInfoRevokeBo bo);
+
+    Boolean cancel(BizCompetitionInfoCancelBo bo);
 }

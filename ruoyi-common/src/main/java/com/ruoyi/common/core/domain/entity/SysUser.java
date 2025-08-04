@@ -74,7 +74,7 @@ public class SysUser extends BaseEntity {
      * 手机号码
      */
     @Sensitive(strategy = SensitiveStrategy.PHONE)
-    private String phonenumber;
+    private String phoneNumber;
 
     /**
      * 用户性别

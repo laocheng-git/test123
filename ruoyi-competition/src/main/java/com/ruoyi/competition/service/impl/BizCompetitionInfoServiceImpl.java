@@ -223,7 +223,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
-        update.setStatus(CompetitionStatusEnum.CANCELED.getCode());
+        update.setStatus(CompetitionStatusEnum.INVALID.getCode());
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
@@ -231,10 +231,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         this.addLog(new BizCompetitionStatusLog()
             .setCompetitionId(bo.getId())
-            .setStatusId(CompetitionLogStatusEnum.CANCELED.getCode())
-             .setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg())
-            .setAuditResult(CompetitionLogStatusEnum.CANCELED.getMsg())
-             .setAuditOpinion(bo.getReason())
+            .setStatusId(CompetitionLogStatusEnum.INVALID.getCode())
+             .setStatusName(CompetitionLogStatusEnum.INVALID.getMsg())
+//            .setAuditResult(CompetitionLogStatusEnum.CANCELED.getMsg())
+//             .setAuditOpinion(bo.getReason())
         );
 
         return true;
@@ -420,6 +420,38 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
         if (!CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode().equals(approvalStatus)) {
             throw new RuntimeException("非审核中状态，不能进行撤销");
+        }
+
+        BizCompetitionInfo update = new BizCompetitionInfo();
+        update.setId(bo.getId());
+        update.setStatus(CompetitionStatusEnum.CANCELED.getCode());
+        update.setUpdateBy(LoginHelper.getUsername());
+        update.setUpdateTime(new Date());
+        baseMapper.updateById(update);
+
+
+        this.addLog(new BizCompetitionStatusLog()
+            .setCompetitionId(bo.getId())
+            .setStatusId(CompetitionLogStatusEnum.CANCELED.getCode())
+            .setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg())
+            .setAuditResult(CompetitionLogStatusEnum.CANCELED.getMsg())
+            .setAuditOpinion(bo.getReason())
+        );
+
+        return true;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Boolean cancel(BizCompetitionInfoCancelBo bo) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getId());
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+
+        Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
+        if (!CompetitionInfoApprovalStatusEnum.PASS.getCode().equals(approvalStatus)) {
+            throw new RuntimeException("非审核通过状态，不能进行取消");
         }
 
         BizCompetitionInfo update = new BizCompetitionInfo();

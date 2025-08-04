@@ -6,6 +6,8 @@ import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.competition.domain.vo.BizCompetitionPersonalModelVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamModelVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -53,4 +55,8 @@ public interface IBizCompetitionModelService {
     Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo);
 
     List<BizCompetitionModelVo> queryScoreList(ApiUserReqBo.ScoreBo bo);
+
+    BizCompetitionTeamModelVo teamDetail(Long id);
+
+    BizCompetitionPersonalModelVo personalDetail(Long id);
 }

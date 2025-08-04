@@ -3,14 +3,11 @@ package com.ruoyi.competition.controller.admin;
 import java.io.IOException;
 import java.util.List;
 import java.util.Arrays;
-import java.util.concurrent.TimeUnit;
-
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import com.ruoyi.common.excel.ExcelResult;
 import com.ruoyi.competition.domain.bo.*;
-import com.ruoyi.system.domain.vo.MigrateUserImportVo;
-import com.ruoyi.system.listener.MigrateUserImportListener;
+import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -170,10 +167,22 @@ public class BizCompetitionInfoController extends BaseController {
     @Log(title = "撤销赛事", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/revoke")
-    public R<Void> revoke(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoRevokeBo bo) {
+    public R<Void> revoke(@Validated @RequestBody BizCompetitionInfoRevokeBo bo) {
         return toAjax(iBizCompetitionInfoService.revoke(bo));
     }
 
+    /**
+     * 取消赛事
+     * @param bo
+     * @return
+     */
+    @SaCheckPermission("competition:competitionInfo:cancel")
+    @Log(title = "取消赛事", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/cancel")
+    public R<Void> cancel(@Validated @RequestBody BizCompetitionInfoCancelBo bo) {
+        return toAjax(iBizCompetitionInfoService.cancel(bo));
+    }
 
     @SaCheckPermission("competition:competitionInfo:import")
     @Log(title = "赛事信息", businessType = BusinessType.IMPORT)
@@ -192,6 +201,27 @@ public class BizCompetitionInfoController extends BaseController {
         BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
         BizCompetitionInfoImportExcelBo bizCompetitionInfoImportExcelBo = list.get(0);
         BeanUtil.copyProperties(bizCompetitionInfoImportExcelBo,competitionInfoBo);
+        return R.ok(competitionInfoBo);
+    }
+
+    /**
+     * 重新提交
+     * @param id
+     * @return
+     */
+    @SaCheckPermission("competition:competitionInfo:reSubmit")
+    @GetMapping("/getReSubmitInfo/{id}")
+    public R<BizCompetitionInfoBo> reSubmit(@PathVariable Long id) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(id);
+        if (bizCompetitionInfoVo == null) {
+            return R.fail("数据不存在！");
+        }
+        if (!CompetitionStatusEnum.CANCELED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            return R.fail("赛事未撤销或者审批驳回");
+        }
+        BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
+        BeanUtil.copyProperties(bizCompetitionInfoVo,competitionInfoBo);
+        competitionInfoBo.setId(null);
         return R.ok(competitionInfoBo);
     }
 }

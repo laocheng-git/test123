@@ -34,6 +34,7 @@ public class UserImportServiceImpl implements UserImportService {
 
     private final SysUserMapper sysUserMapper;
 
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void importUserData(List<MigrateUserImportVo> userList) {
         for (MigrateUserImportVo userData : userList) {
@@ -64,7 +65,7 @@ public class UserImportServiceImpl implements UserImportService {
                 user.setUserName(userData.getUserName());
                 user.setNickName(userData.getNickName());
                 user.setPassword(BCrypt.hashpw(userData.getPassword())); // 加密密码
-                user.setPhonenumber(userData.getPhonenumber());
+                user.setPhoneNumber(userData.getPhoneNumber());
                 user.setSex(userData.getSex());
                 user.setCreateTime(new Date()); // 设置创建时间
                 //新增字段
@@ -95,7 +96,7 @@ public class UserImportServiceImpl implements UserImportService {
         existingUser.setNickName(userData.getNickName());
         existingUser.setPassword(BCrypt.hashpw(userData.getPassword())); // 加密密码
 //        existingUser.setEmail(userData.getEmail());
-        existingUser.setPhonenumber(userData.getPhonenumber());
+        existingUser.setPhoneNumber(userData.getPhoneNumber());
         existingUser.setSex(userData.getSex());
 //        existingUser.setStatus(userData.getStatus());
         existingUser.setUpdateTime(new Date());

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
+import com.ruoyi.competition.domain.vo.BizCompetitionPersonalModelVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamModelVo;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
@@ -26,7 +28,7 @@ import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
- * 模型
+ * 模型作品
  *
  * @author ruoyi
  * @date 2025-08-01
@@ -60,15 +62,26 @@ public class BizCompetitionModelController extends BaseController {
     }
 
     /**
-     * 获取模型详细信息
+     * 获取团队模型详细信息
      *
      * @param id 主键
      */
     @SaCheckPermission("competition:CompetitionModel:query")
-    @GetMapping("/{id}")
-    public R<BizCompetitionModelVo> getInfo(@NotNull(message = "主键不能为空")
+    @GetMapping("/teamDetail/{id}")
+    public R<BizCompetitionTeamModelVo> teamDetail(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
-        return R.ok(iBizCompetitionModelService.queryById(id));
+        return R.ok(iBizCompetitionModelService.teamDetail(id));
+    }
+    /**
+     * 获取个人模型详细信息
+     *
+     * @param id 主键
+     */
+    @SaCheckPermission("competition:CompetitionModel:query")
+    @GetMapping("/personal/{id}")
+    public R<BizCompetitionPersonalModelVo> personalDetail(@NotNull(message = "主键不能为空")
+                                            @PathVariable Long id) {
+        return R.ok(iBizCompetitionModelService.personalDetail(id));
     }
 
     /**
@@ -105,4 +118,6 @@ public class BizCompetitionModelController extends BaseController {
                           @PathVariable Long[] ids) {
         return toAjax(iBizCompetitionModelService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
+
+    // todo: 推送模型
 }

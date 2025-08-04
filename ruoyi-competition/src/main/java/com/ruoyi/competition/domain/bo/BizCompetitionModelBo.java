@@ -77,5 +77,8 @@ public class BizCompetitionModelBo extends BaseEntity {
     @NotNull(message = "比赛成绩不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long score;
 
-
+    /**
+     * 模型编码
+     */
+    private String modelCode;
 }

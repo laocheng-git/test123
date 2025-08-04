@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -9,21 +10,21 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.competition.domain.BizCompetitionApply;
+import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
-import com.ruoyi.competition.service.IBizCompetitionApplyService;
+import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
@@ -43,9 +44,11 @@ import java.util.Collection;
 public class BizCompetitionModelServiceImpl implements IBizCompetitionModelService {
 
     private final BizCompetitionModelMapper baseMapper;
+    private final SysUserMapper sysUserMapper;
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
+    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
 
     /**
      * 查询模型
@@ -219,6 +222,33 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     @Override
     public List<BizCompetitionModelVo> queryScoreList(ApiUserReqBo.ScoreBo bo) {
         return null;
+    }
+
+    @Override
+    public BizCompetitionTeamModelVo teamDetail(Long id) {
+
+        BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
+        Long teamId = bizCompetitionModelVo.getTeamId();
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(teamId);
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<>(BizCompetitionTeamUser.class).eq(BizCompetitionTeamUser::getTeamId, teamId));
+        BizCompetitionTeamModelVo detail = new BizCompetitionTeamModelVo();
+        BeanUtils.copyProperties(bizCompetitionModelVo, detail);
+        detail.setTeamVo(bizCompetitionTeamVo);
+        detail.setTeamUserVos(bizCompetitionTeamUserVoList);
+
+        // todo: 处理性别、单位、部门等信息
+        return detail;
+    }
+
+    @Override
+    public BizCompetitionPersonalModelVo personalDetail(Long id) {
+        BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
+        Long userId = bizCompetitionModelVo.getUserId();
+        BizCompetitionPersonalModelVo detail = new BizCompetitionPersonalModelVo();
+        BeanUtils.copyProperties(bizCompetitionModelVo, detail);
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        detail.setSysUserVo(sysUser);
+        return detail;
     }
 
 }

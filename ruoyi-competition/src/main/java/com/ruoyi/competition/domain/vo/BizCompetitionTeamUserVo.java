@@ -3,7 +3,9 @@ package com.ruoyi.competition.domain.vo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.annotation.ExcelDictFormat;
+import com.ruoyi.common.annotation.Sensitive;
 import com.ruoyi.common.convert.ExcelDictConvert;
+import com.ruoyi.common.enums.SensitiveStrategy;
 import lombok.Data;
 import java.util.Date;
 
@@ -57,5 +59,23 @@ public class BizCompetitionTeamUserVo implements Serializable {
     @ExcelProperty(value = "是否队长 0否 1是")
     private Long leader;
 
+    /**
+     * 用户性别
+     */
+    private String sex;
 
+    /**
+     * 手机号码
+     */
+    private String phoneNumber;
+
+    /**
+     * 部门
+     */
+    private String deptName;
+
+    /**
+     * 单位
+     */
+    private String company;
 }

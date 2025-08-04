@@ -18,7 +18,8 @@ public enum CompetitionStatusEnum {
     REGISTRATION_IN_PROGRESS(5L, "正在报名"),
     REGISTRATION_ENDED(6L, "报名结束"),    // 逻辑计算
     RESULT_PUBLISHED(7L, "已公布"),        // 逻辑计算
-    CANCELED(-1L, "取消");
+    CANCELED(-1L, "取消"),
+    INVALID(-2L, "已废弃");
 
     private final  Long code;
     private final  String msg;
