@@ -1,7 +1,6 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.ruoyi.common.core.service.OssService;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -23,7 +22,6 @@ import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -43,6 +41,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
     private final SysOssMapper sysOssMapper;
+    private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
+    private final BizCompetitionStandardsetInfoMapper standardsetInfoMapper;
 
     /**
      * 查询赛事信息
@@ -119,11 +119,32 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             Long datasetOssId = bo.getDatasetOss();
             Long standardOssId = bo.getStandardOss();
 
-            SysOssVo datasetSysOss = sysOssMapper.selectVoById(datasetOssId);
-            SysOssVo standardSysOss = sysOssMapper.selectVoById(standardOssId);
+            SysOssVo datasetSysOssVo = sysOssMapper.selectVoById(datasetOssId);
+            SysOssVo standardSysOssVo = sysOssMapper.selectVoById(standardOssId);
 
-//            if
+            BizCompetitionDatasetInfo bizCompetitionDatasetInfo = new BizCompetitionDatasetInfo()
+                                                    .setCompetitionId(add.getId())
+                                                    .setDelFlag(DelFlagEnum.NORMAL.getCode())
+                                                    .setFileName(datasetSysOssVo.getFileName())
+                                                    .setFileType(datasetSysOssVo.getFileSuffix())
+                                                    .setUploadTime(new Date())
+                                                    .setVersion(1L)
+                                                    .setUserId(LoginHelper.getUserId());
+            bizCompetitionDatasetInfo.setCreateBy(LoginHelper.getUsername());
+            bizCompetitionDatasetInfo.setCreateTime(new Date());
+            datasetInfoMapper.insert(bizCompetitionDatasetInfo);
 
+            BizCompetitionStandardsetInfo  bizCompetitionStandardsetInfo = new BizCompetitionStandardsetInfo()
+                                                                                .setCompetitionId(add.getId())
+                                                                                .setDelFlag(DelFlagEnum.NORMAL.getCode())
+                                                                                .setFileName(standardSysOssVo.getFileName())
+                                                                                .setFileType(standardSysOssVo.getFileSuffix())
+                                                                                .setUploadTime(new Date())
+                                                                                .setVersion(1L)
+                                                                                .setUserId(LoginHelper.getUserId());
+            bizCompetitionStandardsetInfo.setCreateBy(LoginHelper.getUsername());
+            bizCompetitionStandardsetInfo.setCreateTime(new Date());
+            standardsetInfoMapper.insert(bizCompetitionStandardsetInfo);
 
             bo.setId(add.getId());
 

@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.experimental.Accessors;
 
 /**
  * 赛事标准集维护对象 biz_competition_standardset_info
@@ -17,6 +18,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author ruoyi
  * @date 2025-08-04
  */
+@Accessors(chain = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("biz_competition_standardset_info")

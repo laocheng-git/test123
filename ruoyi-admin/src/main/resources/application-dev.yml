@@ -19,10 +19,9 @@ spring:
           type: ${spring.datasource.type}
 #          type: com.alibaba.druid.pool.DruidDataSource
           driverClassName: dm.jdbc.driver.DmDriver
-#          url: jdbc:dm://172.16.7.11:30236?schema=PUBLIC&useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
-          url: jdbc:dm://localhost:5236?schema=13x-model-zt&useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+          url: jdbc:dm://172.16.7.11:30236?schema=PUBLIC&useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
           username: SYSDBA
-          password: SYSDBA
+          password: SYSDBA001
 #          url: jdbc:postgresql://192.168.1.203:10000/sign_system_test
 #          username: postgres
 #          password: postgres
@@ -48,15 +47,13 @@ spring:
   redis:
     # 地址
     #    host: 127.0.0.1
-#    host: 172.16.7.250
-    host: 47.94.236.48
+    host: 172.16.7.250
     # 端口，默认为6379
-    #    port: 6379
     port: 6379
     # 数据库索引
     database: 0
     # 密码(如没有密码请注释掉)
-#    password: redis001
+    password: redis001
     # 连接超时时间
     timeout: 10s
     # 是否开启ssl
