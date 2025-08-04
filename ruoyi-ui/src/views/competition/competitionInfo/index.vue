@@ -9,186 +9,26 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="赛事类型ID" prop="typeId">
+      <el-form-item label="赛事模式" prop="modelTypeId">
+        <el-input
+          v-model="queryParams.modelTypeId"
+          placeholder="请输入赛事模式"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="赛事类型" prop="typeId">
         <el-input
           v-model="queryParams.typeId"
-          placeholder="请输入赛事类型ID"
+          placeholder="请输入赛事类型"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="赛事类型名称" prop="typeName">
+      <el-form-item label="审核状态" prop="approvalStatus">
         <el-input
-          v-model="queryParams.typeName"
-          placeholder="请输入赛事类型名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="队伍人数单位" prop="teamUnit">
-        <el-input
-          v-model="queryParams.teamUnit"
-          placeholder="请输入队伍人数单位"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="队伍人数" prop="teamNum">
-        <el-input
-          v-model="queryParams.teamNum"
-          placeholder="请输入队伍人数"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="发布范围ID" prop="publishScopeId">
-        <el-input
-          v-model="queryParams.publishScopeId"
-          placeholder="请输入发布范围ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="发布范围" prop="publishScopeName">
-        <el-input
-          v-model="queryParams.publishScopeName"
-          placeholder="请输入发布范围"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赛事概要" prop="competitionSummary">
-        <el-input
-          v-model="queryParams.competitionSummary"
-          placeholder="请输入赛事概要"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赛事规则" prop="rules">
-        <el-input
-          v-model="queryParams.rules"
-          placeholder="请输入赛事规则"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赛事介绍" prop="eventIntroduction">
-        <el-input
-          v-model="queryParams.eventIntroduction"
-          placeholder="请输入赛事介绍"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评分标准" prop="scoringCriteria">
-        <el-input
-          v-model="queryParams.scoringCriteria"
-          placeholder="请输入评分标准"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="报名开始时间" prop="registrationStartTime">
-        <el-date-picker clearable
-          v-model="queryParams.registrationStartTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择报名开始时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="报名结束时间" prop="registrationEndTime">
-        <el-date-picker clearable
-          v-model="queryParams.registrationEndTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择报名结束时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="作品提交开始时间" prop="submitStartTime">
-        <el-date-picker clearable
-          v-model="queryParams.submitStartTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择作品提交开始时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="作品提交结束时间" prop="submitEndTime">
-        <el-date-picker clearable
-          v-model="queryParams.submitEndTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择作品提交结束时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="结果公示开始时间" prop="publishResultStartTime">
-        <el-date-picker clearable
-          v-model="queryParams.publishResultStartTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择结果公示开始时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="结果公示结束时间" prop="publishResultEndTime">
-        <el-date-picker clearable
-          v-model="queryParams.publishResultEndTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择结果公示结束时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="赛事封面" prop="coverOssUrl">
-        <el-input
-          v-model="queryParams.coverOssUrl"
-          placeholder="请输入赛事封面"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赛事资料" prop="dataOssUrl">
-        <el-input
-          v-model="queryParams.dataOssUrl"
-          placeholder="请输入赛事资料"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="数据集" prop="datasetOssUrl">
-        <el-input
-          v-model="queryParams.datasetOssUrl"
-          placeholder="请输入数据集"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="是否提交源码 0不提交 1需要提交" prop="submitSourceCode">
-        <el-input
-          v-model="queryParams.submitSourceCode"
-          placeholder="请输入是否提交源码 0不提交 1需要提交"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="源码提交说明" prop="sourceCodeSubmissionInstructions">
-        <el-input
-          v-model="queryParams.sourceCodeSubmissionInstructions"
-          placeholder="请输入源码提交说明"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="是否提交参赛信息 0不提交 1需要提交" prop="submitCompetitionInformation">
-        <el-input
-          v-model="queryParams.submitCompetitionInformation"
-          placeholder="请输入是否提交参赛信息 0不提交 1需要提交"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="参赛信息提交说明" prop="submitCompetitionInformationInstructions">
-        <el-input
-          v-model="queryParams.submitCompetitionInformationInstructions"
-          placeholder="请输入参赛信息提交说明"
+          v-model="queryParams.approvalStatus"
+          placeholder="请输入审核状态"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -247,10 +87,11 @@
 
     <el-table v-loading="loading" :data="competitionInfoList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键" align="center" prop="id" v-if="true"/>
+      <el-table-column label="序号" align="center" prop="id" v-if="true"/>
       <el-table-column label="赛事名称" align="center" prop="competitionName" />
-      <el-table-column label="赛事类型ID" align="center" prop="typeId" />
-      <el-table-column label="赛事类型名称" align="center" prop="typeName" />
+      <el-table-column label="赛事模式" align="center" prop="modelTypeId" />
+      <el-table-column label="赛事类型" align="center" prop="typeId" />
+<!--      <el-table-column label="赛事类型名称" align="center" prop="typeName" />-->
       <el-table-column label="队伍人数单位" align="center" prop="teamUnit" />
       <el-table-column label="队伍人数" align="center" prop="teamNum" />
       <el-table-column label="发布范围ID" align="center" prop="publishScopeId" />
@@ -297,24 +138,6 @@
       <el-table-column label="是否提交参赛信息 0不提交 1需要提交" align="center" prop="submitCompetitionInformation" />
       <el-table-column label="参赛信息提交说明" align="center" prop="submitCompetitionInformationInstructions" />
       <el-table-column label="状态" align="center" prop="status" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['competition:competitionInfo:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['competition:competitionInfo:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -473,6 +296,8 @@ export default {
         pageSize: 10,
         competitionName: undefined,
         typeId: undefined,
+        approvalStatus: undefined,
+        modelTypeId: undefined,
         typeName: undefined,
         teamUnit: undefined,
         teamNum: undefined,
@@ -488,13 +313,6 @@ export default {
         submitEndTime: undefined,
         publishResultStartTime: undefined,
         publishResultEndTime: undefined,
-        coverOssUrl: undefined,
-        dataOssUrl: undefined,
-        datasetOssUrl: undefined,
-        submitSourceCode: undefined,
-        sourceCodeSubmissionInstructions: undefined,
-        submitCompetitionInformation: undefined,
-        submitCompetitionInformationInstructions: undefined,
         status: undefined
       },
       // 表单参数

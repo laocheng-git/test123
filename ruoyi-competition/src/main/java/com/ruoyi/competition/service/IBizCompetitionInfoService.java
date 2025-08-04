@@ -1,11 +1,8 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoPublishBo;
+import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import java.util.Collection;
@@ -68,4 +65,6 @@ public interface IBizCompetitionInfoService {
     Boolean cancelCollect(ApiCompetiontionReqBo.CancelCollectBo bo);
 
     Boolean publish(BizCompetitionInfoPublishBo bo);
+
+    Boolean revoke(BizCompetitionInfoRevokeBo bo);
 }

@@ -9,7 +9,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum CompetitionUserTypeEnum {
+public enum CompetitionModelTypeEnum {
 
     // 0 个人 1团队
     PERSONAL(0L, "个人"),

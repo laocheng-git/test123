@@ -221,5 +221,4 @@ public class BizCompetitionInfoBo extends BaseEntity {
     @NotBlank(message = "标准集不能为空", groups = { AddGroup.class, EditGroup.class })
     private String standardOssUrl;
 
-
 }

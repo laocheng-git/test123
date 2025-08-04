@@ -9,9 +9,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.competition.domain.*;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoPublishBo;
+import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
@@ -19,7 +17,6 @@ import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import org.springframework.transaction.annotation.Transactional;
@@ -114,28 +111,23 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
         add.setApprovalStatus(CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode()); // 待审核
+        add.setStatus(CompetitionStatusEnum.APPROVAL_ING.getCode()); // 审核中
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
 
-            Date date = new Date();
             // 维护赛事状态
-            BizCompetitionStatusLog competitionStatusLog = new BizCompetitionStatusLog();
-            competitionStatusLog.setStatusId(CompetitionLogStatusEnum.CREATED.getCode());
-            competitionStatusLog.setStatusName(CompetitionLogStatusEnum.CREATED.getMsg());
-            competitionStatusLog.setCompetitionId(bo.getId());
-            competitionStatusLog.setCreateBy(LoginHelper.getUsername());
-            competitionStatusLog.setCreateTime(date);
-            competitionStatusLog.setOperateTime(date);
-            competitionStatusLog.setOperateUserId(LoginHelper.getUserId());
-            competitionStatusLog.setOperateUserName(LoginHelper.getUsername());
-            competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
-            competitionStatusLogMapper.insert(competitionStatusLog);
-
             this.addLog(new BizCompetitionStatusLog()
                 .setCompetitionId(bo.getId())
                 .setStatusId(CompetitionLogStatusEnum.CREATED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.CREATED.getMsg())
+                .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
+            );
+
+            this.addLog(new BizCompetitionStatusLog()
+                .setCompetitionId(bo.getId())
+                .setStatusId(CompetitionLogStatusEnum.APPROVAL_ING.getCode())
+                .setStatusName(CompetitionLogStatusEnum.APPROVAL_ING.getMsg())
                 .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
             );
 
@@ -179,21 +171,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("赛事信息不存在");
         }
 
-      /*  Date date = new Date();
-        BizCompetitionStatusLog competitionStatusLog = new BizCompetitionStatusLog();
-        competitionStatusLog.setStatusId(CompetitionLogStatusEnum.PASS.getCode());
-        competitionStatusLog.setStatusName(CompetitionLogStatusEnum.PASS.getMsg());
-        competitionStatusLog.setCompetitionId(bo.getId());
-        competitionStatusLog.setCreateBy(LoginHelper.getUsername());
-        competitionStatusLog.setCreateTime(date);
-        competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        competitionStatusLog.setAuditOpinion(bo.getOpinion());
-        competitionStatusLog.setAuditResult(CompetitionLogStatusEnum.PASS.getMsg());
-        competitionStatusLog.setOperateTime(date);
-        competitionStatusLog.setOperateUserId(LoginHelper.getUserId());
-        competitionStatusLog.setOperateUserName(LoginHelper.getUsername());
-        competitionStatusLogMapper.insert(competitionStatusLog);*/
-
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
         update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());
@@ -216,21 +193,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
-        Date date = new Date();
-        // 维护赛事状态
-        BizCompetitionStatusLog competitionStatusLog = new BizCompetitionStatusLog();
-        competitionStatusLog.setStatusId(CompetitionLogStatusEnum.NOT_PASS.getCode());
-        competitionStatusLog.setStatusName(CompetitionLogStatusEnum.NOT_PASS.getMsg());
-        competitionStatusLog.setCompetitionId(bo.getId());
-        competitionStatusLog.setCreateBy(LoginHelper.getUsername());
-        competitionStatusLog.setCreateTime(date);
-        competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        competitionStatusLog.setAuditOpinion(bo.getOpinion());
-        competitionStatusLog.setAuditResult(CompetitionLogStatusEnum.NOT_PASS.getMsg());
-        competitionStatusLog.setOperateTime(date);
-        competitionStatusLog.setOperateUserId(LoginHelper.getUserId());
-        competitionStatusLog.setOperateUserName(LoginHelper.getUsername());
-        competitionStatusLogMapper.insert(competitionStatusLog);
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
@@ -261,26 +223,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
-        update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.CANCELED.getCode());
+        update.setStatus(CompetitionStatusEnum.CANCELED.getCode());
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
 
-/*        Date date = new Date();
-        // 维护赛事状态
-        BizCompetitionStatusLog competitionStatusLog = new BizCompetitionStatusLog();
-        competitionStatusLog.setStatusId(CompetitionLogStatusEnum.CANCELED.getCode());
-        competitionStatusLog.setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg());
-        competitionStatusLog.setCompetitionId(bo.getId());
-        competitionStatusLog.setCreateBy(LoginHelper.getUsername());
-        competitionStatusLog.setCreateTime(date);
-        competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        competitionStatusLog.setAuditOpinion(bo.getReason());
-        competitionStatusLog.setAuditResult(CompetitionLogStatusEnum.CANCELED.getMsg());
-        competitionStatusLog.setOperateTime(date);
-        competitionStatusLog.setOperateUserId(LoginHelper.getUserId());
-        competitionStatusLog.setOperateUserName(LoginHelper.getUsername());
-        competitionStatusLogMapper.insert(competitionStatusLog);*/
 
         this.addLog(new BizCompetitionStatusLog()
             .setCompetitionId(bo.getId())
@@ -314,7 +261,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         // 查询个人参与的竞赛
         List<BizCompetitionApply> personalApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
-            .eq(BizCompetitionApply::getUserType, CompetitionUserTypeEnum.PERSONAL.getCode())
+            .eq(BizCompetitionApply::getUserType, CompetitionModelTypeEnum.PERSONAL.getCode())
             .eq(BizCompetitionApply::getUserId, userId)
         );
         competitionIds.addAll(personalApplies.stream()
@@ -331,7 +278,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 .collect(Collectors.toList());
 
             List<BizCompetitionApply> teamApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
-                .eq(BizCompetitionApply::getUserType, CompetitionUserTypeEnum.TEAM.getCode())
+                .eq(BizCompetitionApply::getUserType, CompetitionModelTypeEnum.TEAM.getCode())
                 .in(BizCompetitionApply::getTeamId, teamIds)
             );
             competitionIds.addAll(teamApplies.stream()
@@ -362,7 +309,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
-        apply.setUserType(CompetitionUserTypeEnum.TEAM.getCode());
+        apply.setUserType(CompetitionModelTypeEnum.TEAM.getCode());
         apply.setTeamId(bo.getTeamId());
         apply.setApplyTime(new Date());
         apply.setCreateBy(LoginHelper.getUsername());
@@ -385,7 +332,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
-        apply.setUserType(CompetitionUserTypeEnum.TEAM.getCode());
+        apply.setUserType(CompetitionModelTypeEnum.TEAM.getCode());
         apply.setUserId(LoginHelper.getUserId());
         apply.setApplyTime(new Date());
         apply.setCreateBy(LoginHelper.getUsername());
@@ -450,7 +397,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
-        update.setStatus(CompetitionLogStatusEnum.WAIT_FOR_REGISTRATION.getCode());
+        update.setStatus(CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode());
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
@@ -460,6 +407,37 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             .setStatusId(CompetitionLogStatusEnum.WAIT_FOR_REGISTRATION.getCode())
             .setStatusName(CompetitionLogStatusEnum.WAIT_FOR_REGISTRATION.getMsg())
         );
+        return true;
+    }
+
+    @Override
+    public Boolean revoke(BizCompetitionInfoRevokeBo bo) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getId());
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+
+        Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
+        if (!CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode().equals(approvalStatus)) {
+            throw new RuntimeException("非审核中状态，不能进行撤销");
+        }
+
+        BizCompetitionInfo update = new BizCompetitionInfo();
+        update.setId(bo.getId());
+        update.setStatus(CompetitionStatusEnum.CANCELED.getCode());
+        update.setUpdateBy(LoginHelper.getUsername());
+        update.setUpdateTime(new Date());
+        baseMapper.updateById(update);
+
+
+        this.addLog(new BizCompetitionStatusLog()
+            .setCompetitionId(bo.getId())
+            .setStatusId(CompetitionLogStatusEnum.CANCELED.getCode())
+            .setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg())
+            .setAuditResult(CompetitionLogStatusEnum.CANCELED.getMsg())
+            .setAuditOpinion(bo.getReason())
+        );
+
         return true;
     }
 

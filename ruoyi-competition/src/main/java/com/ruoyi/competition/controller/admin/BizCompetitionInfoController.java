@@ -1,12 +1,17 @@
 package com.ruoyi.competition.controller.admin;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoApprovalBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoInvalidBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoPublishBo;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.ruoyi.common.excel.ExcelResult;
+import com.ruoyi.competition.domain.bo.*;
+import com.ruoyi.system.domain.vo.MigrateUserImportVo;
+import com.ruoyi.system.listener.MigrateUserImportListener;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
@@ -21,13 +26,12 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
-import com.ruoyi.common.core.validate.QueryGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 赛事信息
@@ -155,5 +159,39 @@ public class BizCompetitionInfoController extends BaseController {
     @PostMapping("/invalid")
     public R<Void> invalid(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoInvalidBo bo) {
         return toAjax(iBizCompetitionInfoService.invalid(bo));
+    }
+
+    /**
+     * 撤销赛事
+     * @param bo
+     * @return
+     */
+    @SaCheckPermission("competition:competitionInfo:revoke")
+    @Log(title = "撤销赛事", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/revoke")
+    public R<Void> revoke(@Validated(AddGroup.class) @RequestBody BizCompetitionInfoRevokeBo bo) {
+        return toAjax(iBizCompetitionInfoService.revoke(bo));
+    }
+
+
+    @SaCheckPermission("competition:competitionInfo:import")
+    @Log(title = "赛事信息", businessType = BusinessType.IMPORT)
+    @RepeatSubmit()
+    @PostMapping("/import")
+    public R<BizCompetitionInfoBo> importInfo(@Parameter(name = "file",description = "导入文件",required = true)
+                                    @RequestPart("file") MultipartFile file) throws IOException {
+        ExcelResult<BizCompetitionInfoImportExcelBo> result = ExcelUtil.importExcel(file.getInputStream(), BizCompetitionInfoImportExcelBo.class, true);
+        List<BizCompetitionInfoImportExcelBo> list = result.getList();
+        if (CollectionUtil.isEmpty(list)) {
+            return R.fail("导入数据不能为空！");
+        }
+        if (list.size()>1) {
+            return R.fail("一次只能导入一条数据！");
+        }
+        BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
+        BizCompetitionInfoImportExcelBo bizCompetitionInfoImportExcelBo = list.get(0);
+        BeanUtil.copyProperties(bizCompetitionInfoImportExcelBo,competitionInfoBo);
+        return R.ok(competitionInfoBo);
     }
 }
