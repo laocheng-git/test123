@@ -25,7 +25,6 @@
         <result property="publishResultEndTime" column="publish_result_end_time"/>
         <result property="coverOssUrl" column="cover_oss_url"/>
         <result property="dataOssUrl" column="data_oss_url"/>
-        <result property="datasetOssUrl" column="dataset_oss_url"/>
         <result property="submitSourceCode" column="submit_source_code"/>
         <result property="sourceCodeSubmissionInstructions" column="source_code_submission_instructions"/>
         <result property="submitCompetitionInformation" column="submit_competition_information"/>
@@ -42,7 +41,6 @@
         <result property="modelTypeName" column="model_type_name"/>
         <result property="needId" column="need_id"/>
         <result property="needName" column="need_name"/>
-        <result property="standardOssUrl" column="standard_oss_url"/>
     </resultMap>
 
 

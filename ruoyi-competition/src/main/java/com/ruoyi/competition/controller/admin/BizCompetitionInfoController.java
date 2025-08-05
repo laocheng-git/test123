@@ -6,6 +6,7 @@ import java.util.Arrays;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import com.ruoyi.common.excel.ExcelResult;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -51,7 +52,7 @@ public class BizCompetitionInfoController extends BaseController {
     @PostMapping("/list")
     public TableDataInfo<BizCompetitionInfoVo> list(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
         // 创建人只能查询自己管理的数据
-        bo.setApplyUserId(getLoginUser().getUserId());
+        bo.setApplyUserId(LoginHelper.getUserId());
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
 

@@ -106,10 +106,6 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private String dataOssUrl;
     /**
-     * 数据集
-     */
-    private String datasetOssUrl;
-    /**
      * 是否提交源码 0不提交 1需要提交
      */
     private Long submitSourceCode;
@@ -158,10 +154,6 @@ public class BizCompetitionInfo extends BaseEntity {
      * 关联需求名称
      */
     private String needName;
-    /**
-     * 标准集
-     */
-    private String standardOssUrl;
 
     /**
      * 收藏数量

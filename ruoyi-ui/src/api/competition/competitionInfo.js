@@ -1,11 +1,11 @@
 import request from '@/utils/request'
 
 // 查询赛事信息列表
-export function listCompetitionInfo(query) {
+export function listCompetitionInfo(data) {
   return request({
     url: '/competition/competitionInfo/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data: data
   })
 }
 
