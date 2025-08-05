@@ -41,6 +41,8 @@
         <result property="modelTypeName" column="model_type_name"/>
         <result property="needId" column="need_id"/>
         <result property="needName" column="need_name"/>
+        <result property="viewNum" column="view_num"/>
+        <result property="collectNum" column="collect_num"/>
     </resultMap>
 
 

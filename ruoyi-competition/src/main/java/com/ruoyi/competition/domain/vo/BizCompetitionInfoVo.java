@@ -221,5 +221,8 @@ public class BizCompetitionInfoVo implements Serializable {
     @ExcelProperty(value = "标准集")
     private String standardOssUrl;
 
-
+    /**
+     * 浏览数量
+     */
+    private Long viewNum;
 }

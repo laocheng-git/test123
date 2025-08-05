@@ -10,10 +10,7 @@ import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author zhangyd
@@ -77,5 +74,15 @@ public class ApiCompetitionController extends BaseController {
     @PostMapping("/cancelCollect")
     public R<Void> cancelCollect(@RequestBody @Validated ApiCompetiontionReqBo.CancelCollectBo bo) {
         return toAjax(bizCompetitionInfoService.cancelCollect(bo));
+    }
+
+    /**
+     * 埋点处理浏览人数
+     * @param id
+     * @return
+     */
+    @PostMapping("/view/{id}")
+    public R<Void> view(@PathVariable Long id) {
+        return toAjax(bizCompetitionInfoService.view(id));
     }
 }

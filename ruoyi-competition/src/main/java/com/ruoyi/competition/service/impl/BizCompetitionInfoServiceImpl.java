@@ -128,6 +128,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
         add.setApprovalStatus(CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode()); // 待审核
         add.setStatus(CompetitionStatusEnum.APPROVAL_ING.getCode()); // 审核中
+        add.setViewNum(0L);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             Long datasetOssId = bo.getDatasetOss();
@@ -577,6 +578,18 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         );
 
         return true;
+    }
+
+    @Override
+    public Boolean view(Long id) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+        BizCompetitionInfo update = new BizCompetitionInfo();
+        update.setId(id);
+        update.setViewNum(bizCompetitionInfoVo.getViewNum() + 1);
+        return baseMapper.updateById(update)>0;
     }
 
     private void addLog(BizCompetitionStatusLog competitionStatusLog) {

@@ -70,4 +70,6 @@ public interface IBizCompetitionInfoService {
     Boolean revoke(BizCompetitionInfoRevokeBo bo);
 
     Boolean cancel(BizCompetitionInfoCancelBo bo);
+
+    Boolean view(Long id);
 }

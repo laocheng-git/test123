@@ -160,4 +160,9 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private Long collectNum;
 
+    /**
+     * 浏览数量
+     */
+    private Long viewNum;
+
 }
