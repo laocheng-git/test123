@@ -19,6 +19,7 @@ public enum CompetitionLogStatusEnum {
     REGISTRATION_IN_PROGRESS(5L, "正在报名"),
     REGISTRATION_ENDED(6L, "报名结束"),
     RESULT_PUBLISHED(7L, "结果公布"),
+    FINISH(8L, "完成"),
     CANCELED(-1L, "赛事取消"),
     INVALID(-1L, "已作废");
 

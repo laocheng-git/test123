@@ -50,6 +50,19 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     @Override
     public BizCompetitionInfoVo queryById(Long id){
         BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
+
+        BizCompetitionDatasetInfo datasetInfo = datasetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+                                        .eq(BizCompetitionDatasetInfo::getCompetitionId, id)
+                                        .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
+                                        .last("limit 1")
+        );
+        BizCompetitionStandardsetInfo standardsetInfo = standardsetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionStandardsetInfo>()
+            .eq(BizCompetitionStandardsetInfo::getCompetitionId, id)
+            .eq(BizCompetitionStandardsetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
+            .last("limit 1")
+        );
+        bizCompetitionInfoVo.setDatasetOssUrl(datasetInfo!=null?datasetInfo.getOssUrl():null);
+        bizCompetitionInfoVo.setStandardOssUrl(standardsetInfo!=null?standardsetInfo.getOssUrl():null);
         return bizCompetitionInfoVo;
     }
 

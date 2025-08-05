@@ -15,6 +15,7 @@ import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
+import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
@@ -147,6 +148,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("赛事未通过审核");
         }
 
+        if (!CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            throw new RuntimeException("非赛事提交时间段");
+        }
+
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bo.getTeamId());
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
@@ -167,6 +172,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
             throw new RuntimeException("只有队长可以提交");
         }
+
 
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
@@ -192,6 +198,11 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         if (!CompetitionInfoApprovalStatusEnum.PASS.getCode().equals(approvalStatus)) {
             throw new RuntimeException("赛事未通过审核");
         }
+
+        if (!CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            throw new RuntimeException("非赛事提交时间段");
+        }
+
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
             .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
             .eq(BizCompetitionApply::getUserId, LoginHelper.getUserId())

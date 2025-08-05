@@ -56,6 +56,16 @@ public class BizCompetitionInfoController extends BaseController {
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
 
+
+    /**
+     * 获取赛事信息审核列表
+     */
+    @PostMapping("/approvalList")
+    public TableDataInfo<BizCompetitionInfoVo> approvalList(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
+        return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
+    }
+
+
     /**
      * 导出赛事信息列表
      */
