@@ -29,7 +29,7 @@ public class BizCompetitionDatasetInfo extends BaseEntity {
     /**
      * ID
      */
-    @TableId(value = "id")
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     /**
      * 赛事ID
