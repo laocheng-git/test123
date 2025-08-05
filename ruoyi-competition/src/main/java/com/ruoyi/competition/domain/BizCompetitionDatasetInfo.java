@@ -69,5 +69,13 @@ public class BizCompetitionDatasetInfo extends BaseEntity {
      * 应用标志
      */
     private Long useFlag;
+    /**
+     * OOS文件ID
+     */
+    private Long ossId;
+    /**
+     * OOS文件URL
+     */
+    private String ossUrl;
 
 }

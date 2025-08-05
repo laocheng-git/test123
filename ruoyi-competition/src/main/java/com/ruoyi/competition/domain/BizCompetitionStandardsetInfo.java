@@ -70,4 +70,13 @@ public class BizCompetitionStandardsetInfo extends BaseEntity {
      */
     private Long useFlag;
 
+    /**
+     * OOS文件ID
+     */
+    private Long ossId;
+    /**
+     * OOS文件URL
+     */
+    private String ossUrl;
+
 }

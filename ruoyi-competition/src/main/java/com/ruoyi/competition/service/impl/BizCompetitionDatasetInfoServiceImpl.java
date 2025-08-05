@@ -1,12 +1,23 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionDatasetVo;
+import com.ruoyi.competition.enums.CommonYesOrNoEnum;
+import com.ruoyi.competition.enums.DatasetFileTypeEnum;
+import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.mapper.BizCompetitionStandardsetInfoMapper;
+import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.mapper.SysOssMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
@@ -14,7 +25,9 @@ import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.mapper.BizCompetitionDatasetInfoMapper;
 import com.ruoyi.competition.service.IBizCompetitionDatasetInfoService;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -30,6 +43,7 @@ import java.util.Collection;
 public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionDatasetInfoService {
 
     private final BizCompetitionDatasetInfoMapper baseMapper;
+    private final SysOssMapper sysOssMapper;
 
     /**
      * 查询赛事数据集维护
@@ -77,11 +91,38 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     public Boolean insertByBo(BizCompetitionDatasetInfoBo bo) {
         BizCompetitionDatasetInfo add = BeanUtil.toBean(bo, BizCompetitionDatasetInfo.class);
         validEntityBeforeSave(add);
+
+        Long ossId = add.getOssId();
+        SysOssVo sysOssVo = sysOssMapper.selectVoById(ossId);
+
+        Long lastVersion = this.getLastVersion(bo.getCompetitionId());
+        add.setCompetitionId(add.getId())
+            .setDelFlag(DelFlagEnum.NORMAL.getCode())
+            .setFileName(sysOssVo.getOriginalName())
+            .setFileType(DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix()))
+            .setUploadTime(new Date())
+            .setVersion(lastVersion+1)
+            .setRemark(bo.getRemark())
+            .setUseFlag(CommonYesOrNoEnum.NO.getCode())
+            .setOssId(ossId)
+            .setOssUrl(sysOssVo.getUrl())
+            .setUserId(LoginHelper.getUserId());
+        add.setCreateBy(LoginHelper.getUsername());
+        add.setCreateTime(new Date());
+
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
         return flag;
+    }
+
+    private Long getLastVersion(Long competitionId) {
+        return baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+            .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId)
+            .orderByDesc(BizCompetitionDatasetInfo::getVersion)
+            .last("limit 1")
+        ).getVersion();
     }
 
     /**
@@ -110,5 +151,55 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public TableDataInfo<BizCompetitionDatasetVo> queryDatasetPageList(BizCompetitionInfoBo bo, PageQuery pageQuery) {
+        return null;
+    }
+
+    @Override
+    public Long queryLastUseVersion(Long competitionId) {
+        List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+            .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId)
+            .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
+        );
+        if (CollectionUtil.isEmpty(bizCompetitionDatasetInfoVos)) {
+            return bizCompetitionDatasetInfoVos.get(0).getVersion();
+        }
+        return null;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Boolean apply(Long id) {
+        BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo = baseMapper.selectVoById(id);
+        if (bizCompetitionDatasetInfoVo == null) {
+            throw new RuntimeException("赛事数据集不存在");
+        }
+        Long useFlag = bizCompetitionDatasetInfoVo.getUseFlag();
+        if (useFlag == 1L) {
+            throw new RuntimeException("赛事数据集正在应用中");
+        }
+        BizCompetitionDatasetInfo useDataSet = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+                .eq(BizCompetitionDatasetInfo::getCompetitionId, bizCompetitionDatasetInfoVo.getCompetitionId())
+            .eq(BizCompetitionDatasetInfo::getUseFlag, 1L)
+            .last("limit 1")
+        );
+        if (useDataSet != null) {
+            BizCompetitionDatasetInfo update = new BizCompetitionDatasetInfo();
+            update.setId(useDataSet.getId());
+            update.setUseFlag(0L);
+            update.setUpdateBy(LoginHelper.getUsername());
+            update.setUploadTime(new Date());
+            baseMapper.updateById(update);
+        }
+
+        BizCompetitionDatasetInfo applyUpdate = new BizCompetitionDatasetInfo();
+        applyUpdate.setId(bizCompetitionDatasetInfoVo.getId());
+        applyUpdate.setUseFlag(1L);
+        applyUpdate.setUpdateBy(LoginHelper.getUsername());
+        applyUpdate.setUploadTime(new Date());
+        return baseMapper.updateById(applyUpdate)>0;
     }
 }

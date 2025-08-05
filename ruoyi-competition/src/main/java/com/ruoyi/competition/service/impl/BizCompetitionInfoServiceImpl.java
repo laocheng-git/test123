@@ -106,6 +106,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
      */
     @Override
     public Boolean insertByBo(BizCompetitionInfoBo bo) {
+
         BizCompetitionInfo add = BeanUtil.toBean(bo, BizCompetitionInfo.class);
         validEntityBeforeSave(add);
         add.setCreateBy(LoginHelper.getUsername());
@@ -122,13 +123,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             SysOssVo datasetSysOssVo = sysOssMapper.selectVoById(datasetOssId);
             SysOssVo standardSysOssVo = sysOssMapper.selectVoById(standardOssId);
 
+
             BizCompetitionDatasetInfo bizCompetitionDatasetInfo = new BizCompetitionDatasetInfo()
                                                     .setCompetitionId(add.getId())
                                                     .setDelFlag(DelFlagEnum.NORMAL.getCode())
-                                                    .setFileName(datasetSysOssVo.getFileName())
-                                                    .setFileType(datasetSysOssVo.getFileSuffix())
+                                                    .setFileName(datasetSysOssVo.getOriginalName())
+                                                    .setFileType(DatasetFileTypeEnum.getValueByCode(datasetSysOssVo.getFileSuffix()))
                                                     .setUploadTime(new Date())
                                                     .setVersion(1L)
+                                                    .setUseFlag(CommonYesOrNoEnum.YES.getCode())
+                                                    .setOssId(datasetOssId)
+                                                    .setOssUrl(datasetSysOssVo.getUrl())
                                                     .setUserId(LoginHelper.getUserId());
             bizCompetitionDatasetInfo.setCreateBy(LoginHelper.getUsername());
             bizCompetitionDatasetInfo.setCreateTime(new Date());
@@ -137,10 +142,13 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             BizCompetitionStandardsetInfo  bizCompetitionStandardsetInfo = new BizCompetitionStandardsetInfo()
                                                                                 .setCompetitionId(add.getId())
                                                                                 .setDelFlag(DelFlagEnum.NORMAL.getCode())
-                                                                                .setFileName(standardSysOssVo.getFileName())
-                                                                                .setFileType(standardSysOssVo.getFileSuffix())
+                                                                                .setFileName(standardSysOssVo.getOriginalName())
+                                                                                .setFileType(DatasetFileTypeEnum.getValueByCode(standardSysOssVo.getFileSuffix()))
                                                                                 .setUploadTime(new Date())
                                                                                 .setVersion(1L)
+                                                                                .setUseFlag(CommonYesOrNoEnum.YES.getCode())
+                                                                                .setOssId(standardOssId)
+                                                                                .setOssUrl(standardSysOssVo.getUrl())
                                                                                 .setUserId(LoginHelper.getUserId());
             bizCompetitionStandardsetInfo.setCreateBy(LoginHelper.getUsername());
             bizCompetitionStandardsetInfo.setCreateTime(new Date());

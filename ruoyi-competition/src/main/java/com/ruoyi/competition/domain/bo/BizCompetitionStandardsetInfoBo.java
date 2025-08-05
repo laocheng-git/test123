@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.experimental.Accessors;
 
 /**
  * 赛事标准集维护业务对象 biz_competition_standardset_info
@@ -18,7 +19,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author ruoyi
  * @date 2025-08-04
  */
-
+@Accessors(chain = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class BizCompetitionStandardsetInfoBo extends BaseEntity {
@@ -71,5 +72,12 @@ public class BizCompetitionStandardsetInfoBo extends BaseEntity {
     @NotNull(message = "应用标志不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long useFlag;
 
-
+    /**
+     * OOS文件ID
+     */
+    private Long ossId;
+    /**
+     * OOS文件URL
+     */
+    private String ossUrl;
 }

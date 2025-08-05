@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.experimental.Accessors;
 
 /**
  * 赛事数据集维护业务对象 biz_competition_dataset_info
@@ -18,7 +19,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author ruoyi
  * @date 2025-08-04
  */
-
+@Accessors(chain = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class BizCompetitionDatasetInfoBo extends BaseEntity {
@@ -38,38 +39,46 @@ public class BizCompetitionDatasetInfoBo extends BaseEntity {
     /**
      * 用户ID
      */
-    @NotNull(message = "用户ID不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "用户ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long userId;
 
     /**
      * 文件名
      */
-    @NotBlank(message = "文件名不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "文件名不能为空", groups = { AddGroup.class, EditGroup.class })
     private String fileName;
 
     /**
      * 格式
      */
-    @NotBlank(message = "格式不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "格式不能为空", groups = { AddGroup.class, EditGroup.class })
     private String fileType;
 
     /**
      * 上传时间
      */
-    @NotNull(message = "上传时间不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "上传时间不能为空", groups = { AddGroup.class, EditGroup.class })
     private Date uploadTime;
 
     /**
      * 备注
      */
-    @NotBlank(message = "备注不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "备注不能为空", groups = { AddGroup.class, EditGroup.class })
     private String remark;
 
     /**
      * 应用标志
      */
-    @NotNull(message = "应用标志不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "应用标志不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long useFlag;
 
-
+    /**
+     * OOS文件ID
+     */
+    @NotNull(message = "文件ID不能为空")
+    private Long ossId;
+    /**
+     * OOS文件URL
+     */
+    private String ossUrl;
 }

@@ -19,6 +19,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="uploadTime" column="upload_time"/>
         <result property="remark" column="remark"/>
         <result property="useFlag" column="use_flag"/>
+        <result property="ossId" column="oss_id"/>
+        <result property="ossUrl" column="oss_url"/>
     </resultMap>
 
 

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
+import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
@@ -95,13 +96,32 @@ public class BizCompetitionStandardsetInfoController extends BaseController {
     /**
      * 删除赛事标准集维护
      *
-     * @param ids 主键串
+     * @param id 主键串
      */
     // @SaCheckPermission("competition:competitionStandardsetInfo:remove")
     @Log(title = "赛事标准集维护", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/{id}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
-                          @PathVariable Long[] ids) {
-        return toAjax(iBizCompetitionStandardsetInfoService.deleteWithValidByIds(Arrays.asList(ids), true));
+                          @PathVariable Long id) {
+        BizCompetitionStandardsetInfoVo standardsetInfoVo = iBizCompetitionStandardsetInfoService.queryById(id);
+        if (standardsetInfoVo == null) {
+            throw new RuntimeException("赛事标准集不存在");
+        }
+
+        Long useFlag = standardsetInfoVo.getUseFlag();
+        if (useFlag == 1L) {
+            throw new RuntimeException("赛事数据集正在应用中，不允许删除");
+        }
+        return toAjax(iBizCompetitionStandardsetInfoService.deleteWithValidByIds(Arrays.asList(id), true));
+    }
+
+
+    /**
+     * 应用
+     */
+    @Log(title = "赛事数据集维护", businessType = BusinessType.UPDATE)
+    @PostMapping("/apply")
+    public R<Void> apply(@RequestParam Long id) {
+        return toAjax(iBizCompetitionStandardsetInfoService.apply(id));
     }
 }

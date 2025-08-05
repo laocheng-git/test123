@@ -2,7 +2,14 @@ package com.ruoyi.competition.controller.admin;
 
 import java.util.List;
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
+import com.ruoyi.competition.domain.bo.BizCompetitionStandardsetInfoBo;
+import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.competition.service.IBizCompetitionStandardsetInfoService;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
@@ -17,7 +24,6 @@ import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
 import com.ruoyi.competition.service.IBizCompetitionDatasetInfoService;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -34,15 +40,43 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @RequestMapping("/competition/competitionDatasetInfo")
 public class BizCompetitionDatasetInfoController extends BaseController {
 
-    private final IBizCompetitionDatasetInfoService iBizCompetitionDatasetInfoService;
-
+    private final IBizCompetitionDatasetInfoService bizCompetitionDatasetInfoService;
+    private final IBizCompetitionStandardsetInfoService bizCompetitionStandardsetInfoService;
+    private final IBizCompetitionInfoService iBizCompetitionInfoService;
     /**
      * 查询赛事数据集维护列表
      */
     // @SaCheckPermission("competition:competitionDatasetInfo:list")
-    @GetMapping("/list")
+ /*   @GetMapping("/list")
     public TableDataInfo<BizCompetitionDatasetInfoVo> list(BizCompetitionDatasetInfoBo bo, PageQuery pageQuery) {
         return iBizCompetitionDatasetInfoService.queryPageList(bo, pageQuery);
+    }*/
+
+    /**
+     * 查询赛事信息列表
+     */
+    // @SaCheckPermission("competition:competitionInfo:list")
+    @PostMapping("/list")
+    public TableDataInfo<BizCompetitionDatasetVo> list(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
+
+        // 创建人只能查询自己管理的数据
+//        bo.setApplyUserId(getLoginUser().getUserId());
+        String versionFormat = "V%d.0";
+        TableDataInfo<BizCompetitionDatasetVo> resultTableDataInfo = new TableDataInfo<>();
+        TableDataInfo<BizCompetitionInfoVo> bizCompetitionInfoVoTableDataInfo = iBizCompetitionInfoService.queryPageList(bo, pageQuery);
+        resultTableDataInfo.setTotal(bizCompetitionInfoVoTableDataInfo.getTotal());
+        List<BizCompetitionDatasetVo> bizCompetitionDatasetVoList = bizCompetitionInfoVoTableDataInfo.getRows().stream().map(item -> {
+            BizCompetitionDatasetVo bizCompetitionDatasetInfoVo = new BizCompetitionDatasetVo();
+            BeanUtil.copyProperties(item, bizCompetitionDatasetInfoVo);
+
+            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId());
+            Long standardVersion = bizCompetitionStandardsetInfoService.queryLastUseVersion(item.getId());
+            bizCompetitionDatasetInfoVo.setDatasetVersion(String.format(versionFormat, datasetVersion));
+            bizCompetitionDatasetInfoVo.setStandardVersion(String.format(versionFormat, standardVersion));
+            return bizCompetitionDatasetInfoVo;
+        }).collect(Collectors.toList());
+        resultTableDataInfo.setRows(bizCompetitionDatasetVoList);
+        return resultTableDataInfo;
     }
 
     /**
@@ -52,20 +86,31 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     @Log(title = "赛事数据集维护", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BizCompetitionDatasetInfoBo bo, HttpServletResponse response) {
-        List<BizCompetitionDatasetInfoVo> list = iBizCompetitionDatasetInfoService.queryList(bo);
+        List<BizCompetitionDatasetInfoVo> list = bizCompetitionDatasetInfoService.queryList(bo);
         ExcelUtil.exportExcel(list, "赛事数据集维护", BizCompetitionDatasetInfoVo.class, response);
     }
 
     /**
      * 获取赛事数据集维护详细信息
      *
-     * @param id 主键
+     * @param competitionId 赛事ID
      */
     // @SaCheckPermission("competition:competitionDatasetInfo:query")
-    @GetMapping("/{id}")
-    public R<BizCompetitionDatasetInfoVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long id) {
-        return R.ok(iBizCompetitionDatasetInfoService.queryById(id));
+    @GetMapping("/{competitionId}")
+    public R<DatasetDetailVO> getInfo(@NotNull(message = "主键不能为空")
+                                     @PathVariable Long competitionId) {
+
+        BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(competitionId);
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+        DatasetDetailVO datasetDetailVO = new DatasetDetailVO();
+        List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo().setCompetitionId(competitionId));
+        List<BizCompetitionStandardsetInfoVo> bizCompetitionStandardsetInfoVos = bizCompetitionStandardsetInfoService.queryList(new BizCompetitionStandardsetInfoBo().setCompetitionId(competitionId));
+        datasetDetailVO.setCompetitionId(competitionId);
+        datasetDetailVO.setDatasetInfoVoList(bizCompetitionDatasetInfoVos);
+        datasetDetailVO.setStandardsetInfoVoList(bizCompetitionStandardsetInfoVos);
+        return R.ok(datasetDetailVO);
     }
 
     /**
@@ -76,7 +121,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody BizCompetitionDatasetInfoBo bo) {
-        return toAjax(iBizCompetitionDatasetInfoService.insertByBo(bo));
+        return toAjax(bizCompetitionDatasetInfoService.insertByBo(bo));
     }
 
     /**
@@ -87,19 +132,38 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody BizCompetitionDatasetInfoBo bo) {
-        return toAjax(iBizCompetitionDatasetInfoService.updateByBo(bo));
+        return toAjax(bizCompetitionDatasetInfoService.updateByBo(bo));
     }
 
     /**
      * 删除赛事数据集维护
      *
-     * @param ids 主键串
+     * @param id 主键串
      */
     // @SaCheckPermission("competition:competitionDatasetInfo:remove")
     @Log(title = "赛事数据集维护", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/{id}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
-                          @PathVariable Long[] ids) {
-        return toAjax(iBizCompetitionDatasetInfoService.deleteWithValidByIds(Arrays.asList(ids), true));
+                          @PathVariable Long id) {
+
+        BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo = bizCompetitionDatasetInfoService.queryById(id);
+        if (bizCompetitionDatasetInfoVo == null) {
+            throw new RuntimeException("赛事数据集不存在");
+        }
+
+        Long useFlag = bizCompetitionDatasetInfoVo.getUseFlag();
+        if (useFlag == 1L) {
+            throw new RuntimeException("赛事数据集正在应用中，不允许删除");
+        }
+        return toAjax(bizCompetitionDatasetInfoService.deleteWithValidByIds(Arrays.asList(id), true));
+    }
+
+    /**
+     * 应用
+     */
+    @Log(title = "赛事数据集维护", businessType = BusinessType.UPDATE)
+    @PostMapping("/apply")
+    public R<Void> apply(@RequestParam Long id) {
+        return toAjax(bizCompetitionDatasetInfoService.apply(id));
     }
 }

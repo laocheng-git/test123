@@ -46,4 +46,8 @@ public interface IBizCompetitionStandardsetInfoService {
      * 校验并批量删除赛事标准集维护信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Long queryLastUseVersion(Long competitionId);
+
+    Boolean apply(Long id);
 }
