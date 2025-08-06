@@ -1,6 +1,8 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -13,9 +15,11 @@ import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
+import com.ruoyi.competition.domain.vo.DataOssVO;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.mapper.SysOssMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -43,6 +47,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysOssMapper sysOssMapper;
     private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
     private final BizCompetitionStandardsetInfoMapper standardsetInfoMapper;
+    private final SysDictDataMapper sysDictDataMapper;
 
     /**
      * 查询赛事信息
@@ -57,12 +62,15 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                                         .last("limit 1")
         );
         BizCompetitionStandardsetInfo standardsetInfo = standardsetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionStandardsetInfo>()
-            .eq(BizCompetitionStandardsetInfo::getCompetitionId, id)
-            .eq(BizCompetitionStandardsetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
-            .last("limit 1")
+                                        .eq(BizCompetitionStandardsetInfo::getCompetitionId, id)
+                                        .eq(BizCompetitionStandardsetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
+                                        .last("limit 1")
         );
         bizCompetitionInfoVo.setDatasetOssUrl(datasetInfo!=null?datasetInfo.getOssUrl():null);
+        bizCompetitionInfoVo.setDatasetOssName(datasetInfo!=null?datasetInfo.getFileName():null);
         bizCompetitionInfoVo.setStandardOssUrl(standardsetInfo!=null?standardsetInfo.getOssUrl():null);
+        bizCompetitionInfoVo.setStandardOssName(standardsetInfo!=null?standardsetInfo.getFileName():null);
+
         return bizCompetitionInfoVo;
     }
 
@@ -89,11 +97,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         LambdaQueryWrapper<BizCompetitionInfo> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionInfo::getCompetitionName, bo.getCompetitionName());
         lqw.eq(bo.getTypeId() != null, BizCompetitionInfo::getTypeId, bo.getTypeId());
-        lqw.like(StringUtils.isNotBlank(bo.getTypeName()), BizCompetitionInfo::getTypeName, bo.getTypeName());
         lqw.eq(StringUtils.isNotBlank(bo.getTeamUnit()), BizCompetitionInfo::getTeamUnit, bo.getTeamUnit());
         lqw.eq(bo.getTeamNum() != null, BizCompetitionInfo::getTeamNum, bo.getTeamNum());
         lqw.eq(bo.getPublishScopeId() != null, BizCompetitionInfo::getPublishScopeId, bo.getPublishScopeId());
-        lqw.like(StringUtils.isNotBlank(bo.getPublishScopeName()), BizCompetitionInfo::getPublishScopeName, bo.getPublishScopeName());
         lqw.eq(StringUtils.isNotBlank(bo.getCompetitionSummary()), BizCompetitionInfo::getCompetitionSummary, bo.getCompetitionSummary());
         lqw.eq(StringUtils.isNotBlank(bo.getRules()), BizCompetitionInfo::getRules, bo.getRules());
         lqw.eq(StringUtils.isNotBlank(bo.getEventIntroduction()), BizCompetitionInfo::getEventIntroduction, bo.getEventIntroduction());
@@ -118,7 +124,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
      * 新增赛事信息
      */
     @Override
-    public Boolean insertByBo(BizCompetitionInfoBo bo) {
+    public Long insertByBo(BizCompetitionInfoBo bo) {
 
         BizCompetitionInfo add = BeanUtil.toBean(bo, BizCompetitionInfo.class);
         validEntityBeforeSave(add);
@@ -129,6 +135,21 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setApprovalStatus(CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode()); // 待审核
         add.setStatus(CompetitionStatusEnum.APPROVAL_ING.getCode()); // 审核中
         add.setViewNum(0L);
+        add.setCollectNum(0L);
+
+        List<DataOssVO> dataOssList = bo.getDataOssList();
+        if (CollectionUtil.isNotEmpty(dataOssList)) {
+            DataOssVO dataOssVO = dataOssList.get(0);
+            add.setDataOssName(dataOssVO.getName());
+            add.setDataOssId(dataOssVO.getOssId());
+        }
+    /*    if (add.getTypeId()!=null) {
+            SysDictData dictData = sysDictDataMapper.selectOne(new LambdaQueryWrapper<SysDictData>()
+                                        .eq(SysDictData::getDictType, "competition_type")
+                                        .eq(SysDictData::getDictValue, add.getTypeId())
+                                        .last("limit 1"));
+            add.setTypeName(dictData.getDictLabel());
+        }*/
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             Long datasetOssId = bo.getDatasetOss();
@@ -186,7 +207,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             );
 
         }
-        return flag;
+        return add.getId();
     }
 
     /**
@@ -592,6 +613,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         return baseMapper.updateById(update)>0;
     }
 
+    @Override
+    public Long reSubmit(BizCompetitionInfoReSubmitBo bo) {
+        return null;
+    }
+
     private void addLog(BizCompetitionStatusLog competitionStatusLog) {
         competitionStatusLog.setCreateBy(LoginHelper.getUsername());
         competitionStatusLog.setCreateTime(new Date());
@@ -600,5 +626,19 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         competitionStatusLog.setOperateUserName(LoginHelper.getUsername());
         competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
         competitionStatusLogMapper.insert(competitionStatusLog);
+
+        // 当审批通过时，将审批中的状态修改为已删除
+        if (CompetitionLogStatusEnum.PASS.getCode().equals(competitionStatusLog.getStatusId())
+            || CompetitionLogStatusEnum.NOT_PASS.getCode().equals(competitionStatusLog.getStatusId())
+            || CompetitionLogStatusEnum.INVALID.getCode().equals(competitionStatusLog.getStatusId())
+            || CompetitionLogStatusEnum.CANCELED.getCode().equals(competitionStatusLog.getStatusId())
+        ) {
+            LambdaUpdateWrapper<BizCompetitionStatusLog> updateWrapper = new LambdaUpdateWrapper<BizCompetitionStatusLog>()
+                .set(BizCompetitionStatusLog::getDelFlag, DelFlagEnum.DELETED.getCode())
+                .eq(BizCompetitionStatusLog::getCompetitionId, competitionStatusLog.getCompetitionId())
+                .eq(BizCompetitionStatusLog::getStatusId, CompetitionLogStatusEnum.APPROVAL_ING.getCode())
+                .eq(BizCompetitionStatusLog::getDelFlag, DelFlagEnum.NORMAL.getCode());
+            competitionStatusLogMapper.update(null, updateWrapper);
+        }
     }
 }

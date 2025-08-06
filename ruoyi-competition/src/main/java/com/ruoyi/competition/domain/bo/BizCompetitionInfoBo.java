@@ -2,6 +2,7 @@ package com.ruoyi.competition.domain.bo;
 
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
+import com.ruoyi.competition.domain.vo.DataOssVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import javax.validation.constraints.*;
@@ -9,6 +10,8 @@ import javax.validation.constraints.*;
 import java.util.Date;
 
 import java.util.Date;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -44,7 +47,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 赛事类型名称
      */
-    @NotBlank(message = "赛事类型名称不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "赛事类型名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String typeName;
 
     /**
@@ -68,7 +71,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 发布范围
      */
-    @NotBlank(message = "发布范围不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "发布范围不能为空", groups = { AddGroup.class, EditGroup.class })
     private String publishScopeName;
 
     /**
@@ -154,7 +157,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 源码提交说明
      */
-    @NotBlank(message = "源码提交说明不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "源码提交说明不能为空", groups = { AddGroup.class, EditGroup.class })
     private String sourceCodeSubmissionInstructions;
 
     /**
@@ -166,25 +169,25 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 参赛信息提交说明
      */
-    @NotBlank(message = "参赛信息提交说明不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "参赛信息提交说明不能为空", groups = { AddGroup.class, EditGroup.class })
     private String submitCompetitionInformationInstructions;
 
     /**
      * 状态
      */
-    @NotNull(message = "状态不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "状态不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long status;
 
     /**
      * 审核状态
      */
-    @NotNull(message = "审核状态不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "审核状态不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long approvalStatus;
 
     /**
      * 申请人ID
      */
-    @NotNull(message = "申请人ID不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "申请人ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long applyUserId;
 
     /**
@@ -196,7 +199,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 赛事模式名称
      */
-    @NotBlank(message = "赛事模式名称不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "赛事模式名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String modelTypeName;
 
     /**
@@ -208,7 +211,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 关联需求名称
      */
-    @NotBlank(message = "关联需求名称不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "关联需求名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String needName;
 
     /**
@@ -221,4 +224,9 @@ public class BizCompetitionInfoBo extends BaseEntity {
      */
     @NotNull(message = "数据集不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long datasetOss;
+
+    /**
+     * 资料信息
+     */
+    private List<DataOssVO> dataOssList;
 }

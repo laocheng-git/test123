@@ -7,6 +7,8 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.annotation.ExcelDictFormat;
 import com.ruoyi.common.convert.ExcelDictConvert;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.util.Date;
 
 import java.io.Serializable;
@@ -148,6 +150,10 @@ public class BizCompetitionInfoVo implements Serializable {
      */
     @ExcelProperty(value = "数据集")
     private String datasetOssUrl;
+    /**
+     * 数据集名称
+     */
+    private String datasetOssName;
 
     /**
      * 是否提交源码 0不提交 1需要提交
@@ -222,7 +228,28 @@ public class BizCompetitionInfoVo implements Serializable {
     private String standardOssUrl;
 
     /**
+     * 标准集名称
+     */
+    private String standardOssName;
+
+    /**
      * 浏览数量
      */
     private Long viewNum;
+
+    /**
+     * 资料名称
+     */
+    private String dataOssName;
+    /**
+     * 资料ID
+     */
+    private Long dataOssId;
+
+    /**
+     * 创建时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
 }

@@ -35,7 +35,7 @@ public interface IBizCompetitionInfoService {
     /**
      * 新增赛事信息
      */
-    Boolean insertByBo(BizCompetitionInfoBo bo);
+    Long insertByBo(BizCompetitionInfoBo bo);
 
     /**
      * 修改赛事信息
@@ -72,4 +72,6 @@ public interface IBizCompetitionInfoService {
     Boolean cancel(BizCompetitionInfoCancelBo bo);
 
     Boolean view(Long id);
+
+    Long reSubmit(BizCompetitionInfoReSubmitBo bo);
 }

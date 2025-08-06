@@ -21,6 +21,6 @@ public class BizCompetitionInfoRevokeBo implements Serializable {
     /**
      * 意见
      */
-    @NotEmpty(message = "原因")
+//    @NotEmpty(message = "原因")
     private String reason;
 }

@@ -17,4 +17,13 @@ public enum CommonYesOrNoEnum {
 
     private final  Long code;
     private final  String msg;
+
+    public static Long getCodeByMsg(String msg) {
+        for (CommonYesOrNoEnum value : CommonYesOrNoEnum.values()) {
+            if (value.getMsg().equals(msg)) {
+                return value.getCode();
+            }
+        }
+        return null;
+    }
 }

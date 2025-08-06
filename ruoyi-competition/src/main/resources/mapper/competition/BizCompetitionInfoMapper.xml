@@ -8,11 +8,9 @@
         <result property="id" column="id"/>
         <result property="competitionName" column="competition_name"/>
         <result property="typeId" column="type_id"/>
-        <result property="typeName" column="type_name"/>
         <result property="teamUnit" column="team_unit"/>
         <result property="teamNum" column="team_num"/>
         <result property="publishScopeId" column="publish_scope_id"/>
-        <result property="publishScopeName" column="publish_scope_name"/>
         <result property="competitionSummary" column="competition_summary"/>
         <result property="rules" column="rules"/>
         <result property="eventIntroduction" column="event_introduction"/>
@@ -38,11 +36,11 @@
         <result property="approvalStatus" column="approval_status"/>
         <result property="applyUserId" column="apply_user_id"/>
         <result property="modelTypeId" column="model_type_id"/>
-        <result property="modelTypeName" column="model_type_name"/>
         <result property="needId" column="need_id"/>
-        <result property="needName" column="need_name"/>
         <result property="viewNum" column="view_num"/>
         <result property="collectNum" column="collect_num"/>
+        <result property="dataOssId" column="data_oss_id"/>
+        <result property="dataOssName" column="data_oss_name"/>
     </resultMap>
 
 

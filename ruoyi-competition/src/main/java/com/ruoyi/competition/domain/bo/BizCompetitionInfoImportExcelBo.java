@@ -50,7 +50,7 @@ public class BizCompetitionInfoImportExcelBo  {
      * 发布范围ID
      */
     @ExcelProperty("发布范围")
-    private String publishScopeId;
+    private String publishScopeName;
 
     /**
      * 赛事概要
@@ -128,7 +128,7 @@ public class BizCompetitionInfoImportExcelBo  {
      * 是否提交参赛信息 0不提交 1需要提交
      */
     @ExcelProperty("参赛信息提交说明")
-    private String 是否提交参赛信息;
+    private String submitCompetitionInformation;
 
     /**
      * 参赛信息提交说明
@@ -147,6 +147,5 @@ public class BizCompetitionInfoImportExcelBo  {
      */
     @ExcelProperty("关联需求")
     private String needName;
-
 
 }

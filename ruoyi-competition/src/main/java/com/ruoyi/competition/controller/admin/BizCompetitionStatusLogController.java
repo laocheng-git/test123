@@ -53,8 +53,10 @@ public class BizCompetitionStatusLogController extends BaseController {
      * 查询赛事状态追踪列表 不分页
      */
     // @SaCheckPermission("competition:competitionStatusLog:list")
-    @GetMapping("/queryList")
-    public R<List<BizCompetitionStatusLogVo>> queryList(BizCompetitionStatusLogBo bo) {
+    @GetMapping("/queryList/{competitionId}")
+    public R<List<BizCompetitionStatusLogVo>> queryList(@PathVariable Long competitionId) {
+        BizCompetitionStatusLogBo bo = new BizCompetitionStatusLogBo();
+        bo.setCompetitionId(competitionId);
         return R.ok(iBizCompetitionStatusLogService.queryList(bo));
     }
 

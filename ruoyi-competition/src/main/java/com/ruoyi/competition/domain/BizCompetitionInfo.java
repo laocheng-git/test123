@@ -37,10 +37,7 @@ public class BizCompetitionInfo extends BaseEntity {
      * 赛事类型ID
      */
     private Long typeId;
-    /**
-     * 赛事类型名称
-     */
-    private String typeName;
+
     /**
      * 队伍人数单位
      */
@@ -53,10 +50,6 @@ public class BizCompetitionInfo extends BaseEntity {
      * 发布范围ID
      */
     private Long publishScopeId;
-    /**
-     * 发布范围
-     */
-    private String publishScopeName;
     /**
      * 赛事概要
      */
@@ -142,18 +135,12 @@ public class BizCompetitionInfo extends BaseEntity {
      * 赛事模式ID
      */
     private Long modelTypeId;
-    /**
-     * 赛事模式名称
-     */
-    private String modelTypeName;
+
     /**
      * 关联需求ID
      */
     private Long needId;
-    /**
-     * 关联需求名称
-     */
-    private String needName;
+
 
     /**
      * 收藏数量
@@ -165,4 +152,6 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private Long viewNum;
 
+    private String dataOssName;
+    private Long dataOssId;
 }
