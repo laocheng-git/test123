@@ -299,7 +299,7 @@ public class BizCompetitionInfoController extends BaseController {
     }
 
     /**
-     * 重新提交
+     * 获取重新提交信息
      * @param id
      * @return
      */

@@ -43,7 +43,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionStatusLogMapper competitionStatusLogMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
+    private final BizCompetitionApplyMapper competitionApplyMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
+    private final BizEcoCommunityMapper ecoCommunityMapper;
     private final SysOssMapper sysOssMapper;
     private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
     private final BizCompetitionStandardsetInfoMapper standardsetInfoMapper;
@@ -81,6 +83,27 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public TableDataInfo<BizCompetitionInfoVo> queryPageList(BizCompetitionInfoBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<BizCompetitionInfo> lqw = buildQueryWrapper(bo);
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        if(result!=null && result.getTotal()>0 ) {
+            for (BizCompetitionInfoVo record : result.getRecords()) {
+                Long status = record.getStatus();
+                if (status< CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()) {
+                    continue;
+                }
+                Long modelTypeId = record.getModelTypeId();
+                record.setCollectNum(bizCompetitionCollectMapper.selectCount(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getCompetitionId, record.getId())));
+                record.setCommentNum(ecoCommunityMapper.selectCount(new LambdaQueryWrapper<BizEcoCommunity>().eq(BizEcoCommunity::getCompetitionId, record.getId())));
+                List<BizCompetitionApply> bizCompetitionApplyList = competitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>().eq(BizCompetitionApply::getCompetitionId, record.getId()).last("limit 1"));
+                if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(modelTypeId)) {
+                    record.setApplyTeamNum(0L);
+                    record.setApplyUserNum(Long.valueOf(bizCompetitionApplyList.size()));
+                } else if(CompetitionModelTypeEnum.TEAM.getCode().equals(modelTypeId)) {
+                    List<Long> teamIdList = bizCompetitionApplyList.stream().map(BizCompetitionApply::getTeamId).collect(Collectors.toList());
+                    record.setApplyTeamNum(Long.valueOf(bizCompetitionApplyList.size()));
+                    Long teamUserNum = bizCompetitionTeamUserMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeamUser>().in(BizCompetitionTeamUser::getTeamId, teamIdList));
+                    record.setApplyUserNum(teamUserNum);
+                }
+            }
+        }
         return TableDataInfo.build(result);
     }
 
@@ -143,13 +166,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             add.setDataOssName(dataOssVO.getName());
             add.setDataOssId(dataOssVO.getOssId());
         }
-    /*    if (add.getTypeId()!=null) {
-            SysDictData dictData = sysDictDataMapper.selectOne(new LambdaQueryWrapper<SysDictData>()
-                                        .eq(SysDictData::getDictType, "competition_type")
-                                        .eq(SysDictData::getDictValue, add.getTypeId())
-                                        .last("limit 1"));
-            add.setTypeName(dictData.getDictLabel());
-        }*/
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             Long datasetOssId = bo.getDatasetOss();
@@ -189,18 +205,18 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             bizCompetitionStandardsetInfo.setCreateTime(new Date());
             standardsetInfoMapper.insert(bizCompetitionStandardsetInfo);
 
-            bo.setId(add.getId());
+            Long id = add.getId();
 
             // 维护赛事状态
             this.addLog(new BizCompetitionStatusLog()
-                .setCompetitionId(bo.getId())
+                .setCompetitionId(id)
                 .setStatusId(CompetitionLogStatusEnum.CREATED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.CREATED.getMsg())
                 .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
             );
 
             this.addLog(new BizCompetitionStatusLog()
-                .setCompetitionId(bo.getId())
+                .setCompetitionId(id)
                 .setStatusId(CompetitionLogStatusEnum.APPROVAL_ING.getCode())
                 .setStatusName(CompetitionLogStatusEnum.APPROVAL_ING.getMsg())
                 .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
@@ -615,7 +631,116 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     @Override
     public Long reSubmit(BizCompetitionInfoReSubmitBo bo) {
-        return null;
+        BizCompetitionInfo add = BeanUtil.toBean(bo, BizCompetitionInfo.class);
+        validEntityBeforeSave(add);
+        add.setCreateBy(LoginHelper.getUsername());
+        add.setApplyUserId(LoginHelper.getUserId());
+        add.setCreateTime(new Date());
+        add.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        add.setApprovalStatus(CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode()); // 待审核
+        add.setStatus(CompetitionStatusEnum.APPROVAL_ING.getCode()); // 审核中
+        add.setViewNum(0L);
+        add.setCollectNum(0L);
+
+        List<DataOssVO> dataOssList = bo.getDataOssList();
+        if (CollectionUtil.isNotEmpty(dataOssList)) {
+            DataOssVO dataOssVO = dataOssList.get(0);
+            add.setDataOssName(dataOssVO.getName());
+            add.setDataOssId(dataOssVO.getOssId());
+        }
+        boolean flag = baseMapper.insert(add) > 0;
+        if (flag) {
+
+            // 复制标准集和数据集
+            Long competitionId = bo.getCompetitionId();
+            List<BizCompetitionDatasetInfo> datasetInfoList= datasetInfoMapper.selectList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>().eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));
+            List<BizCompetitionStandardsetInfo> standardsetInfoList = standardsetInfoMapper.selectList(new LambdaQueryWrapper<BizCompetitionStandardsetInfo>().eq(BizCompetitionStandardsetInfo::getCompetitionId, competitionId));
+            for (BizCompetitionDatasetInfo item : datasetInfoList) {
+                item.setCompetitionId(add.getId());
+                datasetInfoMapper.insert(item);
+            }
+            for (BizCompetitionStandardsetInfo item : standardsetInfoList) {
+                item.setCompetitionId(add.getId());
+                standardsetInfoMapper.insert(item);
+            }
+
+            Long datasetOssId = bo.getDatasetOss();
+            Long standardOssId = bo.getStandardOss();
+
+            if (!datasetInfoList.stream().map(BizCompetitionDatasetInfo::getOssId).collect(Collectors.toList()).contains(datasetOssId)) {
+                LambdaUpdateWrapper<BizCompetitionDatasetInfo> updateWrapper = new LambdaUpdateWrapper<BizCompetitionDatasetInfo>()
+                    .set(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.NO.getCode())
+                    .eq(BizCompetitionDatasetInfo::getCompetitionId, add.getId())
+                    .eq(BizCompetitionDatasetInfo::getDelFlag, DelFlagEnum.NORMAL.getCode());
+                datasetInfoMapper.update(null, updateWrapper);
+                // 获取最大版本号
+                Long maxVersion = datasetInfoList.stream()
+                    .map(BizCompetitionDatasetInfo::getVersion)
+                    .max(Comparator.naturalOrder())
+                    .orElse(0L);
+                SysOssVo datasetSysOssVo = sysOssMapper.selectVoById(datasetOssId);
+                BizCompetitionDatasetInfo bizCompetitionDatasetInfo = new BizCompetitionDatasetInfo()
+                    .setCompetitionId(add.getId())
+                    .setDelFlag(DelFlagEnum.NORMAL.getCode())
+                    .setFileName(datasetSysOssVo.getOriginalName())
+                    .setFileType(DatasetFileTypeEnum.getValueByCode(datasetSysOssVo.getFileSuffix()))
+                    .setUploadTime(new Date())
+                    .setVersion(maxVersion+1)
+                    .setUseFlag(CommonYesOrNoEnum.YES.getCode())
+                    .setOssId(datasetOssId)
+                    .setOssUrl(datasetSysOssVo.getUrl())
+                    .setUserId(LoginHelper.getUserId());
+                bizCompetitionDatasetInfo.setCreateBy(LoginHelper.getUsername());
+                bizCompetitionDatasetInfo.setCreateTime(new Date());
+                datasetInfoMapper.insert(bizCompetitionDatasetInfo);
+            }
+
+            if (!standardsetInfoList.stream().map(BizCompetitionStandardsetInfo::getOssId).collect(Collectors.toList()).contains(standardOssId)) {
+                LambdaUpdateWrapper<BizCompetitionStandardsetInfo> updateWrapper = new LambdaUpdateWrapper<BizCompetitionStandardsetInfo>()
+                    .set(BizCompetitionStandardsetInfo::getUseFlag, CommonYesOrNoEnum.NO.getCode())
+                    .eq(BizCompetitionStandardsetInfo::getCompetitionId, add.getId())
+                    .eq(BizCompetitionStandardsetInfo::getDelFlag, DelFlagEnum.NORMAL.getCode());
+                standardsetInfoMapper.update(null, updateWrapper);
+                SysOssVo standardSysOssVo = sysOssMapper.selectVoById(standardOssId);
+                // 获取最大版本号
+                Long maxVersion = standardsetInfoList.stream()
+                    .map(BizCompetitionStandardsetInfo::getVersion)
+                    .max(Comparator.naturalOrder())
+                    .orElse(0L);
+                BizCompetitionStandardsetInfo  bizCompetitionStandardsetInfo = new BizCompetitionStandardsetInfo()
+                    .setCompetitionId(add.getId())
+                    .setDelFlag(DelFlagEnum.NORMAL.getCode())
+                    .setFileName(standardSysOssVo.getOriginalName())
+                    .setFileType(DatasetFileTypeEnum.getValueByCode(standardSysOssVo.getFileSuffix()))
+                    .setUploadTime(new Date())
+                    .setVersion(maxVersion+1)
+                    .setUseFlag(CommonYesOrNoEnum.YES.getCode())
+                    .setOssId(standardOssId)
+                    .setOssUrl(standardSysOssVo.getUrl())
+                    .setUserId(LoginHelper.getUserId());
+                bizCompetitionStandardsetInfo.setCreateBy(LoginHelper.getUsername());
+                bizCompetitionStandardsetInfo.setCreateTime(new Date());
+                standardsetInfoMapper.insert(bizCompetitionStandardsetInfo);
+            }
+
+            Long id = add.getId();
+            // 维护赛事状态
+            this.addLog(new BizCompetitionStatusLog()
+                .setCompetitionId(id)
+                .setStatusId(CompetitionLogStatusEnum.CREATED.getCode())
+                .setStatusName(CompetitionLogStatusEnum.CREATED.getMsg())
+                .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
+            );
+
+            this.addLog(new BizCompetitionStatusLog()
+                .setCompetitionId(id)
+                .setStatusId(CompetitionLogStatusEnum.APPROVAL_ING.getCode())
+                .setStatusName(CompetitionLogStatusEnum.APPROVAL_ING.getMsg())
+                .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
+            );
+
+        }
+        return add.getId();
     }
 
     private void addLog(BizCompetitionStatusLog competitionStatusLog) {

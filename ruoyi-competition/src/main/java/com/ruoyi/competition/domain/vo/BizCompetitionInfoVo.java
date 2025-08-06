@@ -232,10 +232,6 @@ public class BizCompetitionInfoVo implements Serializable {
      */
     private String standardOssName;
 
-    /**
-     * 浏览数量
-     */
-    private Long viewNum;
 
     /**
      * 资料名称
@@ -252,4 +248,29 @@ public class BizCompetitionInfoVo implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
+
+
+    /**
+     * 浏览数量
+     */
+    private Long viewNum;
+    /**
+     * 收藏人数
+     */
+    private Long collectNum;
+
+    /**
+     * 报名参赛团队数
+     */
+    private Long applyTeamNum;
+    /**
+     * 报名参赛用户数
+     */
+    private Long applyUserNum;
+    /**
+     * 评论数量
+     */
+    private Long commentNum;
+
+
 }

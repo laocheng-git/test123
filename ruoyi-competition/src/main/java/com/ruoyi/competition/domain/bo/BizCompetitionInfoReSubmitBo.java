@@ -21,6 +21,12 @@ import java.util.List;
 public class BizCompetitionInfoReSubmitBo extends BaseEntity {
 
     /**
+     * 赛事ID
+     */
+    @NotNull(message = "赛事Id不能为空")
+    private Long competitionId;
+
+    /**
      * 赛事名称
      */
     @NotBlank(message = "赛事名称不能为空")
