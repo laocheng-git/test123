@@ -19,6 +19,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.BizRelateNeed;
 import com.ruoyi.competition.domain.bo.*;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
@@ -103,6 +104,18 @@ public class BizCompetitionInfoController extends BaseController {
     public R<BizCompetitionInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(iBizCompetitionInfoService.queryById(id));
+    }
+
+    /**
+     * 获取赛事信息_审批详情
+     *
+     * @param id 主键
+     */
+    // @SaCheckPermission("competition:competitionInfo:query")
+    @GetMapping("/getApprovalDetail/{id}")
+    public R<BizCompetitionInfoApprovalDetailVo> getApprovalDetail(@NotNull(message = "主键不能为空")
+                                           @PathVariable Long id) {
+        return R.ok(iBizCompetitionInfoService.getApprovalDetailById(id));
     }
 
     /**

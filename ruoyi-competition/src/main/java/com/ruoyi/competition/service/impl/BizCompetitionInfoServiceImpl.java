@@ -7,21 +7,20 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
-import com.ruoyi.competition.domain.vo.DataOssVO;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.system.domain.vo.SysOssVo;
 import com.ruoyi.system.mapper.SysOssMapper;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +48,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysOssMapper sysOssMapper;
     private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
     private final BizCompetitionStandardsetInfoMapper standardsetInfoMapper;
+    private final SysUserMapper sysUserMapper;
+    private final BizRelateNeedMapper bizRelateNeedMapper;
 
     /**
      * 查询赛事信息
@@ -67,10 +68,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                                         .eq(BizCompetitionStandardsetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
                                         .last("limit 1")
         );
-        bizCompetitionInfoVo.setDatasetOssUrl(datasetInfo!=null?datasetInfo.getOssUrl():null);
-        bizCompetitionInfoVo.setDatasetOssName(datasetInfo!=null?datasetInfo.getFileName():null);
-        bizCompetitionInfoVo.setStandardOssUrl(standardsetInfo!=null?standardsetInfo.getOssUrl():null);
-        bizCompetitionInfoVo.setStandardOssName(standardsetInfo!=null?standardsetInfo.getFileName():null);
+        if (datasetInfo !=null) {
+            bizCompetitionInfoVo.setDatasetOssUrl(datasetInfo.getOssUrl());
+            bizCompetitionInfoVo.setDatasetOssName(datasetInfo.getFileName());
+            bizCompetitionInfoVo.setDatasetOssId(datasetInfo.getOssId());
+        }
+
+        if (standardsetInfo !=null) {
+            bizCompetitionInfoVo.setStandardOssUrl(standardsetInfo.getOssUrl());
+            bizCompetitionInfoVo.setStandardOssName(standardsetInfo.getFileName());
+            bizCompetitionInfoVo.setStandardOssId(standardsetInfo.getOssId());
+        }
 
         return bizCompetitionInfoVo;
     }
@@ -255,6 +263,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
+        update.setStatus(CompetitionStatusEnum.PASS.getCode());
         update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());
         baseMapper.updateById(update);
 
@@ -278,6 +287,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
+        update.setStatus(CompetitionStatusEnum.NOT_PASS.getCode());
         update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.REJECTED.getCode());
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
@@ -732,6 +742,23 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         }
         return add.getId();
+    }
+
+    @Override
+    public BizCompetitionInfoApprovalDetailVo getApprovalDetailById(Long id) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = this.queryById(id);
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("数据不存在！");
+        }
+        BizCompetitionInfoApprovalDetailVo detailVo = new BizCompetitionInfoApprovalDetailVo();
+        BeanUtil.copyProperties(bizCompetitionInfoVo,detailVo);
+        Long applyUserId = detailVo.getApplyUserId();
+        Long needId = bizCompetitionInfoVo.getNeedId();
+        SysUser sysUser = sysUserMapper.selectUserById(applyUserId);
+        BizRelateNeedVo bizRelateNeedVo = bizRelateNeedMapper.selectVoById(needId);
+        detailVo.setSysUser(sysUser);
+        detailVo.setBizRelateNeedVo(bizRelateNeedVo);
+        return detailVo;
     }
 
     private void addLog(BizCompetitionStatusLog competitionStatusLog) {

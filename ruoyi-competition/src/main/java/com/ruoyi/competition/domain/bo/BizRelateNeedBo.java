@@ -68,5 +68,20 @@ public class BizRelateNeedBo extends BaseEntity {
     @NotBlank(message = "需求描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String needDesc;
 
-
+    /**
+     * 思维导图名称
+     */
+    private String mindFileName;
+    /**
+     * 思维导图ID
+     */
+    private Long mindFileId;
+    /**
+     * 文件名称
+     */
+    private String filesOssName;
+    /**
+     * 文件ID
+     */
+    private Long filesOssId;
 }

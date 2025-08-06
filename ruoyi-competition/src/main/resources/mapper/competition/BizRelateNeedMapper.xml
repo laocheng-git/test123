@@ -18,6 +18,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
         <result property="needDesc" column="need_desc"/>
+        <result property="mindFileId" column="mind_file_id"/>
+        <result property="mindFileName" column="mind_file_name"/>
+        <result property="filesOssId" column="files_oss_id"/>
+        <result property="filesOssName" column="files_oss_name"/>
     </resultMap>
 
 

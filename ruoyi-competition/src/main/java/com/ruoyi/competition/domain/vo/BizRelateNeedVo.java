@@ -73,5 +73,20 @@ public class BizRelateNeedVo implements Serializable {
     @ExcelProperty(value = "需求描述")
     private String needDesc;
 
-
+    /**
+     * 思维导图名称
+     */
+    private String mindFileName;
+    /**
+     * 思维导图ID
+     */
+    private Long mindFileId;
+    /**
+     * 文件名称
+     */
+    private String filesOssName;
+    /**
+     * 文件ID
+     */
+    private Long filesOssId;
 }

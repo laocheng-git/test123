@@ -4,6 +4,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 
 import java.util.Collection;
@@ -74,4 +75,6 @@ public interface IBizCompetitionInfoService {
     Boolean view(Long id);
 
     Long reSubmit(BizCompetitionInfoReSubmitBo bo);
+
+    BizCompetitionInfoApprovalDetailVo getApprovalDetailById(Long id);
 }

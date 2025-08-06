@@ -138,6 +138,10 @@ public class BizCompetitionInfoVo implements Serializable {
      * 数据集名称
      */
     private String datasetOssName;
+    /**
+     * 标准集ID
+     */
+    private Long datasetOssId;
 
     /**
      * 是否提交源码 0不提交 1需要提交
@@ -203,6 +207,10 @@ public class BizCompetitionInfoVo implements Serializable {
      * 标准集名称
      */
     private String standardOssName;
+    /**
+     * 标准集ID
+     */
+    private Long standardOssId;
 
 
     /**
@@ -244,5 +252,8 @@ public class BizCompetitionInfoVo implements Serializable {
      */
     private Long commentNum;
 
-
+    /**
+     * 创建人
+     */
+    private String createBy;
 }
