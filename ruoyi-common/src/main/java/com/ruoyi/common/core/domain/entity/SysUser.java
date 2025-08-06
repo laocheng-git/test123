@@ -214,4 +214,13 @@ public class SysUser extends BaseEntity {
         return UserConstants.ADMIN_ID.equals(this.userId);
     }
 
+    /**
+     * 工作单位
+     */
+    private String workPlace;
+    /**
+     * 部门名称
+     */
+    private String deptName;
+
 }
