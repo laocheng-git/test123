@@ -309,7 +309,7 @@ public class BizCompetitionInfoController extends BaseController {
      */
     // @SaCheckPermission("competition:competitionInfo:reSubmit")
     @GetMapping("/getReSubmitInfo/{id}")
-    public R<BizCompetitionInfoBo> reSubmit(@PathVariable Long id) {
+    public R<BizCompetitionInfoVo> reSubmit(@PathVariable Long id) {
         BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(id);
         if (bizCompetitionInfoVo == null) {
             return R.fail("数据不存在！");
@@ -317,9 +317,7 @@ public class BizCompetitionInfoController extends BaseController {
         if (!CompetitionStatusEnum.CANCELED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
             return R.fail("赛事未撤销或者审批驳回");
         }
-        BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
-        BeanUtil.copyProperties(bizCompetitionInfoVo,competitionInfoBo);
-        competitionInfoBo.setId(null);
-        return R.ok(competitionInfoBo);
+        bizCompetitionInfoVo.setId(null);
+        return R.ok(bizCompetitionInfoVo);
     }
 }

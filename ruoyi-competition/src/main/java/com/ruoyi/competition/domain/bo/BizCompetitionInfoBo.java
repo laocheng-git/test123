@@ -130,8 +130,6 @@ public class BizCompetitionInfoBo extends BaseEntity {
     @NotBlank(message = "赛事资料不能为空", groups = { AddGroup.class, EditGroup.class })
     private String dataOssUrl;
 
-
-
     /**
      * 是否提交源码 0不提交 1需要提交
      */

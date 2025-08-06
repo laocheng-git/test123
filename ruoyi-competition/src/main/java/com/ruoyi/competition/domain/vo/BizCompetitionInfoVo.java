@@ -44,12 +44,6 @@ public class BizCompetitionInfoVo implements Serializable {
     private Long typeId;
 
     /**
-     * 赛事类型名称
-     */
-    @ExcelProperty(value = "赛事类型名称")
-    private String typeName;
-
-    /**
      * 队伍人数单位
      */
     @ExcelProperty(value = "队伍人数单位")
@@ -66,12 +60,6 @@ public class BizCompetitionInfoVo implements Serializable {
      */
     @ExcelProperty(value = "发布范围ID")
     private Long publishScopeId;
-
-    /**
-     * 发布范围
-     */
-    @ExcelProperty(value = "发布范围")
-    private String publishScopeName;
 
     /**
      * 赛事概要
@@ -204,22 +192,10 @@ public class BizCompetitionInfoVo implements Serializable {
     private Long modelTypeId;
 
     /**
-     * 赛事模式名称
-     */
-    @ExcelProperty(value = "赛事模式名称")
-    private String modelTypeName;
-
-    /**
      * 关联需求ID
      */
     @ExcelProperty(value = "关联需求ID")
     private Long needId;
-
-    /**
-     * 关联需求名称
-     */
-    @ExcelProperty(value = "关联需求名称")
-    private String needName;
 
     /**
      * 标准集
