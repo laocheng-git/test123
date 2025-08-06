@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.BizCompetitionStatusLog;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.enums.CompetitionLogStatusEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
@@ -13,7 +12,6 @@ import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;

@@ -15,6 +15,7 @@ import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.mapper.BizRelateNeedMapper;
+import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -53,6 +54,7 @@ public class BizCompetitionInfoController extends BaseController {
     private final IBizCompetitionInfoService iBizCompetitionInfoService;
     private final SysDictDataMapper sysDictDataMapper;
     private final BizRelateNeedMapper bizRelateNeedMapper;
+    private final ICompetitionSynStatusService competitionSynStatusService;
 
     /**
      * 查询赛事信息列表
@@ -61,6 +63,7 @@ public class BizCompetitionInfoController extends BaseController {
     @PostMapping("/list")
     public TableDataInfo<BizCompetitionInfoVo> list(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
         // 创建人只能查询自己管理的数据
+        competitionSynStatusService.synStatus();
         bo.setApplyUserId(LoginHelper.getUserId());
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
@@ -71,6 +74,7 @@ public class BizCompetitionInfoController extends BaseController {
      */
     @PostMapping("/approvalList")
     public TableDataInfo<BizCompetitionInfoVo> approvalList(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
+        competitionSynStatusService.synStatus();
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
 

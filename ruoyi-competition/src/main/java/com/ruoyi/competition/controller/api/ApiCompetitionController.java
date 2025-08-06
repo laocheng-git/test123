@@ -7,6 +7,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class ApiCompetitionController extends BaseController {
 
     private final IBizCompetitionInfoService bizCompetitionInfoService;
+    private final ICompetitionSynStatusService competitionSynStatusService;
 
     /**
      * 赛事列表
@@ -31,6 +33,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @PostMapping("/list")
     public TableDataInfo<BizCompetitionInfoVo> list(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
+        competitionSynStatusService.synStatus();
         return bizCompetitionInfoService.queryApiList(bo, pageQuery);
     }
 
@@ -42,6 +45,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @PostMapping("/teamApply")
     public R<Void> teamApply(@RequestBody @Validated ApiCompetiontionReqBo.TeamApplyBo bo) {
+        competitionSynStatusService.synStatusById(bo.getCompetitionId());
         return toAjax(bizCompetitionInfoService.teamApply(bo));
     }
 
@@ -53,6 +57,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @PostMapping("/personalApply")
     public R<Void> personalApply(@RequestBody @Validated ApiCompetiontionReqBo.PersonalApplyBo bo) {
+        competitionSynStatusService.synStatusById(bo.getCompetitionId());
         return toAjax(bizCompetitionInfoService.personalApply(bo));
     }
 
