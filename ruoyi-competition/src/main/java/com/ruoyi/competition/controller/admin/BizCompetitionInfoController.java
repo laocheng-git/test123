@@ -78,6 +78,8 @@ public class BizCompetitionInfoController extends BaseController {
     @PostMapping("/approvalList")
     public TableDataInfo<BizCompetitionInfoVo> approvalList(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
         competitionSynStatusService.synStatus();
+
+        bo.setApprovalFlag(1L);
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
 

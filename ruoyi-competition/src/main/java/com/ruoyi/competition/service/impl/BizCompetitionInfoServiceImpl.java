@@ -139,6 +139,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         lqw.eq(bo.getStatus() != null, BizCompetitionInfo::getStatus, bo.getStatus());
         lqw.eq(bo.getApplyUserId() != null, BizCompetitionInfo::getApplyUserId, bo.getApplyUserId());
         lqw.eq(bo.getModelTypeId() != null, BizCompetitionInfo::getModelTypeId, bo.getModelTypeId());
+        lqw.ge(bo.getApprovalFlag() != null, BizCompetitionInfo::getStatus, 1L);
         return lqw;
     }
 

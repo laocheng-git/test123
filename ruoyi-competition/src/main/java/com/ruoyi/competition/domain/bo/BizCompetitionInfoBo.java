@@ -201,4 +201,6 @@ public class BizCompetitionInfoBo extends BaseEntity {
      * 资料信息
      */
     private List<DataOssVO> dataOssList;
+
+    private Long approvalFlag;
 }
