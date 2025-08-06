@@ -1,6 +1,7 @@
 package com.ruoyi.competition.domain.vo;
 
 import lombok.Data;
+
 import java.util.Date;
 import java.util.List;
 

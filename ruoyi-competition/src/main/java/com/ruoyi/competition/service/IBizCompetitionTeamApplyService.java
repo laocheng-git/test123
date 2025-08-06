@@ -1,11 +1,10 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizCompetitionTeamApply;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.BizCompetitionTeamApplyBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
-import com.ruoyi.competition.domain.bo.BizCompetitionTeamApplyBo;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
 
 import java.util.Collection;
 import java.util.List;

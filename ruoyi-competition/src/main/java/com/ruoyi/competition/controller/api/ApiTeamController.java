@@ -2,22 +2,16 @@ package com.ruoyi.competition.controller.api;
 
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.R;
-import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.helper.LoginHelper;
-import com.ruoyi.competition.domain.BizCompetitionTeamApply;
-import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
 import com.ruoyi.competition.service.IBizCompetitionTeamApplyService;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
-import com.ruoyi.system.service.ISysUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
 import java.util.List;
 
 @Tag(name = "队伍Controller", description = "队伍")

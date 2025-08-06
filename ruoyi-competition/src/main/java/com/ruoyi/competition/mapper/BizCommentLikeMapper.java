@@ -1,8 +1,8 @@
 package com.ruoyi.competition.mapper;
 
+import com.ruoyi.common.core.mapper.BaseMapperPlus;
 import com.ruoyi.competition.domain.BizCommentLike;
 import com.ruoyi.competition.domain.vo.BizCommentLikeVo;
-import com.ruoyi.common.core.mapper.BaseMapperPlus;
 
 /**
  * 评论点赞Mapper接口

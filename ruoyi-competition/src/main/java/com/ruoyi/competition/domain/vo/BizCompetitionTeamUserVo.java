@@ -2,12 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.annotation.ExcelDictFormat;
-import com.ruoyi.common.annotation.Sensitive;
-import com.ruoyi.common.convert.ExcelDictConvert;
-import com.ruoyi.common.enums.SensitiveStrategy;
 import lombok.Data;
-import java.util.Date;
 
 import java.io.Serializable;
 

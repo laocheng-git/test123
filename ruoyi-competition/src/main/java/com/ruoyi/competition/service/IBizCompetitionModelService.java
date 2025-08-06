@@ -1,11 +1,10 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizCompetitionModel;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
-import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.competition.domain.vo.BizCompetitionPersonalModelVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamModelVo;
 

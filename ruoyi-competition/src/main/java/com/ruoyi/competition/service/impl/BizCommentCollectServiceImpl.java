@@ -2,32 +2,28 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import com.ruoyi.common.helper.LoginHelper;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.ruoyi.competition.domain.BizCompetitionCollect;
-import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.competition.domain.BizCommentCollect;
 import com.ruoyi.competition.domain.BizEcoCommunity;
-import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
+import com.ruoyi.competition.domain.bo.BizCommentCollectBo;
+import com.ruoyi.competition.domain.vo.BizCommentCollectVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
+import com.ruoyi.competition.mapper.BizCommentCollectMapper;
 import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
+import com.ruoyi.competition.service.IBizCommentCollectService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.bo.BizCommentCollectBo;
-import com.ruoyi.competition.domain.vo.BizCommentCollectVo;
-import com.ruoyi.competition.domain.BizCommentCollect;
-import com.ruoyi.competition.mapper.BizCommentCollectMapper;
-import com.ruoyi.competition.service.IBizCommentCollectService;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**

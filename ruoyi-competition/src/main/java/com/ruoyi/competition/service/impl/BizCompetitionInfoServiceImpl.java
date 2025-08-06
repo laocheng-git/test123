@@ -2,30 +2,30 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
 import com.ruoyi.competition.domain.vo.DataOssVO;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
+import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.system.domain.vo.SysOssVo;
-import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.mapper.SysOssMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -49,7 +49,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysOssMapper sysOssMapper;
     private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
     private final BizCompetitionStandardsetInfoMapper standardsetInfoMapper;
-    private final SysDictDataMapper sysDictDataMapper;
 
     /**
      * 查询赛事信息
@@ -120,26 +119,18 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         LambdaQueryWrapper<BizCompetitionInfo> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionInfo::getCompetitionName, bo.getCompetitionName());
         lqw.eq(bo.getTypeId() != null, BizCompetitionInfo::getTypeId, bo.getTypeId());
-        lqw.eq(StringUtils.isNotBlank(bo.getTeamUnit()), BizCompetitionInfo::getTeamUnit, bo.getTeamUnit());
-        lqw.eq(bo.getTeamNum() != null, BizCompetitionInfo::getTeamNum, bo.getTeamNum());
         lqw.eq(bo.getPublishScopeId() != null, BizCompetitionInfo::getPublishScopeId, bo.getPublishScopeId());
-        lqw.eq(StringUtils.isNotBlank(bo.getCompetitionSummary()), BizCompetitionInfo::getCompetitionSummary, bo.getCompetitionSummary());
-        lqw.eq(StringUtils.isNotBlank(bo.getRules()), BizCompetitionInfo::getRules, bo.getRules());
-        lqw.eq(StringUtils.isNotBlank(bo.getEventIntroduction()), BizCompetitionInfo::getEventIntroduction, bo.getEventIntroduction());
-        lqw.eq(StringUtils.isNotBlank(bo.getScoringCriteria()), BizCompetitionInfo::getScoringCriteria, bo.getScoringCriteria());
         lqw.eq(bo.getRegistrationStartTime() != null, BizCompetitionInfo::getRegistrationStartTime, bo.getRegistrationStartTime());
         lqw.eq(bo.getRegistrationEndTime() != null, BizCompetitionInfo::getRegistrationEndTime, bo.getRegistrationEndTime());
         lqw.eq(bo.getSubmitStartTime() != null, BizCompetitionInfo::getSubmitStartTime, bo.getSubmitStartTime());
         lqw.eq(bo.getSubmitEndTime() != null, BizCompetitionInfo::getSubmitEndTime, bo.getSubmitEndTime());
         lqw.eq(bo.getPublishResultStartTime() != null, BizCompetitionInfo::getPublishResultStartTime, bo.getPublishResultStartTime());
         lqw.eq(bo.getPublishResultEndTime() != null, BizCompetitionInfo::getPublishResultEndTime, bo.getPublishResultEndTime());
-        lqw.eq(StringUtils.isNotBlank(bo.getCoverOssUrl()), BizCompetitionInfo::getCoverOssUrl, bo.getCoverOssUrl());
         lqw.eq(bo.getSubmitSourceCode() != null, BizCompetitionInfo::getSubmitSourceCode, bo.getSubmitSourceCode());
-        lqw.eq(StringUtils.isNotBlank(bo.getSourceCodeSubmissionInstructions()), BizCompetitionInfo::getSourceCodeSubmissionInstructions, bo.getSourceCodeSubmissionInstructions());
         lqw.eq(bo.getSubmitCompetitionInformation() != null, BizCompetitionInfo::getSubmitCompetitionInformation, bo.getSubmitCompetitionInformation());
-        lqw.eq(StringUtils.isNotBlank(bo.getSubmitCompetitionInformationInstructions()), BizCompetitionInfo::getSubmitCompetitionInformationInstructions, bo.getSubmitCompetitionInformationInstructions());
         lqw.eq(bo.getStatus() != null, BizCompetitionInfo::getStatus, bo.getStatus());
         lqw.eq(bo.getApplyUserId() != null, BizCompetitionInfo::getApplyUserId, bo.getApplyUserId());
+        lqw.eq(bo.getModelTypeId() != null, BizCompetitionInfo::getModelTypeId, bo.getModelTypeId());
         return lqw;
     }
 

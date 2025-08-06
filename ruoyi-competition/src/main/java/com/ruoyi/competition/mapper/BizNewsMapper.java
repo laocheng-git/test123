@@ -1,8 +1,8 @@
 package com.ruoyi.competition.mapper;
 
+import com.ruoyi.common.core.mapper.BaseMapperPlus;
 import com.ruoyi.competition.domain.BizNews;
 import com.ruoyi.competition.domain.vo.BizNewsVo;
-import com.ruoyi.common.core.mapper.BaseMapperPlus;
 
 /**
  * 赛事新闻Mapper接口

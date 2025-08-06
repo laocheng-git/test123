@@ -1,14 +1,16 @@
 package com.ruoyi.competition.domain.bo;
 
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.competition.domain.vo.DataOssVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import javax.validation.constraints.*;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 赛事信息业务对象 biz_competition_info

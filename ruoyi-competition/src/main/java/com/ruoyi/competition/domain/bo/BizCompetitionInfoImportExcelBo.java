@@ -1,14 +1,8 @@
 package com.ruoyi.competition.domain.bo;
 
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.core.domain.BaseEntity;
-import com.ruoyi.common.core.validate.AddGroup;
-import com.ruoyi.common.core.validate.EditGroup;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 import java.util.Date;
 
 /**
@@ -127,7 +121,7 @@ public class BizCompetitionInfoImportExcelBo  {
     /**
      * 是否提交参赛信息 0不提交 1需要提交
      */
-    @ExcelProperty("参赛信息提交说明")
+    @ExcelProperty("是否提交参赛信息")
     private String isSubmitCompetitionInformation;
 
     /**

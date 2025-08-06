@@ -2,33 +2,31 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import com.ruoyi.common.helper.LoginHelper;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
-import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.competition.domain.BizCompetitionStandardsetInfo;
+import com.ruoyi.competition.domain.bo.BizCompetitionStandardsetInfoBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionStandardsetInfoVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.DatasetFileTypeEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.mapper.BizCompetitionStandardsetInfoMapper;
+import com.ruoyi.competition.service.IBizCompetitionStandardsetInfoService;
 import com.ruoyi.system.domain.vo.SysOssVo;
 import com.ruoyi.system.mapper.SysOssMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.bo.BizCompetitionStandardsetInfoBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionStandardsetInfoVo;
-import com.ruoyi.competition.domain.BizCompetitionStandardsetInfo;
-import com.ruoyi.competition.mapper.BizCompetitionStandardsetInfoMapper;
-import com.ruoyi.competition.service.IBizCompetitionStandardsetInfoService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 
 /**
  * 赛事标准集维护Service业务层处理

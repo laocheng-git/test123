@@ -1,8 +1,8 @@
 package com.ruoyi.competition.mapper;
 
+import com.ruoyi.common.core.mapper.BaseMapperPlus;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.vo.BizCompetitionApplyVo;
-import com.ruoyi.common.core.mapper.BaseMapperPlus;
 
 /**
  * 参赛报名Mapper接口
