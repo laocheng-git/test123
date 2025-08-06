@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.excel.ExcelResult;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizRelateNeed;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
@@ -239,6 +240,17 @@ public class BizCompetitionInfoController extends BaseController {
         }
         BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
         BizCompetitionInfoImportExcelBo bizCompetitionInfoImportExcelBo = list.get(0);
+        String competitionName = bizCompetitionInfoImportExcelBo.getCompetitionName();
+        if (StringUtils.isBlank(competitionName)) {
+            return R.fail("赛事名称不能为空！");
+        }
+        BizCompetitionInfoBo bo = new BizCompetitionInfoBo();
+        bo.setCompetitionName(competitionName);
+        List<BizCompetitionInfoVo> bizCompetitionInfoVos = iBizCompetitionInfoService.queryList(bo);
+        if (CollectionUtil.isNotEmpty(bizCompetitionInfoVos)) {
+            return R.fail("赛事名称已存在！");
+        }
+
         BeanUtil.copyProperties(bizCompetitionInfoImportExcelBo,competitionInfoBo);
         String typeName = bizCompetitionInfoImportExcelBo.getTypeName();
         if (typeName != null) {
@@ -278,8 +290,8 @@ public class BizCompetitionInfoController extends BaseController {
             }
             competitionInfoBo.setNeedId(bizRelateNeed.getId());
         }
-        String submitSourceCode = bizCompetitionInfoImportExcelBo.getSubmitSourceCode();
-        String submitCompetitionInformation = bizCompetitionInfoImportExcelBo.getSubmitCompetitionInformation();
+        String submitSourceCode = bizCompetitionInfoImportExcelBo.getIsSubmitSourceCode();
+        String submitCompetitionInformation = bizCompetitionInfoImportExcelBo.getIsSubmitCompetitionInformation();
         competitionInfoBo.setSubmitSourceCode(CommonYesOrNoEnum.getCodeByMsg(submitSourceCode));
         competitionInfoBo.setSubmitCompetitionInformation(CommonYesOrNoEnum.getCodeByMsg(submitCompetitionInformation));
 

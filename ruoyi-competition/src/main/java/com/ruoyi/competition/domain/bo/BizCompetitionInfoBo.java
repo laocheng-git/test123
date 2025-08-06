@@ -45,12 +45,6 @@ public class BizCompetitionInfoBo extends BaseEntity {
     private Long typeId;
 
     /**
-     * 赛事类型名称
-     */
-//    @NotBlank(message = "赛事类型名称不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String typeName;
-
-    /**
      * 队伍人数单位
      */
     @NotBlank(message = "队伍人数单位不能为空", groups = { AddGroup.class, EditGroup.class })
@@ -68,11 +62,6 @@ public class BizCompetitionInfoBo extends BaseEntity {
     @NotNull(message = "发布范围ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long publishScopeId;
 
-    /**
-     * 发布范围
-     */
-//    @NotBlank(message = "发布范围不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String publishScopeName;
 
     /**
      * 赛事概要
@@ -197,22 +186,10 @@ public class BizCompetitionInfoBo extends BaseEntity {
     private Long modelTypeId;
 
     /**
-     * 赛事模式名称
-     */
-//    @NotBlank(message = "赛事模式名称不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String modelTypeName;
-
-    /**
      * 关联需求ID
      */
     @NotNull(message = "关联需求ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long needId;
-
-    /**
-     * 关联需求名称
-     */
-//    @NotBlank(message = "关联需求名称不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String needName;
 
     /**
      * 标准集

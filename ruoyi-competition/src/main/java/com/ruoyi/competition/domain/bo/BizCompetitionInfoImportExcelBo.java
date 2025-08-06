@@ -116,7 +116,7 @@ public class BizCompetitionInfoImportExcelBo  {
      * 是否提交源码 0不提交 1需要提交
      */
     @ExcelProperty("是否提交源码")
-    private String submitSourceCode;
+    private String isSubmitSourceCode;
 
     /**
      * 源码提交说明
@@ -128,7 +128,7 @@ public class BizCompetitionInfoImportExcelBo  {
      * 是否提交参赛信息 0不提交 1需要提交
      */
     @ExcelProperty("参赛信息提交说明")
-    private String submitCompetitionInformation;
+    private String isSubmitCompetitionInformation;
 
     /**
      * 参赛信息提交说明
