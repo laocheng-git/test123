@@ -24,6 +24,8 @@
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
+        <result property="workPlace" column="work_place"/>
+        <result property="deptName" column="dept_name"/>
         <association property="dept" column="dept_id" javaType="SysDept" resultMap="deptResult"/>
         <collection property="roles" javaType="java.util.List" resultMap="RoleResult"/>
     </resultMap>
@@ -78,8 +80,10 @@
                r.role_sort,
                r.data_scope,
                r.status as role_status,
-               u.technical_advantage as technicalAdvantage,
-               u.field_advantage as fieldAdvantage
+               u.technical_advantage ,
+               u.field_advantage ,
+               u.dept_name ,
+               u.work_place
         from sys_user u
             left join sys_dept d on u.dept_id = d.dept_id
             left join sys_user_role sur on u.user_id = sur.user_id

@@ -2,7 +2,6 @@ package com.ruoyi.system.service;
 
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.system.domain.vo.DdioPushMessageVo;
 
 /**
  * @description:
