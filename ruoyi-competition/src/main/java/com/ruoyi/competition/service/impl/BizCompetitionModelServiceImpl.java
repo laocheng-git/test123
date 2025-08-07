@@ -14,6 +14,8 @@ import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
+import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
+import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
@@ -257,16 +259,17 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     }
 
     @Override
-    public List<CompetitionTeamHighScoreModelVo> getTeamHighScoreList(Long competitionId) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+    public List<CompetitionTeamHighScoreModelVo> getTeamHighScoreList(TeamHighScoreModelReqBo bo) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
-
+        String teamName = bo.getTeamName();
         Long status = bizCompetitionInfoVo.getStatus();
         //todo:校验过了公布结束时间
         List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
-                                                                        .eq(BizCompetitionModel::getCompetitionId, competitionId)
+                                                                        .eq(BizCompetitionModel::getCompetitionId, bo.getCompetitionId())
+                                                                        .like(StringUtils.isNotBlank(teamName),BizCompetitionModel::getTeamName, teamName)
                                                                         .eq(BizCompetitionModel::getUserType, bizCompetitionInfoVo.getModelTypeId()));
 
         if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
@@ -316,16 +319,25 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     }
 
     @Override
-    public List<CompetitionPersonalHighScoreModelVo> getPersonalHighScoreList(Long competitionId) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+    public List<CompetitionPersonalHighScoreModelVo> getPersonalHighScoreList(PersonalHighScoreModelReqBo bo) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
-
+        String userName = bo.getUserName();
+        String workPlace = bo.getWorkPlace();
+        String deptName = bo.getDeptName();
         Long status = bizCompetitionInfoVo.getStatus();
         //todo:校验过了公布结束时间
+
+        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
+            .like(StringUtils.isNotBlank(userName),SysUser::getUserName, userName)
+            .eq(StringUtils.isNotBlank(workPlace),SysUser::getWorkPlace, workPlace)
+            .eq(StringUtils.isNotBlank(deptName),SysUser::getDeptName, deptName));
+        List<Long> userIdList = sysUsers.stream().map(SysUser::getUserId).collect(Collectors.toList());
         List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
-            .eq(BizCompetitionModel::getCompetitionId, competitionId)
+            .eq(BizCompetitionModel::getCompetitionId, bo.getCompetitionId())
+            .in(BizCompetitionModel::getUserId, userIdList)
             .eq(BizCompetitionModel::getUserType, bizCompetitionInfoVo.getModelTypeId()));
 
         if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
