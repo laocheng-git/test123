@@ -18,13 +18,14 @@ import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
-import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +43,7 @@ import java.util.stream.Collectors;
 @Service
 public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService {
 
-    private final ISysUserService sysUserService;
+    private final SysUserMapper sysUserMapper;
     private final BizCompetitionTeamMapper baseMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
     private final BizCompetitionTeamApplyMapper bizCompetitionTeamApplyMapper;
@@ -131,7 +132,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if (userIds != null && !userIds.isEmpty()) {
             String[] userIdArr = userIds.split(",");
             for (String userId : userIdArr) {
-                SysUser sysUser = sysUserService.selectUserById(Long.parseLong(userId));
+                SysUser sysUser = sysUserMapper.selectUserById(Long.parseLong(userId));
                 if (sysUser==null) {
                     throw new RuntimeException("用户【"+userId+"】不存在");
                 }
@@ -335,5 +336,19 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         }
 
         return true;
+    }
+
+    @Override
+    public CompetitionTeamDetailVo getDetailInfo(Long id) {
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(id);
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+        CompetitionTeamDetailVo detailVo = new CompetitionTeamDetailVo();
+        BeanUtil.copyProperties(bizCompetitionTeamVo,detailVo);
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, id));
+        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        detailVo.setTeamMembers(sysUserMapper.selectVoList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList)));
+        return detailVo;
     }
 }

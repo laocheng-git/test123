@@ -5,6 +5,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -70,4 +71,6 @@ public interface IBizCompetitionTeamService {
 
 
     Boolean transferLeader(ApiTeamReqBo.TransferLeaderBo bo);
+
+    CompetitionTeamDetailVo getDetailInfo(Long id);
 }

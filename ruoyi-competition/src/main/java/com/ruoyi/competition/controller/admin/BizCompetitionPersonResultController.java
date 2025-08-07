@@ -46,6 +46,19 @@ public class BizCompetitionPersonResultController extends BaseController {
         return iBizCompetitionPersonResultService.queryPageList(bo, pageQuery);
     }
 
+
+    /**
+     * 获取赛事获奖名单
+     * @param competitionId
+     * @return
+     */
+    @GetMapping("/getList/{competitionId}")
+    public R<List<BizCompetitionPersonResultVo>> getList(@PathVariable Long competitionId) {
+        BizCompetitionPersonResultBo bo =new BizCompetitionPersonResultBo();
+        bo.setCompetitionId(competitionId);
+        return R.ok(iBizCompetitionPersonResultService.queryList(bo));
+    }
+
     /**
      * 导出赛事个人结果列表
      */

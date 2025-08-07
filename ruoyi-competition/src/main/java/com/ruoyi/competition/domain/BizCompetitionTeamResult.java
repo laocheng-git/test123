@@ -44,10 +44,25 @@ public class BizCompetitionTeamResult extends BaseEntity {
     /**
      * 模型编码
      */
-    private String modelCode;
+    private Long modelId;
     /**
      * 最高得分
      */
-    private Long topScore;
+    private Double topScore;
+
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
+
+    /**
+     * 团队名称
+     */
+    private String teamName;
+
+    /**
+     * 排名
+     */
+    private Long rankNum;
 
 }

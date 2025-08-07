@@ -50,9 +50,9 @@ public class BizCompetitionPersonResult extends BaseEntity {
      */
     private Long applyUserId;
     /**
-     * 模型编码
+     * 作品模型ID
      */
-    private String modelCode;
+    private Long modelId;
     /**
      * 提交时间
      */
@@ -60,6 +60,21 @@ public class BizCompetitionPersonResult extends BaseEntity {
     /**
      * 最高得分
      */
-    private Long topScore;
+    private Double topScore;
+
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
+
+    /**
+     * 用户名称
+     */
+    private String userName;
+    /**
+     * 排名
+     */
+    private Long rankNum;
+
 
 }

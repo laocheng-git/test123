@@ -20,6 +20,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="submitTime" column="submit_time"/>
         <result property="score" column="score"/>
         <result property="modelCode" column="model_code"/>
+        <result property="userName" column="user_name"/>
+        <result property="teamName" column="team_name"/>
     </resultMap>
 
 

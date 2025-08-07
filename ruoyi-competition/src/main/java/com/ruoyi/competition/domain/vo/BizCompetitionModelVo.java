@@ -77,4 +77,13 @@ public class BizCompetitionModelVo implements Serializable {
      * 模型编码
      */
     private String modelCode;
+
+    /**
+     * 个人名称
+     */
+    private String userName;
+    /**
+     * 团队名称
+     */
+    private String teamName;
 }

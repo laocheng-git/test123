@@ -10,14 +10,14 @@ import lombok.EqualsAndHashCode;
 import java.util.Date;
 
 /**
- * 模型对象 biz_comment_model
+ * 模型对象 biz_competition_model
  *
  * @author ruoyi
  * @date 2025-08-01
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("biz_comment_model")
+@TableName("biz_competition_model")
 public class BizCompetitionModel extends BaseEntity {
 
     private static final long serialVersionUID=1L;
@@ -68,5 +68,13 @@ public class BizCompetitionModel extends BaseEntity {
      * 模型编码
      */
     private String modelCode;
+    /**
+     * 个人名称
+     */
+    private String userName;
+    /**
+     * 团队名称
+     */
+    private String teamName;
 
 }

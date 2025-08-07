@@ -49,7 +49,15 @@ public class BizCompetitionTeamResultBo extends BaseEntity {
      * 最高得分
      */
     @NotNull(message = "最高得分不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long topScore;
+    private Double topScore;
 
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
 
+    /**
+     * 团队名称
+     */
+    private String teamName;
 }

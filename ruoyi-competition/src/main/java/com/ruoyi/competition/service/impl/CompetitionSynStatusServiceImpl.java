@@ -6,6 +6,7 @@ import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.BizCompetitionStatusLog;
 import com.ruoyi.competition.enums.CompetitionLogStatusEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
+import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizCompetitionStatusLogMapper;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
@@ -14,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,58 +35,8 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
      */
     @Override
     public void synStatus() {
-        LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
-                    .in(BizCompetitionInfo::getStatus, Arrays.asList(
-                            CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
-                            CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
-                            CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
-                    ));
-        List<BizCompetitionInfo> bizCompetitionInfoList = bizCompetitionInfoMapper.selectList(lqw);
 
-        List<BizCompetitionInfo> waitList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode())).collect(Collectors.toList());
-        if (!CollectionUtil.isEmpty(waitList)) {
-            for (BizCompetitionInfo bizCompetitionInfo : waitList) {
-                if (bizCompetitionInfo.getRegistrationStartTime().getTime() < System.currentTimeMillis()) {
-                    bizCompetitionInfo.setStatus(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
-                    bizCompetitionStatusLogMapper.insert(new BizCompetitionStatusLog()
-                        .setCompetitionId(bizCompetitionInfo.getId())
-                        .setStatusId(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode())
-                        .setBusinessTime(bizCompetitionInfo.getRegistrationStartTime())
-                    );
-                }
-            }
-        }
-
-        List<BizCompetitionInfo> startList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.RESULT_PUBLISHED.getCode())).collect(Collectors.toList());
-        if (!CollectionUtil.isEmpty(startList)) {
-            for (BizCompetitionInfo bizCompetitionInfo : startList) {
-                if (bizCompetitionInfo.getPublishResultEndTime().getTime() < System.currentTimeMillis()) {
-                    bizCompetitionInfo.setStatus(CompetitionStatusEnum.REGISTRATION_ENDED.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
-                    bizCompetitionStatusLogMapper.insert(new BizCompetitionStatusLog()
-                        .setCompetitionId(bizCompetitionInfo.getId())
-                        .setStatusId(CompetitionLogStatusEnum.REGISTRATION_ENDED.getCode())
-                        .setBusinessTime(bizCompetitionInfo.getRegistrationEndTime())
-                    );
-                }
-            }
-        }
-
-        List<BizCompetitionInfo> publishList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode())).collect(Collectors.toList());
-        if (!CollectionUtil.isEmpty(publishList)) {
-            for (BizCompetitionInfo bizCompetitionInfo : publishList) {
-                if (bizCompetitionInfo.getRegistrationEndTime().getTime() < System.currentTimeMillis()) {
-                    bizCompetitionInfo.setStatus(CompetitionStatusEnum.FINISH.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
-                    bizCompetitionStatusLogMapper.insert(new BizCompetitionStatusLog()
-                        .setCompetitionId(bizCompetitionInfo.getId())
-                        .setStatusId(CompetitionLogStatusEnum.FINISH.getCode())
-                        .setBusinessTime(bizCompetitionInfo.getRegistrationEndTime())
-                    );
-                }
-            }
-        }
+        this.synStatusById(null);
     }
 
     /**
@@ -95,56 +47,91 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
     @Override
     public void synStatusById(Long competitionId) {
         LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
-            .eq(BizCompetitionInfo::getId, competitionId)
+            .eq(competitionId!=null,BizCompetitionInfo::getId, competitionId)
             .in(BizCompetitionInfo::getStatus, Arrays.asList(
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
                 CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
                 CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
             ));
         List<BizCompetitionInfo> bizCompetitionInfoList = bizCompetitionInfoMapper.selectList(lqw);
+
+        // 审批通过 ——> 取消
+        List<BizCompetitionInfo> passList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.PASS.getCode())).collect(Collectors.toList());
+        if (!CollectionUtil.isEmpty(passList)) {
+            for (BizCompetitionInfo bizCompetitionInfo : passList) {
+                if (bizCompetitionInfo.getRegistrationStartTime().getTime() < System.currentTimeMillis()) {
+                    bizCompetitionInfo.setStatus(CompetitionStatusEnum.CANCELED.getCode());
+                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    // 维护赛事状态
+                    this.addLog(new BizCompetitionStatusLog()
+                        .setCompetitionId(bizCompetitionInfo.getId())
+                        .setStatusId(CompetitionLogStatusEnum.CANCELED.getCode())
+                        .setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg())
+                    );
+                }
+            }
+        }
+
+        // 即将报名 -> 报名中
         List<BizCompetitionInfo> waitList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode())).collect(Collectors.toList());
         if (!CollectionUtil.isEmpty(waitList)) {
             for (BizCompetitionInfo bizCompetitionInfo : waitList) {
                 if (bizCompetitionInfo.getRegistrationStartTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode());
                     bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
-                    bizCompetitionStatusLogMapper.insert(new BizCompetitionStatusLog()
+
+                    // 维护赛事状态
+                    this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
                         .setStatusId(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode())
-                        .setBusinessTime(bizCompetitionInfo.getRegistrationStartTime())
+                        .setStatusName(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getMsg())
                     );
                 }
             }
         }
 
-        List<BizCompetitionInfo> startList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.RESULT_PUBLISHED.getCode())).collect(Collectors.toList());
+        // 报名中 -> 报名结束
+        List<BizCompetitionInfo> startList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode())).collect(Collectors.toList());
         if (!CollectionUtil.isEmpty(startList)) {
             for (BizCompetitionInfo bizCompetitionInfo : startList) {
-                if (bizCompetitionInfo.getPublishResultEndTime().getTime() < System.currentTimeMillis()) {
+                if (bizCompetitionInfo.getRegistrationEndTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.REGISTRATION_ENDED.getCode());
                     bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
-                    bizCompetitionStatusLogMapper.insert(new BizCompetitionStatusLog()
+                    // 维护赛事状态
+                    this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
                         .setStatusId(CompetitionLogStatusEnum.REGISTRATION_ENDED.getCode())
-                        .setBusinessTime(bizCompetitionInfo.getRegistrationEndTime())
+                        .setStatusName(CompetitionLogStatusEnum.REGISTRATION_ENDED.getMsg())
                     );
                 }
             }
         }
 
-        List<BizCompetitionInfo> publishList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode())).collect(Collectors.toList());
+        // 已公布——> 结束
+        List<BizCompetitionInfo> publishList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.RESULT_PUBLISHED.getCode())).collect(Collectors.toList());
         if (!CollectionUtil.isEmpty(publishList)) {
             for (BizCompetitionInfo bizCompetitionInfo : publishList) {
-                if (bizCompetitionInfo.getRegistrationEndTime().getTime() < System.currentTimeMillis()) {
+                if (bizCompetitionInfo.getPublishResultEndTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.FINISH.getCode());
                     bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
-                    bizCompetitionStatusLogMapper.insert(new BizCompetitionStatusLog()
+                    // 维护赛事状态
+                    this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
                         .setStatusId(CompetitionLogStatusEnum.FINISH.getCode())
-                        .setBusinessTime(bizCompetitionInfo.getRegistrationEndTime())
+                        .setStatusName(CompetitionLogStatusEnum.FINISH.getMsg())
                     );
                 }
             }
         }
+    }
+
+    private void addLog(BizCompetitionStatusLog statusLog) {
+        statusLog.setCreateBy("admin");
+        statusLog.setCreateTime(new Date());
+        statusLog.setOperateTime(new Date());
+        statusLog.setOperateUserId(1L);
+        statusLog.setOperateUserName("admin");
+        statusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        bizCompetitionStatusLogMapper.insert(statusLog);
     }
 }

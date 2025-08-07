@@ -188,6 +188,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/publish")
     public R<Void> publish(@Validated @RequestBody BizCompetitionInfoPublishBo bo) {
+        competitionSynStatusService.synStatusById(bo.getId());
         return toAjax(iBizCompetitionInfoService.publish(bo));
     }
 
@@ -336,5 +337,39 @@ public class BizCompetitionInfoController extends BaseController {
         }
         bizCompetitionInfoVo.setId(null);
         return R.ok(bizCompetitionInfoVo);
+    }
+
+
+    /**
+     * 公布队伍成绩结果
+     * @param list
+     * @return
+     */
+    @PostMapping("/publishTeamScore")
+    public R<Void> publishTeamScore(@RequestBody List<CompetitionTeamResultBo> list) {
+        if (CollectionUtil.isEmpty(list)) {
+            return R.fail("数据不能为空！");
+        }
+        CompetitionTeamResultBo bo = list.get(0);
+        Long competitionId = bo.getCompetitionId();
+        competitionSynStatusService.synStatusById(competitionId);
+        return toAjax(iBizCompetitionInfoService.publishTeamResult(competitionId, list));
+    }
+
+
+    /**
+     * 公布个人成绩结果
+     * @param list
+     * @return
+     */
+    @PostMapping("/publishPersonalScore")
+    public R<Void> publishPersonalScore(@RequestBody List<CompetitionPersonalResultBo> list) {
+        if (CollectionUtil.isEmpty(list)) {
+            return R.fail("数据不能为空！");
+        }
+        CompetitionPersonalResultBo bo = list.get(0);
+        Long competitionId = bo.getCompetitionId();
+        competitionSynStatusService.synStatusById(competitionId);
+        return toAjax(iBizCompetitionInfoService.publishPersonalScore(competitionId,list));
     }
 }

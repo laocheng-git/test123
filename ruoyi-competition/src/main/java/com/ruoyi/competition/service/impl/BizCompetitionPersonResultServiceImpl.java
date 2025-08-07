@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionPersonResult;
 import com.ruoyi.competition.domain.bo.BizCompetitionPersonResultBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
@@ -65,9 +64,11 @@ public class BizCompetitionPersonResultServiceImpl implements IBizCompetitionPer
         lqw.eq(bo.getApplyTime() != null, BizCompetitionPersonResult::getApplyTime, bo.getApplyTime());
         lqw.eq(bo.getApplyStatus() != null, BizCompetitionPersonResult::getApplyStatus, bo.getApplyStatus());
         lqw.eq(bo.getApplyUserId() != null, BizCompetitionPersonResult::getApplyUserId, bo.getApplyUserId());
-        lqw.eq(StringUtils.isNotBlank(bo.getModelCode()), BizCompetitionPersonResult::getModelCode, bo.getModelCode());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionPersonResult::getSubmitTime, bo.getSubmitTime());
         lqw.eq(bo.getTopScore() != null, BizCompetitionPersonResult::getTopScore, bo.getTopScore());
+        lqw.eq(bo.getCompetitionId() != null, BizCompetitionPersonResult::getCompetitionId, bo.getCompetitionId());
+
+        lqw.orderByDesc(BizCompetitionPersonResult::getRankNum);
         return lqw;
     }
 

@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionTeamResult;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamResultBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
@@ -62,9 +61,10 @@ public class BizCompetitionTeamResultServiceImpl implements IBizCompetitionTeamR
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionTeamResult> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getTeamId()!=null, BizCompetitionTeamResult::getTeamId, bo.getTeamId());
+        lqw.eq(bo.getCompetitionId()!=null, BizCompetitionTeamResult::getCompetitionId, bo.getCompetitionId());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionTeamResult::getSubmitTime, bo.getSubmitTime());
-        lqw.eq(StringUtils.isNotBlank(bo.getModelCode()), BizCompetitionTeamResult::getModelCode, bo.getModelCode());
         lqw.eq(bo.getTopScore() != null, BizCompetitionTeamResult::getTopScore, bo.getTopScore());
+        lqw.orderByDesc(BizCompetitionTeamResult::getRankNum);
         return lqw;
     }
 

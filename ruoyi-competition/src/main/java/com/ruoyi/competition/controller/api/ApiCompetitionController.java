@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * @author zhangyd
  */
-@Tag(name = "赛事Controller", description = "赛事")
+@Tag(name = "面客端——赛事Controller", description = "面客端赛事")
 @Validated
 @RequiredArgsConstructor
 @RestController

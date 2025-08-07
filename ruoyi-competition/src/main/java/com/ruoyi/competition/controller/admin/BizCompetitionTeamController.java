@@ -12,6 +12,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -68,6 +69,18 @@ public class BizCompetitionTeamController extends BaseController {
                                      @PathVariable Long id) {
         return R.ok(iBizCompetitionTeamService.queryById(id));
     }
+
+    /**
+     * 获取团队详情
+     * @param id
+     * @return
+     */
+    @GetMapping("/detail/{id}")
+    public R<CompetitionTeamDetailVo> getDetailInfo(@NotNull(message = "主键不能为空")
+                                           @PathVariable Long id) {
+        return R.ok(iBizCompetitionTeamService.getDetailInfo(id));
+    }
+
 
     /**
      * 新增参赛队伍

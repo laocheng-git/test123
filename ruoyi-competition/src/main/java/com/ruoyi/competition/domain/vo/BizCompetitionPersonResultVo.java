@@ -65,7 +65,18 @@ public class BizCompetitionPersonResultVo implements Serializable {
      * 最高得分
      */
     @ExcelProperty(value = "最高得分")
-    private Long topScore;
+    private Double topScore;
 
-
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
+    /**
+     * 用户名称
+     */
+    private String userName;
+    /**
+     * 排名
+     */
+    private Long rankNum;
 }

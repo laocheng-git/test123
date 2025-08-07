@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,25 +16,17 @@ import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
-import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
-import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
-import com.ruoyi.competition.enums.CompetitionStatusEnum;
-import com.ruoyi.competition.enums.DelFlagEnum;
-import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
-import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
-import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.competition.enums.*;
+import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 模型Service业务层处理
@@ -47,7 +40,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     private final BizCompetitionModelMapper baseMapper;
     private final SysUserMapper sysUserMapper;
-    private final IBizCompetitionInfoService bizCompetitionInfoService;
+    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
@@ -140,7 +133,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         // todo: 提交到第三方
 
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoService.queryById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
@@ -191,7 +184,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Override
     public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoService.queryById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
@@ -263,4 +256,128 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         return detail;
     }
 
+    @Override
+    public List<CompetitionTeamHighScoreModelVo> getTeamHighScoreList(Long competitionId) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if(bizCompetitionInfoVo == null){
+            throw new RuntimeException("赛事信息不存在");
+        }
+
+        Long status = bizCompetitionInfoVo.getStatus();
+        //todo:校验过了公布结束时间
+        List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
+                                                                        .eq(BizCompetitionModel::getCompetitionId, competitionId)
+                                                                        .eq(BizCompetitionModel::getUserType, bizCompetitionInfoVo.getModelTypeId()));
+
+        if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
+            // 空集合
+            return Collections.emptyList();
+        }
+        // 获取每个人的最高分， 并给最后结果从高到底排序
+        if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
+            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+                .filter(model -> model.getUserId() != null && model.getScore() != null) // 过滤掉空值
+                .collect(Collectors.toMap(
+                    BizCompetitionModelVo::getUserId, // 按teamId分组
+                    Function.identity(), // 保存实体
+                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
+                ));
+            // 转换为CompetitionHighScoreModelVo并按分数降序排序
+            return teamHighestScoreMap.values().stream()
+                .map(model -> {
+                    CompetitionTeamHighScoreModelVo vo = new CompetitionTeamHighScoreModelVo();
+                    BeanUtils.copyProperties(model, vo);
+                    // 可以在这里添加团队信息等其他字段
+                    return vo;
+                })
+                .sorted(Comparator.comparing(CompetitionTeamHighScoreModelVo::getScore).reversed()) // 按分数降序排序
+                .collect(Collectors.toList());
+        } else if (CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
+            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+                .filter(model -> model.getTeamId() != null && model.getScore() != null) // 过滤掉空值
+                .collect(Collectors.toMap(
+                    BizCompetitionModelVo::getTeamId, // 按teamId分组
+                    Function.identity(), // 保存实体
+                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
+                ));
+            // 转换为CompetitionHighScoreModelVo并按分数降序排序
+            return teamHighestScoreMap.values().stream()
+                .map(model -> {
+                    CompetitionTeamHighScoreModelVo vo = new CompetitionTeamHighScoreModelVo();
+                    BeanUtils.copyProperties(model, vo);
+                    // 可以在这里添加团队信息等其他字段
+                    return vo;
+                })
+                .sorted(Comparator.comparing(CompetitionTeamHighScoreModelVo::getScore).reversed()) // 按分数降序排序
+                .collect(Collectors.toList());
+        }
+
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<CompetitionPersonalHighScoreModelVo> getPersonalHighScoreList(Long competitionId) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if(bizCompetitionInfoVo == null){
+            throw new RuntimeException("赛事信息不存在");
+        }
+
+        Long status = bizCompetitionInfoVo.getStatus();
+        //todo:校验过了公布结束时间
+        List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
+            .eq(BizCompetitionModel::getCompetitionId, competitionId)
+            .eq(BizCompetitionModel::getUserType, bizCompetitionInfoVo.getModelTypeId()));
+
+        if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
+            // 空集合
+            return Collections.emptyList();
+        }
+        // 获取每个人的最高分， 并给最后结果从高到底排序
+        if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
+            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+                .filter(model -> model.getUserId() != null && model.getScore() != null) // 过滤掉空值
+                .collect(Collectors.toMap(
+                    BizCompetitionModelVo::getUserId, // 按teamId分组
+                    Function.identity(), // 保存实体
+                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
+                ));
+            // 转换为CompetitionHighScoreModelVo并按分数降序排序
+            return teamHighestScoreMap.values().stream()
+                .map(model -> {
+                    CompetitionPersonalHighScoreModelVo vo = new CompetitionPersonalHighScoreModelVo();
+                    BeanUtils.copyProperties(model, vo);
+                    // 可以在这里添加团队信息等其他字段
+                    return vo;
+                })
+                .sorted(Comparator.comparing(CompetitionPersonalHighScoreModelVo::getScore).reversed()) // 按分数降序排序
+                .collect(Collectors.toList());
+        } else if (CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
+            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+                .filter(model -> model.getTeamId() != null && model.getScore() != null) // 过滤掉空值
+                .collect(Collectors.toMap(
+                    BizCompetitionModelVo::getTeamId, // 按teamId分组
+                    Function.identity(), // 保存实体
+                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
+                ));
+            // 转换为CompetitionHighScoreModelVo并按分数降序排序
+            return teamHighestScoreMap.values().stream()
+                .map(model -> {
+                    CompetitionPersonalHighScoreModelVo vo = new CompetitionPersonalHighScoreModelVo();
+                    BeanUtils.copyProperties(model, vo);
+                    // 可以在这里添加团队信息等其他字段
+                    SysUser sysUser = sysUserMapper.selectUserById(vo.getUserId());
+                    if (sysUser != null) {
+                        vo.setSex(sysUser.getSex());
+                        vo.setWorkPlace(sysUser.getWorkPlace());
+                        vo.setDeptName(sysUser.getDeptName());
+                    }
+
+                    return vo;
+                })
+                .sorted(Comparator.comparing(CompetitionPersonalHighScoreModelVo::getScore).reversed()) // 按分数降序排序
+                .collect(Collectors.toList());
+        }
+
+        return Collections.emptyList();
+    }
 }

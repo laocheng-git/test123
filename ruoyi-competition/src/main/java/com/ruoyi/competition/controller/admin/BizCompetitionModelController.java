@@ -11,10 +11,9 @@ import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionPersonalModelVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamModelVo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
+import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +37,7 @@ import java.util.List;
 public class BizCompetitionModelController extends BaseController {
 
     private final IBizCompetitionModelService iBizCompetitionModelService;
+    private final ICompetitionSynStatusService competitionSynStatusService;
 
     /**
      * 查询模型列表
@@ -47,6 +47,29 @@ public class BizCompetitionModelController extends BaseController {
     public TableDataInfo<BizCompetitionModelVo> list(BizCompetitionModelBo bo, PageQuery pageQuery) {
         return iBizCompetitionModelService.queryPageList(bo, pageQuery);
     }
+
+    /**
+     * 获取队伍最高分
+     * @param competitionId
+     */
+    @GetMapping("/getTeamHighScoreList/{competitionId}")
+    public R<List<CompetitionTeamHighScoreModelVo>> getTeamHighScoreList(@PathVariable Long competitionId) {
+        competitionSynStatusService.synStatusById(competitionId);
+        List<CompetitionTeamHighScoreModelVo> list = iBizCompetitionModelService.getTeamHighScoreList(competitionId);
+        return R.ok(list);
+    }
+
+    /**
+     * 获取个人最高分
+     * @param competitionId
+     */
+    @GetMapping("/getPersonalHighScoreList/{competitionId}")
+    public R<List<CompetitionPersonalHighScoreModelVo>> getPersonalHighScoreList(@PathVariable Long competitionId) {
+        competitionSynStatusService.synStatusById(competitionId);
+        List<CompetitionPersonalHighScoreModelVo> list = iBizCompetitionModelService.getPersonalHighScoreList(competitionId);
+        return R.ok(list);
+    }
+
 
     /**
      * 导出模型列表

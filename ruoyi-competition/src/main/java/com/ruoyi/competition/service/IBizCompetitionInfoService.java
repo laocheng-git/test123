@@ -77,4 +77,9 @@ public interface IBizCompetitionInfoService {
     Long reSubmit(BizCompetitionInfoReSubmitBo bo);
 
     BizCompetitionInfoApprovalDetailVo getApprovalDetailById(Long id);
+
+    Boolean publishTeamResult(Long competitionId,List<CompetitionTeamResultBo> list);
+
+
+    Boolean publishPersonalScore(Long competitionId,List<CompetitionPersonalResultBo> list);
 }

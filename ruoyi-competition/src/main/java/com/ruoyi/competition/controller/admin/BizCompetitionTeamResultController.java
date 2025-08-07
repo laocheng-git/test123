@@ -47,6 +47,18 @@ public class BizCompetitionTeamResultController extends BaseController {
     }
 
     /**
+     * 获取赛事获奖名单
+     * @param competitionId
+     * @return
+     */
+    @GetMapping("/getList/{competitionId}")
+    public R<List<BizCompetitionTeamResultVo>> getList(@PathVariable Long competitionId) {
+        BizCompetitionTeamResultBo bo =new BizCompetitionTeamResultBo();
+        bo.setCompetitionId(competitionId);
+        return R.ok(iBizCompetitionTeamResultService.queryList(bo));
+    }
+
+    /**
      * 导出赛事团队结果列表
      */
     // @SaCheckPermission("competition:competitionTeamResult:export")

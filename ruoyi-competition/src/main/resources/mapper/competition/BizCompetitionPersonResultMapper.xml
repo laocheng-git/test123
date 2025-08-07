@@ -15,9 +15,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="applyTime" column="apply_time"/>
         <result property="applyStatus" column="apply_status"/>
         <result property="applyUserId" column="apply_user_id"/>
-        <result property="modelCode" column="model_code"/>
+        <result property="modelId" column="model_id"/>
         <result property="submitTime" column="submit_time"/>
         <result property="topScore" column="top_score"/>
+        <result property="competitionId" column="competition_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="rankNum" column="rank_num"/>
     </resultMap>
 
 

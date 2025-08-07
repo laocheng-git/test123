@@ -13,8 +13,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime" column="update_time"/>
         <result property="delFlag" column="del_flag"/>
         <result property="submitTime" column="submit_time"/>
-        <result property="modelCode" column="model_code"/>
+        <result property="modelId" column="model_id"/>
         <result property="topScore" column="top_score"/>
+        <result property="competitionId" column="competition_id"/>
+        <result property="teamName" column="team_name"/>
+        <result property="rankNum" column="rank_num"/>
     </resultMap>
 
 
