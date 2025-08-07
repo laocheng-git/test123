@@ -170,7 +170,13 @@
 </template>
 
 <script>
-import { listEcoCommunity, getEcoCommunity, delEcoCommunity, addEcoCommunity, updateEcoCommunity } from "@/api/competition/ecoCommunity";
+import {
+  addEcoCommunity,
+  delEcoCommunity,
+  getEcoCommunity,
+  listEcoCommunity,
+  updateEcoCommunity
+} from "@/api/competition/ecoCommunity";
 
 export default {
   name: "EcoCommunity",

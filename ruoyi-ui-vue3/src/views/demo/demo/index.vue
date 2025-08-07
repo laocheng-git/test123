@@ -184,7 +184,7 @@
 </template>
 
 <script setup name="Demo">
-import { listDemo, pageDemo, getDemo, delDemo, addDemo, updateDemo } from "@/api/demo/demo";
+import {addDemo, delDemo, getDemo, listDemo, pageDemo, updateDemo} from "@/api/demo/demo";
 import {getToken} from "@/utils/auth";
 
 const { proxy } = getCurrentInstance();

@@ -174,8 +174,7 @@
 </template>
 
 <script setup name="Oss">
-import { listOss, delOss } from "@/api/system/oss";
-import ImagePreview from "@/components/ImagePreview/index.vue";
+import {delOss, listOss} from "@/api/system/oss";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();

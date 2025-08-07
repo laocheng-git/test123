@@ -202,7 +202,13 @@
 </template>
 
 <script>
-import { listCompetitionStatusLog, getCompetitionStatusLog, delCompetitionStatusLog, addCompetitionStatusLog, updateCompetitionStatusLog } from "@/api/competition/competitionStatusLog";
+import {
+  addCompetitionStatusLog,
+  delCompetitionStatusLog,
+  getCompetitionStatusLog,
+  listCompetitionStatusLog,
+  updateCompetitionStatusLog
+} from "@/api/competition/competitionStatusLog";
 
 export default {
   name: "CompetitionStatusLog",

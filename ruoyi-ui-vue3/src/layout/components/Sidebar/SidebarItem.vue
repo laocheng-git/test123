@@ -28,9 +28,8 @@
 </template>
 
 <script setup>
-import { isExternal } from '@/utils/validate'
-import AppLink from './Link'
-import { getNormalPath } from '@/utils/ruoyi'
+import {isExternal} from '@/utils/validate'
+import {getNormalPath} from '@/utils/ruoyi'
 
 const props = defineProps({
   // route object

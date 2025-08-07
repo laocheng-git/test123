@@ -179,12 +179,12 @@
 <script>
 
 import {
-  listOssConfig,
-  getOssConfig,
-  delOssConfig,
   addOssConfig,
-  updateOssConfig,
-  changeOssConfigStatus
+  changeOssConfigStatus,
+  delOssConfig,
+  getOssConfig,
+  listOssConfig,
+  updateOssConfig
 } from "@/api/system/ossConfig";
 
 export default {

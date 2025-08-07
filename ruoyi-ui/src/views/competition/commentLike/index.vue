@@ -121,7 +121,13 @@
 </template>
 
 <script>
-import { listCommentLike, getCommentLike, delCommentLike, addCommentLike, updateCommentLike } from "@/api/competition/commentLike";
+import {
+  addCommentLike,
+  delCommentLike,
+  getCommentLike,
+  listCommentLike,
+  updateCommentLike
+} from "@/api/competition/commentLike";
 
 export default {
   name: "CommentLike",

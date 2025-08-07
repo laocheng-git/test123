@@ -27,9 +27,9 @@
 </template>
 
 <script setup>
-import { QuillEditor, Quill } from '@vueup/vue-quill';
+import {Quill} from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
-import { getToken } from "@/utils/auth";
+import {getToken} from "@/utils/auth";
 
 const props = defineProps({
   /* 编辑器的内容 */

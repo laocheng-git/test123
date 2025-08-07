@@ -122,7 +122,13 @@
 </template>
 
 <script>
-import { listCompetitionUser, getCompetitionUser, delCompetitionUser, addCompetitionUser, updateCompetitionUser } from "@/api/competition/competitionUser";
+import {
+  addCompetitionUser,
+  delCompetitionUser,
+  getCompetitionUser,
+  listCompetitionUser,
+  updateCompetitionUser
+} from "@/api/competition/competitionUser";
 
 export default {
   name: "CompetitionUser",

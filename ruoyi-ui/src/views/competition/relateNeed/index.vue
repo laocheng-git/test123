@@ -186,7 +186,13 @@
 </template>
 
 <script>
-import { listRelateNeed, getRelateNeed, delRelateNeed, addRelateNeed, updateRelateNeed } from "@/api/competition/relateNeed";
+import {
+  addRelateNeed,
+  delRelateNeed,
+  getRelateNeed,
+  listRelateNeed,
+  updateRelateNeed
+} from "@/api/competition/relateNeed";
 
 export default {
   name: "RelateNeed",

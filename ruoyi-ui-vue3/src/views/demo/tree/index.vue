@@ -106,7 +106,7 @@
 </template>
 
 <script setup name="Tree">
-import { listTree, getTree, delTree, addTree, updateTree } from "@/api/demo/tree";
+import {addTree, delTree, getTree, listTree, updateTree} from "@/api/demo/tree";
 
 const { proxy } = getCurrentInstance();
 

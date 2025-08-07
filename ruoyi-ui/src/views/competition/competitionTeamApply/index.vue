@@ -156,7 +156,13 @@
 </template>
 
 <script>
-import { listCompetitionTeamApply, getCompetitionTeamApply, delCompetitionTeamApply, addCompetitionTeamApply, updateCompetitionTeamApply } from "@/api/competition/competitionTeamApply";
+import {
+  addCompetitionTeamApply,
+  delCompetitionTeamApply,
+  getCompetitionTeamApply,
+  listCompetitionTeamApply,
+  updateCompetitionTeamApply
+} from "@/api/competition/competitionTeamApply";
 
 export default {
   name: "CompetitionTeamApply",

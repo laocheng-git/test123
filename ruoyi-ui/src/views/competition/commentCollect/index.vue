@@ -121,7 +121,13 @@
 </template>
 
 <script>
-import { listCommentCollect, getCommentCollect, delCommentCollect, addCommentCollect, updateCommentCollect } from "@/api/competition/commentCollect";
+import {
+  addCommentCollect,
+  delCommentCollect,
+  getCommentCollect,
+  listCommentCollect,
+  updateCommentCollect
+} from "@/api/competition/commentCollect";
 
 export default {
   name: "CommentCollect",

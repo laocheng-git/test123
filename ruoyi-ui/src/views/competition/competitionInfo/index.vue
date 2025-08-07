@@ -264,7 +264,13 @@
 </template>
 
 <script>
-import { listCompetitionInfo, getCompetitionInfo, delCompetitionInfo, addCompetitionInfo, updateCompetitionInfo } from "@/api/competition/competitionInfo";
+import {
+  addCompetitionInfo,
+  delCompetitionInfo,
+  getCompetitionInfo,
+  listCompetitionInfo,
+  updateCompetitionInfo
+} from "@/api/competition/competitionInfo";
 
 export default {
   name: "CompetitionInfo",

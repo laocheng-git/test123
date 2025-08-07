@@ -201,7 +201,7 @@
 </template>
 
 <script>
-import { listDemo, pageDemo, getDemo, delDemo, addDemo, updateDemo } from "@/api/demo/demo";
+import {addDemo, delDemo, getDemo, listDemo, pageDemo, updateDemo} from "@/api/demo/demo";
 import {getToken} from "@/utils/auth";
 
 export default {

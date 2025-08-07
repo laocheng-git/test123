@@ -167,7 +167,7 @@
 </template>
 
 <script>
-import { listBizNews, getBizNews, delBizNews, addBizNews, updateBizNews } from "@/api/competition/bizNews";
+import {addBizNews, delBizNews, getBizNews, listBizNews, updateBizNews} from "@/api/competition/bizNews";
 
 export default {
   name: "BizNews",

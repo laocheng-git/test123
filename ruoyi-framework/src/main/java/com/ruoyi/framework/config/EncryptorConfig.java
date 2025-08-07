@@ -1,9 +1,9 @@
 package com.ruoyi.framework.config;
 
 import com.ruoyi.framework.config.properties.EncryptorProperties;
-import com.ruoyi.framework.manager.EncryptorManager;
 import com.ruoyi.framework.encrypt.MybatisDecryptInterceptor;
 import com.ruoyi.framework.encrypt.MybatisEncryptInterceptor;
+import com.ruoyi.framework.manager.EncryptorManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;

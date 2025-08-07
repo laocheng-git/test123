@@ -113,7 +113,13 @@
 </template>
 
 <script>
-import { listRemindMessage, getRemindMessage, delRemindMessage, addRemindMessage, updateRemindMessage } from "@/api/competition/remindMessage";
+import {
+  addRemindMessage,
+  delRemindMessage,
+  getRemindMessage,
+  listRemindMessage,
+  updateRemindMessage
+} from "@/api/competition/remindMessage";
 
 export default {
   name: "RemindMessage",

@@ -12,7 +12,6 @@
 </template>
 
 <script setup>
-import iframeToggle from "./IframeToggle/index"
 import useTagsViewStore from '@/store/modules/tagsView'
 
 const tagsViewStore = useTagsViewStore()

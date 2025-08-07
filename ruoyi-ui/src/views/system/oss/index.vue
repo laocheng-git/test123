@@ -193,7 +193,7 @@
 </template>
 
 <script>
-import { listOss, delOss } from "@/api/system/oss";
+import {delOss, listOss} from "@/api/system/oss";
 
 export default {
   name: "Oss",

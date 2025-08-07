@@ -43,8 +43,8 @@
 </template>
 
 <script>
-import { getToken } from "@/utils/auth";
-import { listByIds, delOss } from "@/api/system/oss";
+import {getToken} from "@/utils/auth";
+import {delOss, listByIds} from "@/api/system/oss";
 
 export default {
   props: {

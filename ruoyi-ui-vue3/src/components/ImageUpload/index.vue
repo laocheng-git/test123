@@ -46,8 +46,8 @@
 </template>
 
 <script setup>
-import { getToken } from "@/utils/auth";
-import { listByIds, delOss } from "@/api/system/oss";
+import {getToken} from "@/utils/auth";
+import {delOss, listByIds} from "@/api/system/oss";
 
 const props = defineProps({
   modelValue: [String, Object, Array],

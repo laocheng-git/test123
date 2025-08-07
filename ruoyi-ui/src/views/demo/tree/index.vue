@@ -121,7 +121,7 @@
 </template>
 
 <script>
-import { listTree, getTree, delTree, addTree, updateTree } from "@/api/demo/tree";
+import {addTree, delTree, getTree, listTree, updateTree} from "@/api/demo/tree";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
