@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
@@ -19,6 +20,7 @@ import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.mapper.SysOssMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +56,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final BizRelateNeedMapper bizRelateNeedMapper;
     private final BizCompetitionTeamResultMapper bizCompetitionTeamResultMapper;
     private final BizCompetitionPersonResultMapper bizCompetitionPersonResultMapper;
+    private final SysDictDataMapper sysDictDataMapper;
 
     /**
      * 查询赛事信息
@@ -84,6 +87,15 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             bizCompetitionInfoVo.setStandardOssId(standardsetInfo.getOssId());
         }
 
+        List<SysDictData> competitionTypeList = sysDictDataMapper.selectDictDataByType("dict_competition_type");
+        List<SysDictData> publishScopeList = sysDictDataMapper.selectDictDataByType("publish_scope");
+        List<SysDictData> competitionModeList = sysDictDataMapper.selectDictDataByType("competition_mode");
+        bizCompetitionInfoVo.setTypeName(this.getDictLabel(competitionTypeList, bizCompetitionInfoVo.getTypeId()+""));
+        bizCompetitionInfoVo.setPublishScopeName(this.getDictLabel(publishScopeList, bizCompetitionInfoVo.getPublishScopeId()+""));
+        bizCompetitionInfoVo.setModelTypeName(this.getDictLabel(competitionModeList, bizCompetitionInfoVo.getModelTypeId()+""));
+        Long needId = bizCompetitionInfoVo.getNeedId();
+        BizRelateNeedVo bizRelateNeedVo = bizRelateNeedMapper.selectVoById(needId);
+        bizCompetitionInfoVo.setNeedName(bizRelateNeedVo!=null?bizRelateNeedVo.getName():"");
         return bizCompetitionInfoVo;
     }
 
@@ -95,7 +107,16 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         LambdaQueryWrapper<BizCompetitionInfo> lqw = buildQueryWrapper(bo);
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         if(result!=null && result.getTotal()>0 ) {
+            List<SysDictData> competitionTypeList = sysDictDataMapper.selectDictDataByType("dict_competition_type");
+            List<SysDictData> publishScopeList = sysDictDataMapper.selectDictDataByType("publish_scope");
+            List<SysDictData> competitionModeList = sysDictDataMapper.selectDictDataByType("competition_mode");
             for (BizCompetitionInfoVo record : result.getRecords()) {
+                record.setTypeName(this.getDictLabel(competitionTypeList, record.getTypeId()+""));
+                record.setPublishScopeName(this.getDictLabel(publishScopeList, record.getPublishScopeId()+""));
+                record.setModelTypeName(this.getDictLabel(competitionModeList, record.getModelTypeId()+""));
+                Long needId = record.getNeedId();
+                BizRelateNeedVo bizRelateNeedVo = bizRelateNeedMapper.selectVoById(needId);
+                record.setNeedName(bizRelateNeedVo!=null?bizRelateNeedVo.getName():"");
                 Long status = record.getStatus();
                 if (status< CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()) {
                     continue;
@@ -121,6 +142,14 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
         }
         return TableDataInfo.build(result);
+    }
+
+    private String getDictLabel(List<SysDictData> dictDataList, String val) {
+        if (CollectionUtil.isEmpty(dictDataList) || StringUtils.isBlank(val)) {
+            return null;
+        }
+        SysDictData dictData = dictDataList.stream().filter(item -> item.getDictValue().equals(val)).findFirst().orElse(null);
+        return dictData != null ? dictData.getDictLabel() : null;
     }
 
     /**
@@ -788,7 +817,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             resultList.add(result);
         }
         boolean b = bizCompetitionTeamResultMapper.insertBatch(resultList);
-        if (b) {
+       /* if (b) {
             LambdaUpdateWrapper<BizCompetitionInfo> luw = new LambdaUpdateWrapper<BizCompetitionInfo>()
                 .set(BizCompetitionInfo::getStatus, CompetitionStatusEnum.RESULT_PUBLISHED.getCode())
                 .eq(BizCompetitionInfo::getId, competitionId)
@@ -801,7 +830,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 .setStatusId(CompetitionLogStatusEnum.RESULT_PUBLISHED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.RESULT_PUBLISHED.getMsg())
             );
-        }
+        }*/
         return b;
     }
 
@@ -820,7 +849,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             resultList.add(result);
         }
         boolean b = bizCompetitionPersonResultMapper.insertBatch(resultList);
-        if (b) {
+      /*  if (b) {
 
             LambdaUpdateWrapper<BizCompetitionInfo> luw = new LambdaUpdateWrapper<BizCompetitionInfo>()
                 .set(BizCompetitionInfo::getStatus, CompetitionStatusEnum.RESULT_PUBLISHED.getCode())
@@ -834,7 +863,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 .setStatusId(CompetitionLogStatusEnum.RESULT_PUBLISHED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.RESULT_PUBLISHED.getMsg())
             );
-        }
+        }*/
         return b;
     }
 

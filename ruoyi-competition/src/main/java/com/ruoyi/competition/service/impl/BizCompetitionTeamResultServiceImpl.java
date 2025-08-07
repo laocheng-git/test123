@@ -64,7 +64,7 @@ public class BizCompetitionTeamResultServiceImpl implements IBizCompetitionTeamR
         lqw.eq(bo.getCompetitionId()!=null, BizCompetitionTeamResult::getCompetitionId, bo.getCompetitionId());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionTeamResult::getSubmitTime, bo.getSubmitTime());
         lqw.eq(bo.getTopScore() != null, BizCompetitionTeamResult::getTopScore, bo.getTopScore());
-        lqw.orderByDesc(BizCompetitionTeamResult::getRankNum);
+        lqw.orderByAsc(BizCompetitionTeamResult::getRankNum);
         return lqw;
     }
 

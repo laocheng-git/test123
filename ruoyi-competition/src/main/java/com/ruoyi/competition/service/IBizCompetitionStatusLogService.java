@@ -45,4 +45,8 @@ public interface IBizCompetitionStatusLogService {
      * 校验并批量删除赛事状态追踪信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    BizCompetitionStatusLogVo getApprovalPassDetail(Long id);
+
+    BizCompetitionStatusLogVo getApprovalRejectDetail(Long id);
 }

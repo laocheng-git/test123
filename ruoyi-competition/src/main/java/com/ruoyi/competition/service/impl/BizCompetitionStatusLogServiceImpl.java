@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionStatusLog;
 import com.ruoyi.competition.domain.bo.BizCompetitionStatusLogBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionStatusLogVo;
+import com.ruoyi.competition.enums.CompetitionLogStatusEnum;
 import com.ruoyi.competition.mapper.BizCompetitionStatusLogMapper;
 import com.ruoyi.competition.service.IBizCompetitionStatusLogService;
 import lombok.RequiredArgsConstructor;
@@ -112,5 +113,22 @@ public class BizCompetitionStatusLogServiceImpl implements IBizCompetitionStatus
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public BizCompetitionStatusLogVo getApprovalPassDetail(Long competitionId) {
+
+        BizCompetitionStatusLogVo competitionStatusLog = baseMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionStatusLog>()
+            .eq(BizCompetitionStatusLog::getCompetitionId, competitionId)
+            .eq(BizCompetitionStatusLog::getStatusId, CompetitionLogStatusEnum.PASS.getCode()).last("limit 1"));
+        return competitionStatusLog;
+    }
+
+    @Override
+    public BizCompetitionStatusLogVo getApprovalRejectDetail(Long competitionId) {
+        BizCompetitionStatusLogVo competitionStatusLog = baseMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionStatusLog>()
+            .eq(BizCompetitionStatusLog::getCompetitionId, competitionId)
+            .eq(BizCompetitionStatusLog::getStatusId, CompetitionLogStatusEnum.NOT_PASS.getCode()).last("limit 1"));
+        return competitionStatusLog;
     }
 }

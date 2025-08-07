@@ -21,10 +21,12 @@ import com.ruoyi.competition.domain.BizRelateNeed;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionStatusLogVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.mapper.BizRelateNeedMapper;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.competition.service.IBizCompetitionStatusLogService;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -55,6 +57,7 @@ import java.util.List;
 public class BizCompetitionInfoController extends BaseController {
 
     private final IBizCompetitionInfoService iBizCompetitionInfoService;
+    private final IBizCompetitionStatusLogService bizCompetitionStatusLogService;
     private final SysDictDataMapper sysDictDataMapper;
     private final BizRelateNeedMapper bizRelateNeedMapper;
     private final ICompetitionSynStatusService competitionSynStatusService;
@@ -202,6 +205,29 @@ public class BizCompetitionInfoController extends BaseController {
     public R<Void> approvalReject(@Validated @RequestBody BizCompetitionInfoApprovalBo bo) {
         return toAjax(iBizCompetitionInfoService.approvalReject(bo));
     }
+
+    /**
+     * 赛事审核通过详情
+     * @param id
+     * @return
+     */
+    @Log(title = "赛事审核通过详情", businessType = BusinessType.UPDATE)
+    @GetMapping("/getApprovalPassDetail/{id}")
+    public R<BizCompetitionStatusLogVo> getApprovalPassDetail(@PathVariable Long id) {
+        return R.ok(bizCompetitionStatusLogService.getApprovalPassDetail(id));
+    }
+
+    /**
+     * 赛事驳回详情
+     * @param id
+     * @return
+     */
+    @Log(title = "赛事驳回详情", businessType = BusinessType.UPDATE)
+    @GetMapping("/getApprovalRejectDetail/{id}")
+    public R<BizCompetitionStatusLogVo> getApprovalRejectDetail(@PathVariable Long id) {
+        return R.ok(bizCompetitionStatusLogService.getApprovalRejectDetail(id));
+    }
+
 
     /**
      * 废弃赛事
@@ -352,7 +378,14 @@ public class BizCompetitionInfoController extends BaseController {
         }
         CompetitionTeamResultBo bo = list.get(0);
         Long competitionId = bo.getCompetitionId();
+        BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(competitionId);
+        if (bizCompetitionInfoVo == null) {
+            return R.fail("赛事信息不存在！");
+        }
         competitionSynStatusService.synStatusById(competitionId);
+        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            return R.fail("此状态不能不能进行公布！");
+        }
         return toAjax(iBizCompetitionInfoService.publishTeamResult(competitionId, list));
     }
 
@@ -369,7 +402,14 @@ public class BizCompetitionInfoController extends BaseController {
         }
         CompetitionPersonalResultBo bo = list.get(0);
         Long competitionId = bo.getCompetitionId();
+        BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(competitionId);
+        if (bizCompetitionInfoVo == null) {
+            return R.fail("赛事信息不存在！");
+        }
         competitionSynStatusService.synStatusById(competitionId);
+        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            return R.fail("此状态不能不能进行公布！");
+        }
         return toAjax(iBizCompetitionInfoService.publishPersonalScore(competitionId,list));
     }
 }

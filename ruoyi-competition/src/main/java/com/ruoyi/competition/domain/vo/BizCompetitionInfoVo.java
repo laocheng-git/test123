@@ -196,6 +196,7 @@ public class BizCompetitionInfoVo implements Serializable {
      */
     @ExcelProperty(value = "关联需求ID")
     private Long needId;
+    private String needName;
 
     /**
      * 标准集
@@ -256,4 +257,21 @@ public class BizCompetitionInfoVo implements Serializable {
      * 创建人
      */
     private String createBy;
+
+    private String typeName;
+    private String publishScopeName;
+    private String modelTypeName;
+
+    /**
+     * 受否展示公布结果按钮 0 不展示 1展示
+     */
+    private Long showPublishResultButton = 0L;
+
+    public Long getShowPublishResultButton()
+    {
+        if (this.getSubmitEndTime().getTime() < System.currentTimeMillis() && this.getPublishResultStartTime().getTime() > System.currentTimeMillis()) {
+            showPublishResultButton  = 1L;
+        }
+        return showPublishResultButton;
+    }
 }

@@ -51,7 +51,8 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             .in(BizCompetitionInfo::getStatus, Arrays.asList(
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
                 CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
-                CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
+                CompetitionStatusEnum.RESULT_PUBLISHED.getCode(),
+                CompetitionStatusEnum.REGISTRATION_ENDED.getCode()
             ));
         List<BizCompetitionInfo> bizCompetitionInfoList = bizCompetitionInfoMapper.selectList(lqw);
 
@@ -102,6 +103,23 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                         .setCompetitionId(bizCompetitionInfo.getId())
                         .setStatusId(CompetitionLogStatusEnum.REGISTRATION_ENDED.getCode())
                         .setStatusName(CompetitionLogStatusEnum.REGISTRATION_ENDED.getMsg())
+                    );
+                }
+            }
+        }
+
+        // 报名结束 -> 已公布
+        List<BizCompetitionInfo> registrationEndedList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_ENDED.getCode())).collect(Collectors.toList());
+        if (!CollectionUtil.isEmpty(registrationEndedList)) {
+            for (BizCompetitionInfo bizCompetitionInfo : registrationEndedList) {
+                if (bizCompetitionInfo.getPublishResultStartTime().getTime() < System.currentTimeMillis()) {
+                    bizCompetitionInfo.setStatus(CompetitionStatusEnum.RESULT_PUBLISHED.getCode());
+                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    // 维护赛事状态
+                    this.addLog(new BizCompetitionStatusLog()
+                        .setCompetitionId(bizCompetitionInfo.getId())
+                        .setStatusId(CompetitionLogStatusEnum.RESULT_PUBLISHED.getCode())
+                        .setStatusName(CompetitionLogStatusEnum.RESULT_PUBLISHED.getMsg())
                     );
                 }
             }

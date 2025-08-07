@@ -25,7 +25,6 @@ import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -301,7 +300,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 .collect(Collectors.toMap(
                     BizCompetitionModelVo::getTeamId, // 按teamId分组
                     Function.identity(), // 保存实体
-                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
+                    (model1, model2) -> model1.getScore().compareTo(model2.getScore())>0 ? model1 : model2 // 保留分数高的
                 ));
             // 转换为CompetitionHighScoreModelVo并按分数降序排序
             return teamHighestScoreMap.values().stream()
@@ -311,7 +310,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                     // 可以在这里添加团队信息等其他字段
                     return vo;
                 })
-                .sorted(Comparator.comparing(CompetitionTeamHighScoreModelVo::getScore).reversed()) // 按分数降序排序
+                .sorted((team1, team2) -> Double.compare(team2.getScore(), team1.getScore()))
                 .collect(Collectors.toList());
         }
 

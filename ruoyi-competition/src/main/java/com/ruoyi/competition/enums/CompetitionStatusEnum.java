@@ -17,8 +17,8 @@ public enum CompetitionStatusEnum {
     WAIT_FOR_REGISTRATION(4L, "即将报名"),
     REGISTRATION_IN_PROGRESS(5L, "正在报名"),
     REGISTRATION_ENDED(6L, "报名结束"),    // 逻辑计算
-    RESULT_PUBLISHED(7L, "已公布"),        // 逻辑计算
-    FINISH(8L, "完成"),        // 逻辑计算
+    RESULT_PUBLISHED(7L, "已经公示"),        // 逻辑计算
+    FINISH(8L, "已结束"),        // 逻辑计算
     CANCELED(-1L, "取消"),
     INVALID(-2L, "已废弃");
 

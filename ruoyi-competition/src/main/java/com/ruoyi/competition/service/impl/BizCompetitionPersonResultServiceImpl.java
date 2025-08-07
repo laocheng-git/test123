@@ -68,7 +68,7 @@ public class BizCompetitionPersonResultServiceImpl implements IBizCompetitionPer
         lqw.eq(bo.getTopScore() != null, BizCompetitionPersonResult::getTopScore, bo.getTopScore());
         lqw.eq(bo.getCompetitionId() != null, BizCompetitionPersonResult::getCompetitionId, bo.getCompetitionId());
 
-        lqw.orderByDesc(BizCompetitionPersonResult::getRankNum);
+        lqw.orderByAsc(BizCompetitionPersonResult::getRankNum);
         return lqw;
     }
 
