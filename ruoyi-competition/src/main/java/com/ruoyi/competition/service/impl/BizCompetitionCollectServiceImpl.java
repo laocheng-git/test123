@@ -10,11 +10,15 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.BizCompetitionCollect;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
+import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
+import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +43,7 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
 
     private final BizCompetitionCollectMapper baseMapper;
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final BizEcoCommunityMapper bizEcoCommunityMapper;
 
     /**
      * 查询赛事收藏
@@ -70,7 +75,8 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
     private LambdaQueryWrapper<BizCompetitionCollect> buildQueryWrapper(BizCompetitionCollectBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionCollect> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getCompetitionId() != null, BizCompetitionCollect::getCompetitionId, bo.getCompetitionId());
+        lqw.eq(bo.getBizType() != null, BizCompetitionCollect::getBizType, bo.getBizType());
+        lqw.eq(bo.getBizId() != null, BizCompetitionCollect::getBizId, bo.getBizId());
         return lqw;
     }
 
@@ -117,16 +123,30 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
     }
 
     @Override
-    public List<BizCompetitionInfoVo> myCollectCompetitionList() {
+    public List<BizCompetitionInfoVo> myCollectCompetitionList(Long bizType) {
         List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
         if (CollectionUtil.isEmpty(bizCompetitionCollectVos)) {
             log.info("用户没有收藏赛事");
             return Collections.emptyList();
         }
-        List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getCompetitionId).collect(Collectors.toList());
+        List<Long> collect = bizCompetitionCollectVos.stream().filter(item-> CollectTypeEnum.COMPETITION.getCode().equals(item.getBizType())).map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
         return bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
             .in(BizCompetitionInfo::getId, collect)
             .orderByDesc(BizCompetitionInfo::getCreateTime)
+        );
+    }
+
+    @Override
+    public List<BizEcoCommunityVo> myCollectCommentList(Long bizType) {
+        List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
+        if (CollectionUtil.isEmpty(bizCompetitionCollectVos)) {
+            log.info("用户没有收藏评论");
+            return Collections.emptyList();
+        }
+        List<Long> collect = bizCompetitionCollectVos.stream().filter(item-> CollectTypeEnum.COMMENT.getCode().equals(item.getBizType())).map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
+        return bizEcoCommunityMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
+            .in(BizEcoCommunity::getId, collect)
+            .orderByDesc(BizEcoCommunity::getCreateTime)
         );
     }
 }

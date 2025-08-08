@@ -245,10 +245,6 @@ public class BizCompetitionInfoVo implements Serializable {
      */
     private Long applyTeamNum;
     /**
-     * 报名参赛用户数
-     */
-    private Long applyUserNum;
-    /**
      * 评论数量
      */
     private Long commentNum;
@@ -257,9 +253,17 @@ public class BizCompetitionInfoVo implements Serializable {
      * 创建人
      */
     private String createBy;
-
+    /**
+     * 类型名称
+     */
     private String typeName;
+    /**
+     * 发布范围名称
+     */
     private String publishScopeName;
+    /**
+     * 模式名称
+     */
     private String modelTypeName;
 
     /**
@@ -274,4 +278,21 @@ public class BizCompetitionInfoVo implements Serializable {
         }
         return showPublishResultButton;
     }
+
+    /**
+     * 点赞人数
+     */
+    private Long likeNum;
+    /**
+     * 报名团队成员数量
+     */
+    private Long applyTeamUserNum;
+    /**
+     * 数据集版本
+     */
+    private Long dataOssVersion;
+    /**
+     * 标准集版本
+     */
+    private Long standardOssVersion;
 }

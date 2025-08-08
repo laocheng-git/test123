@@ -60,8 +60,9 @@ public class BizCommentLikeServiceImpl implements IBizCommentLikeService {
     private LambdaQueryWrapper<BizCommentLike> buildQueryWrapper(BizCommentLikeBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCommentLike> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getCompetitionId() != null, BizCommentLike::getCompetitionId, bo.getCompetitionId());
+        lqw.eq(bo.getBizId() != null, BizCommentLike::getBizId, bo.getBizId());
         lqw.eq(bo.getCommentId() != null, BizCommentLike::getCommentId, bo.getCommentId());
+        lqw.eq(bo.getBizType()!= null, BizCommentLike::getBizType, bo.getBizType());
         return lqw;
     }
 

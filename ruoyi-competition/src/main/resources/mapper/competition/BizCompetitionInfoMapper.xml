@@ -37,10 +37,16 @@
         <result property="applyUserId" column="apply_user_id"/>
         <result property="modelTypeId" column="model_type_id"/>
         <result property="needId" column="need_id"/>
-        <result property="viewNum" column="view_num"/>
         <result property="collectNum" column="collect_num"/>
+        <result property="viewNum" column="view_num"/>
         <result property="dataOssId" column="data_oss_id"/>
         <result property="dataOssName" column="data_oss_name"/>
+        <result property="likeNum" column="like_num"/>
+        <result property="commentNum" column="comment_num"/>
+        <result property="applyTeamNum" column="apply_team_num"/>
+        <result property="applyTeamUserNum" column="apply_team_user_num"/>
+        <result property="dataOssVersion" column="data_oss_version"/>
+        <result property="standardOssVersion" column="standard_oss_version"/>
     </resultMap>
 
 

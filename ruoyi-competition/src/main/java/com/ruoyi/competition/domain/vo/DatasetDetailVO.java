@@ -11,5 +11,5 @@ public class DatasetDetailVO implements Serializable {
     private Long competitionId;
 
     private List<BizCompetitionDatasetInfoVo> datasetInfoVoList;
-    private List<BizCompetitionStandardsetInfoVo> standardsetInfoVoList;
+    private List<BizCompetitionDatasetInfoVo> standardsetInfoVoList;
 }

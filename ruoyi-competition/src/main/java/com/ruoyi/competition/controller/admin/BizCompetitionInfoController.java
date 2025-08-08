@@ -21,7 +21,6 @@ import com.ruoyi.competition.domain.BizRelateNeed;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionStatusLogVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.mapper.BizRelateNeedMapper;
@@ -213,8 +212,8 @@ public class BizCompetitionInfoController extends BaseController {
      */
     @Log(title = "赛事审核通过详情", businessType = BusinessType.UPDATE)
     @GetMapping("/getApprovalPassDetail/{id}")
-    public R<BizCompetitionStatusLogVo> getApprovalPassDetail(@PathVariable Long id) {
-        return R.ok(bizCompetitionStatusLogService.getApprovalPassDetail(id));
+    public R<BizCompetitionInfoVo> getApprovalPassDetail(@PathVariable Long id) {
+        return R.ok(iBizCompetitionInfoService.getApprovalPassDetail(id));
     }
 
     /**
@@ -224,10 +223,9 @@ public class BizCompetitionInfoController extends BaseController {
      */
     @Log(title = "赛事驳回详情", businessType = BusinessType.UPDATE)
     @GetMapping("/getApprovalRejectDetail/{id}")
-    public R<BizCompetitionStatusLogVo> getApprovalRejectDetail(@PathVariable Long id) {
-        return R.ok(bizCompetitionStatusLogService.getApprovalRejectDetail(id));
+    public R<BizCompetitionInfoVo> getApprovalRejectDetail(@PathVariable Long id) {
+        return R.ok(iBizCompetitionInfoService.getApprovalRejectDetail(id));
     }
-
 
     /**
      * 废弃赛事

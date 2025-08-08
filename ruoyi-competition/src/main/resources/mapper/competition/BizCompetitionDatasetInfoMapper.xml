@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.competition.mapper.BizCompetitionDatasetInfoMapper">
 
     <resultMap type="com.ruoyi.competition.domain.BizCompetitionDatasetInfo" id="BizCompetitionDatasetInfoResult">
@@ -21,6 +21,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="useFlag" column="use_flag"/>
         <result property="ossId" column="oss_id"/>
         <result property="ossUrl" column="oss_url"/>
+        <result property="dataType" column="data_type"/>
     </resultMap>
 
 

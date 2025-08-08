@@ -26,16 +26,22 @@ public class BizCompetitionCollectBo extends BaseEntity {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @NotNull(message = "赛事ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long competitionId;
+    @NotNull(message = "业务ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizId;
 
     /**
-     * 评论ID
+     * 用户ID
      */
-    @NotNull(message = "评论ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long commentId;
-
+    @NotNull(message = "用户ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long userId;
+
+    /**
+     * 数据类型 0赛事收藏 1评论收藏
+     */
+    @NotNull(message = "数据类型 0赛事收藏 1评论收藏不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
+
+
 }

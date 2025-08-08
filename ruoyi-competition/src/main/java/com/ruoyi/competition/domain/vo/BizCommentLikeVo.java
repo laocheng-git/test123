@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 评论点赞视图对象 biz_comment_like
@@ -25,10 +26,10 @@ public class BizCommentLikeVo implements Serializable {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @ExcelProperty(value = "赛事ID")
-    private Long competitionId;
+    @ExcelProperty(value = "业务ID")
+    private Long bizId;
 
     /**
      * 评论ID
@@ -36,5 +37,14 @@ public class BizCommentLikeVo implements Serializable {
     @ExcelProperty(value = "评论ID")
     private Long commentId;
 
+    /**
+     * 业务类型 0赛事
+     */
+    @ExcelProperty(value = "业务类型 0赛事")
+    private Long bizType;
 
+    /**
+     * 创建时间
+     */
+    private Date createTime;
 }

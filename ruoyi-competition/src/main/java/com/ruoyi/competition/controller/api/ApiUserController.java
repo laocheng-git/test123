@@ -10,7 +10,7 @@ import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
-import com.ruoyi.competition.service.IBizCommentCollectService;
+import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
@@ -32,7 +32,6 @@ public class ApiUserController extends BaseController {
     private final ISysUserService userService;
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final IBizCompetitionModelService bizCompetitionModelService;
-    private final IBizCommentCollectService bizCommentCollectService;
     private final IBizCompetitionCollectService bizCompetitionCollectService;
 
 
@@ -117,7 +116,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/myCollectCompetitionList")
     public R<List<BizCompetitionInfoVo>> myCollectCompetitionList() {
-        return R.ok(bizCompetitionCollectService.myCollectCompetitionList());
+        return R.ok(bizCompetitionCollectService.myCollectCompetitionList(CollectTypeEnum.COMPETITION.getCode()));
     }
 
     /**
@@ -126,7 +125,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/myCollectCommentList")
     public R<List<BizEcoCommunityVo>> myCollectCommentList() {
-        return R.ok(bizCommentCollectService.myCollectCommentList());
+        return R.ok(bizCompetitionCollectService.myCollectCommentList(CollectTypeEnum.COMMENT.getCode()));
     }
 
     // 评论详情

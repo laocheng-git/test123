@@ -26,16 +26,22 @@ public class BizCommentLikeBo extends BaseEntity {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @NotNull(message = "赛事ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long competitionId;
+    @NotNull(message = "业务ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizId;
 
     /**
      * 评论ID
      */
     @NotNull(message = "评论ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long commentId;
+
+    /**
+     * 业务类型 0赛事
+     */
+    @NotNull(message = "业务类型 0赛事不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
 
 
 }

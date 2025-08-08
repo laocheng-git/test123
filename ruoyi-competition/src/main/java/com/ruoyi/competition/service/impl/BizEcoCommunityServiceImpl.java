@@ -8,15 +8,17 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.competition.domain.BizCommentCollect;
 import com.ruoyi.competition.domain.BizCommentLike;
+import com.ruoyi.competition.domain.BizCompetitionCollect;
 import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
 import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
 import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
-import com.ruoyi.competition.mapper.BizCommentCollectMapper;
+import com.ruoyi.competition.enums.EcoBizTypeEnum;
 import com.ruoyi.competition.mapper.BizCommentLikeMapper;
+import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
@@ -43,7 +45,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     private final BizEcoCommunityMapper baseMapper;
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCommentLikeMapper bizCommentLikeMapper;
-    private final BizCommentCollectMapper bizCommentCollectMapper;
+    private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
 
     /**
      * 查询生态社区
@@ -199,13 +201,13 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             throw new RuntimeException("评论信息不存在");
         }
 
-        BizCommentCollect add = new BizCommentCollect();
-        add.setCompetitionId(competitionId);
-        add.setCommentId(bo.getId());
+        BizCompetitionCollect add = new BizCompetitionCollect();
+        add.setBizId(bo.getId());
+        add.setBizType(CollectTypeEnum.COMMENT.getCode());
         add.setCreateBy(LoginHelper.getUsername());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        return bizCommentCollectMapper.insert(add)>0;
+        return bizCompetitionCollectMapper.insert(add)>0;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -223,7 +225,8 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         }
 
         BizCommentLike add = new BizCommentLike();
-        add.setCompetitionId(competitionId);
+        add.setBizId(competitionId);
+        add.setBizType(EcoBizTypeEnum.COMPETITION.getCode());
         add.setCommentId(bo.getId());
         add.setCreateBy(LoginHelper.getUsername());
         add.setCreateTime(new Date());
@@ -242,17 +245,17 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
 
     @Override
     public Boolean cancelCollectComment(ApiCommentReqBo.CollectCommentBo bo) {
-        BizCommentCollectVo bizCommentCollectVo = bizCommentCollectMapper.selectVoById(bo.getId());
+        BizCompetitionCollectVo bizCommentCollectVo = bizCompetitionCollectMapper.selectVoById(bo.getId());
         if (bizCommentCollectVo == null) {
             throw new RuntimeException("收藏信息不存在");
         }
 
-        BizCommentCollect delete = new BizCommentCollect();
+        BizCompetitionCollect delete = new BizCompetitionCollect();
         delete.setId(bo.getId());
         delete.setDelFlag(DelFlagEnum.DELETED.getCode());
         delete.setUpdateTime(new Date());
         delete.setUpdateBy(LoginHelper.getUsername());
-        return bizCommentCollectMapper.updateById(delete)>0;
+        return bizCompetitionCollectMapper.updateById(delete)>0;
     }
 
     @Override

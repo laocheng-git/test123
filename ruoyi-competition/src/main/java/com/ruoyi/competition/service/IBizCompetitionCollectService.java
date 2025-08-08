@@ -5,6 +5,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -47,5 +48,7 @@ public interface IBizCompetitionCollectService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    List<BizCompetitionInfoVo> myCollectCompetitionList();
+    List<BizCompetitionInfoVo> myCollectCompetitionList(Long bizType);
+
+    List<BizEcoCommunityVo> myCollectCommentList(Long bizType);
 }

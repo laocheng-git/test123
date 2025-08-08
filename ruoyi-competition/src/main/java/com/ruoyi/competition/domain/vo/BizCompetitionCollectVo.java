@@ -25,11 +25,22 @@ public class BizCompetitionCollectVo implements Serializable {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @ExcelProperty(value = "赛事ID")
-    private Long competitionId;
+    @ExcelProperty(value = "业务ID")
+    private Long bizId;
 
-
+    /**
+     * 用户ID
+     */
+    @ExcelProperty(value = "用户ID")
     private Long userId;
+
+    /**
+     * 数据类型 0赛事收藏 1评论收藏
+     */
+    @ExcelProperty(value = "数据类型 0赛事收藏 1评论收藏")
+    private Long bizType;
+
+
 }

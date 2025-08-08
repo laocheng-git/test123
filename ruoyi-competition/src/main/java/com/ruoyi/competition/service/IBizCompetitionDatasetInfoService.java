@@ -50,7 +50,7 @@ public interface IBizCompetitionDatasetInfoService {
 
     TableDataInfo<BizCompetitionDatasetVo> queryDatasetPageList(BizCompetitionInfoBo bo, PageQuery pageQuery);
 
-    Long queryLastUseVersion(Long competitionId);
+    Long queryLastUseVersion(Long competitionId, Long bizType);
 
     Boolean apply(Long id);
 }

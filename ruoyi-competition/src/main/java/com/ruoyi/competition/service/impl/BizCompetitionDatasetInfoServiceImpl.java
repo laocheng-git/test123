@@ -79,6 +79,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         lqw.eq(StringUtils.isNotBlank(bo.getFileType()), BizCompetitionDatasetInfo::getFileType, bo.getFileType());
         lqw.eq(bo.getUploadTime() != null, BizCompetitionDatasetInfo::getUploadTime, bo.getUploadTime());
         lqw.eq(bo.getUseFlag() != null, BizCompetitionDatasetInfo::getUseFlag, bo.getUseFlag());
+        lqw.eq(bo.getDataType() != null, BizCompetitionDatasetInfo::getDataType, bo.getDataType());
         return lqw;
     }
 
@@ -157,9 +158,10 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     }
 
     @Override
-    public Long queryLastUseVersion(Long competitionId) {
+    public Long queryLastUseVersion(Long competitionId, Long bizType) {
         List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
             .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId)
+            .eq(BizCompetitionDatasetInfo::getDataType, bizType)
             .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
         );
         if (CollectionUtil.isEmpty(bizCompetitionDatasetInfoVos)) {

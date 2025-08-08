@@ -80,4 +80,8 @@ public class BizCompetitionDatasetInfoVo implements Serializable {
      * 标准集版本
      */
     private Long version;
+    /**
+     * 类型 0 数据集 1标准集
+     */
+    private Long dataType;
 }

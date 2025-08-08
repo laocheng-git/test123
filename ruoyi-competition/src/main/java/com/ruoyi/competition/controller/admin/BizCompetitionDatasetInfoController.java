@@ -13,11 +13,13 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionStandardsetInfoBo;
-import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionDatasetVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.DatasetDetailVO;
+import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
 import com.ruoyi.competition.service.IBizCompetitionDatasetInfoService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
-import com.ruoyi.competition.service.IBizCompetitionStandardsetInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +44,6 @@ import java.util.stream.Collectors;
 public class BizCompetitionDatasetInfoController extends BaseController {
 
     private final IBizCompetitionDatasetInfoService bizCompetitionDatasetInfoService;
-    private final IBizCompetitionStandardsetInfoService bizCompetitionStandardsetInfoService;
     private final IBizCompetitionInfoService iBizCompetitionInfoService;
     /**
      * 查询赛事数据集维护列表
@@ -70,8 +71,8 @@ public class BizCompetitionDatasetInfoController extends BaseController {
             BizCompetitionDatasetVo bizCompetitionDatasetInfoVo = new BizCompetitionDatasetVo();
             BeanUtil.copyProperties(item, bizCompetitionDatasetInfoVo);
 
-            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId());
-            Long standardVersion = bizCompetitionStandardsetInfoService.queryLastUseVersion(item.getId());
+            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.STANDARD.getCode());
+            Long standardVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.STANDARD.getCode());
             bizCompetitionDatasetInfoVo.setDatasetVersion(String.format(versionFormat, datasetVersion));
             bizCompetitionDatasetInfoVo.setStandardVersion(String.format(versionFormat, standardVersion));
             return bizCompetitionDatasetInfoVo;
@@ -106,8 +107,8 @@ public class BizCompetitionDatasetInfoController extends BaseController {
             throw new RuntimeException("赛事信息不存在");
         }
         DatasetDetailVO datasetDetailVO = new DatasetDetailVO();
-        List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo().setCompetitionId(competitionId));
-        List<BizCompetitionStandardsetInfoVo> bizCompetitionStandardsetInfoVos = bizCompetitionStandardsetInfoService.queryList(new BizCompetitionStandardsetInfoBo().setCompetitionId(competitionId));
+        List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo().setCompetitionId(competitionId).setDataType(CompetitionDataSetTypeEnum.DATASET.getCode()));
+        List<BizCompetitionDatasetInfoVo> bizCompetitionStandardsetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo().setCompetitionId(competitionId).setDataType(CompetitionDataSetTypeEnum.STANDARD.getCode()));
         datasetDetailVO.setCompetitionId(competitionId);
         datasetDetailVO.setDatasetInfoVoList(bizCompetitionDatasetInfoVos);
         datasetDetailVO.setStandardsetInfoVoList(bizCompetitionStandardsetInfoVos);

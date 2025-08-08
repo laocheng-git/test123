@@ -153,4 +153,29 @@ public class BizCompetitionInfo extends BaseEntity {
 
     private String dataOssName;
     private Long dataOssId;
+
+    /**
+     * 点赞人数
+     */
+    private Long likeNum;
+    /**
+     * 评论人数
+     */
+    private Long commentNum;
+    /**
+     * 报名团队数
+     */
+    private Long applyTeamNum;
+    /**
+     * 报名团队成员数量
+     */
+    private Long applyTeamUserNum;
+    /**
+     * 数据集版本
+     */
+    private Long dataOssVersion;
+    /**
+     * 标准集版本
+     */
+    private Long standardOssVersion;
 }

@@ -78,4 +78,9 @@ public class BizCompetitionDatasetInfoBo extends BaseEntity {
      * OOS文件URL
      */
     private String ossUrl;
+
+    /**
+     * 类型 0 数据集 1标准集
+     */
+    private Long dataType;
 }

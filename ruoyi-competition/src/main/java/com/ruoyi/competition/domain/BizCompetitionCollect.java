@@ -1,6 +1,5 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -12,7 +11,7 @@ import lombok.EqualsAndHashCode;
  * 赛事收藏对象 biz_competition_collect
  *
  * @author ruoyi
- * @date 2025-07-31
+ * @date 2025-08-08
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -24,17 +23,24 @@ public class BizCompetitionCollect extends BaseEntity {
     /**
      * ID
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id")
     private Long id;
     /**
-     * 赛事ID
+     * 业务ID
      */
-    private Long competitionId;
+    private Long bizId;
     /**
      * 是否删除
      */
     @TableLogic
     private Long delFlag;
-
+    /**
+     * 用户ID
+     */
     private Long userId;
+    /**
+     * 数据类型 0赛事收藏 1评论收藏
+     */
+    private Long bizType;
+
 }

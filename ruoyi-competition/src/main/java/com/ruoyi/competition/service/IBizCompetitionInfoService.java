@@ -82,4 +82,8 @@ public interface IBizCompetitionInfoService {
 
 
     Boolean publishPersonalScore(Long competitionId,List<CompetitionPersonalResultBo> list);
+
+    BizCompetitionInfoVo getApprovalPassDetail(Long id);
+
+    BizCompetitionInfoVo getApprovalRejectDetail(Long id);
 }

@@ -3,14 +3,11 @@ package com.ruoyi.competition.domain.bo;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
-import com.ruoyi.competition.domain.vo.DataOssVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
-import java.util.List;
 
 /**
  * 赛事信息业务对象 biz_competition_info
@@ -132,6 +129,9 @@ public class BizCompetitionInfoBo extends BaseEntity {
     @NotBlank(message = "赛事资料不能为空", groups = { AddGroup.class, EditGroup.class })
     private String dataOssUrl;
 
+    @NotNull(message = "赛事资料ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long dataOssId;
+
     /**
      * 是否提交源码 0不提交 1需要提交
      */
@@ -198,9 +198,32 @@ public class BizCompetitionInfoBo extends BaseEntity {
     private Long datasetOss;
 
     /**
-     * 资料信息
+     * 审批状态
      */
-    private List<DataOssVO> dataOssList;
-
     private Long approvalFlag;
+
+    /**
+     * 点赞人数
+     */
+    private Long likeNum;
+    /**
+     * 评论人数
+     */
+    private Long commentNum;
+    /**
+     * 报名团队数
+     */
+    private Long applyTeamNum;
+    /**
+     * 报名团队成员数量
+     */
+    private Long applyTeamUserNum;
+    /**
+     * 数据集版本
+     */
+    private Long dataOssVersion;
+    /**
+     * 标准集版本
+     */
+    private Long standardOssVersion;
 }
