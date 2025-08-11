@@ -156,9 +156,12 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if (userIds != null && !userIds.isEmpty()) {
             String[] userIdArr = userIds.split(",");
             for (String userId : userIdArr) {
+
+                SysUser sysUser = sysUserMapper.selectUserById(Long.parseLong(userId));
                 BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
                 teamUser.setTeamId(teamId);
                 teamUser.setUserId(Long.parseLong(userId));
+                teamUser.setUserName(sysUser.getUserName());
                 teamUser.setCreateBy(LoginHelper.getUsername());
                 teamUser.setCreateTime(new Date());
                 teamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -168,7 +171,9 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         }
         BizCompetitionTeamUser leadUser = new BizCompetitionTeamUser();
         leadUser.setTeamId(teamId);
+        leadUser.setTeamName(createBo.getName());
         leadUser.setUserId(LoginHelper.getUserId());
+        leadUser.setUserName(LoginHelper.getUsername());
         leadUser.setCreateBy(LoginHelper.getUsername());
         leadUser.setCreateTime(new Date());
         leadUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -290,7 +295,13 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             return Collections.emptyList();
         }
         List<Long> teamIds = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getTeamId).collect(Collectors.toList());
-        return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>().in(BizCompetitionTeam::getId, teamIds).orderByDesc(BizCompetitionTeam::getCreateTime));
+        List<BizCompetitionTeamVo> bizCompetitionTeamVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>().in(BizCompetitionTeam::getId, teamIds).orderByDesc(BizCompetitionTeam::getCreateTime));
+        if (!CollectionUtil.isEmpty(bizCompetitionTeamVos)) {
+            bizCompetitionTeamVos.stream().forEach(item-> {
+                item.setIsLeader(item.getLeaderUserId().equals(LoginHelper.getUserId()));
+            });
+        }
+        return bizCompetitionTeamVos;
     }
 
     @Override

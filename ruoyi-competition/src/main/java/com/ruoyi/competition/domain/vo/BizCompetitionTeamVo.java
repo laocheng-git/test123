@@ -3,7 +3,6 @@ package com.ruoyi.competition.domain.vo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
-
 import java.io.Serializable;
 
 /**
@@ -40,4 +39,6 @@ public class BizCompetitionTeamVo implements Serializable {
      * 队长ID
      */
     private Long leaderUserId;
+
+    private Boolean isLeader;
 }

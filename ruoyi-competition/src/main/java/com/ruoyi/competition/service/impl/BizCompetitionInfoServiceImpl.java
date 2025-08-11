@@ -47,6 +47,7 @@ import java.util.stream.Collectors;
 public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService {
 
     private final BizCompetitionInfoMapper baseMapper;
+    private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionStatusLogMapper competitionStatusLogMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
@@ -450,6 +451,12 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     @Override
     public Boolean teamApply(ApiCompetiontionReqBo.TeamApplyBo bo) {
+
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bo.getTeamId());
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("团队信息不存在");
+        }
+
         BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
@@ -459,10 +466,14 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         if (!CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(status)) {
             throw new RuntimeException("非赛事报名时间");
         }
+
+        this.checkTeamSecretLevel(bizCompetitionInfoVo.getPublishScopeId(), bo.getTeamId());
+
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setBizType(CompetitionModelTypeEnum.TEAM.getCode());
         apply.setBizId(bo.getTeamId());
+        apply.setBizName(bizCompetitionTeamVo.getTeamName());
         apply.setApplyTime(new Date());
         apply.setCreateBy(LoginHelper.getUsername());
         apply.setCreateTime(new Date());
@@ -472,20 +483,61 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
+    /**
+     * 检查涉密级别是否符合要求
+     * @param scopeId
+     * @param teamId
+     */
+    private void checkTeamSecretLevel(Long scopeId, Long teamId) {
+        if (scopeId == null || teamId == null) {
+            return;
+        }
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId));
+        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+        Long minValue = sysUsers.stream().map(SysUser::getSecretLevel).min(Long::compareTo).orElse(null);
+        if (scopeId>minValue) {
+            throw new RuntimeException("团队成员密级低于赛事要求密级,不能报名");
+        }
+    }
+
+    /**
+     * 检查涉密级别是否符合要求
+     * @param scopeId
+     * @param userId
+     */
+    private void checkPersonalSecretLevel(Long scopeId, Long userId) {
+        if (scopeId == null || userId == null) {
+            return;
+        }
+        SysUser sysUser = sysUserMapper.selectById(userId);
+        Long minValue = sysUser.getSecretLevel();
+        if (scopeId>minValue) {
+            throw new RuntimeException("密级低于赛事要求密级,不能报名");
+        }
+    }
+
     @Override
     public Boolean personalApply(ApiCompetiontionReqBo.PersonalApplyBo bo) {
         BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
+
+
+        this.checkPersonalSecretLevel(bizCompetitionInfoVo.getPublishScopeId(), LoginHelper.getUserId());
+
+
         Long status = bizCompetitionInfoVo.getStatus();
         if (!CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(status)) {
             throw new RuntimeException("非赛事报名时间");
         }
+
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setBizType(CompetitionModelTypeEnum.PERSONAL.getCode());
         apply.setBizId(LoginHelper.getUserId());
+        apply.setBizName(LoginHelper.getUsername());
         apply.setApplyTime(new Date());
         apply.setCreateBy(LoginHelper.getUsername());
         apply.setCreateTime(new Date());
