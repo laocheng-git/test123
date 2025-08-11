@@ -32,9 +32,9 @@ public class BizCompetitionModel extends BaseEntity {
      */
     private Long competitionId;
     /**
-     * 团队ID
+     * 业务ID 人员ID/团队ID
      */
-    private Long teamId;
+    private Long bizId;
     /**
      * 是否删除
      */
@@ -49,13 +49,9 @@ public class BizCompetitionModel extends BaseEntity {
      */
     private String sourceFileUrl;
     /**
-     * 用户ID
-     */
-    private Long userId;
-    /**
      * 比赛类型 0个人 1团队
      */
-    private Long userType;
+    private Long bizType;
     /**
      * 提交时间
      */
@@ -69,12 +65,24 @@ public class BizCompetitionModel extends BaseEntity {
      */
     private String modelCode;
     /**
-     * 个人名称
+     * 团队名称/用户名称
      */
-    private String userName;
-    /**
-     * 团队名称
-     */
-    private String teamName;
+    private String bizName;
 
+    /**
+     * 模型运行ID
+     */
+    private Long runFileId;
+    /**
+     * 模型运行文件名称
+     */
+    private String runFileName;
+    /**
+     * 模型源代码ID
+     */
+    private Long sourceFileId;
+    /**
+     * 模型源代码名称
+     */
+    private String sourceFileName;
 }

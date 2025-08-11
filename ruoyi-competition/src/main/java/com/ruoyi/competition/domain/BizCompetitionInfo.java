@@ -37,10 +37,7 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private Long typeId;
 
-    /**
-     * 队伍人数单位
-     */
-    private String teamUnit;
+
     /**
      * 队伍人数
      */
@@ -139,6 +136,10 @@ public class BizCompetitionInfo extends BaseEntity {
      * 关联需求ID
      */
     private Long needId;
+    /**
+     * 需求名称
+     */
+    private String needName;
 
 
     /**

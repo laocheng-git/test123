@@ -2,11 +2,11 @@
 <!DOCTYPE mapper
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.ruoyi.competition.mapper.BizCompetitionTeamResultMapper">
+<mapper namespace="com.ruoyi.competition.controller.mapper.BizCompetitionResultMapper">
 
-    <resultMap type="com.ruoyi.competition.domain.BizCompetitionTeamResult" id="BizCompetitionTeamResultResult">
+    <resultMap type="com.ruoyi.competition.controller.domain.BizCompetitionResult" id="BizCompetitionResultResult">
         <result property="id" column="id"/>
-        <result property="teamId" column="team_id"/>
+        <result property="bizId" column="biz_id"/>
         <result property="createBy" column="create_by"/>
         <result property="updateBy" column="update_by"/>
         <result property="createTime" column="create_time"/>
@@ -15,9 +15,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="submitTime" column="submit_time"/>
         <result property="modelId" column="model_id"/>
         <result property="topScore" column="top_score"/>
-        <result property="competitionId" column="competition_id"/>
-        <result property="teamName" column="team_name"/>
         <result property="rankNum" column="rank_num"/>
+        <result property="competitionId" column="competition_id"/>
+        <result property="bizName" column="biz_name"/>
+        <result property="bizType" column="biz_type"/>
     </resultMap>
 
 

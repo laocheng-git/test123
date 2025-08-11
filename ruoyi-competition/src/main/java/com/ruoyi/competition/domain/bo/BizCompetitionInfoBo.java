@@ -38,11 +38,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     @NotNull(message = "赛事类型ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long typeId;
 
-    /**
-     * 队伍人数单位
-     */
-    @NotBlank(message = "队伍人数单位不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String teamUnit;
+
 
     /**
      * 队伍人数

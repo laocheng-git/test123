@@ -39,12 +39,7 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
      */
     @ExcelProperty(value = "赛事类型ID")
     private Long typeId;
-
-    /**
-     * 队伍人数单位
-     */
-    @ExcelProperty(value = "队伍人数单位")
-    private String teamUnit;
+    private String typeName;
 
     /**
      * 队伍人数
@@ -57,6 +52,7 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
      */
     @ExcelProperty(value = "发布范围ID")
     private Long publishScopeId;
+    private String publishScopeName;
 
     /**
      * 赛事概要
@@ -191,12 +187,15 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
      */
     @ExcelProperty(value = "赛事模式ID")
     private Long modelTypeId;
+    private String modelTypeName;
 
     /**
      * 关联需求ID
      */
     @ExcelProperty(value = "关联需求ID")
     private Long needId;
+
+    private String needName;
 
     /**
      * 标准集

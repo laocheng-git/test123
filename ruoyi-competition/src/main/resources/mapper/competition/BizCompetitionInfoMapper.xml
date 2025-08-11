@@ -8,7 +8,6 @@
         <result property="id" column="id"/>
         <result property="competitionName" column="competition_name"/>
         <result property="typeId" column="type_id"/>
-        <result property="teamUnit" column="team_unit"/>
         <result property="teamNum" column="team_num"/>
         <result property="publishScopeId" column="publish_scope_id"/>
         <result property="competitionSummary" column="competition_summary"/>
@@ -47,6 +46,7 @@
         <result property="applyTeamUserNum" column="apply_team_user_num"/>
         <result property="dataOssVersion" column="data_oss_version"/>
         <result property="standardOssVersion" column="standard_oss_version"/>
+        <result property="needName" column="need_name"/>
     </resultMap>
 
 

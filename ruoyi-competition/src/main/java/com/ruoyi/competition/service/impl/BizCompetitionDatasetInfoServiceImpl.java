@@ -104,6 +104,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
             .setRemark(bo.getRemark())
             .setUseFlag(CommonYesOrNoEnum.NO.getCode())
             .setOssId(ossId)
+            .setDataType(bo.getDataType())
             .setOssUrl(sysOssVo.getUrl())
             .setUserId(LoginHelper.getUserId());
         add.setCreateBy(LoginHelper.getUsername());
@@ -183,6 +184,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         }
         BizCompetitionDatasetInfo useDataSet = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
                 .eq(BizCompetitionDatasetInfo::getCompetitionId, bizCompetitionDatasetInfoVo.getCompetitionId())
+                .eq(BizCompetitionDatasetInfo::getDataType, bizCompetitionDatasetInfoVo.getDataType())
             .eq(BizCompetitionDatasetInfo::getUseFlag, 1L)
             .last("limit 1")
         );

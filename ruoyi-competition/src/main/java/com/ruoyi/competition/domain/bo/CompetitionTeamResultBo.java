@@ -19,7 +19,7 @@ public class CompetitionTeamResultBo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * ID
+     * ID  模型ID
      */
     @NotNull(message = "ID不能为空")
     private Long id;

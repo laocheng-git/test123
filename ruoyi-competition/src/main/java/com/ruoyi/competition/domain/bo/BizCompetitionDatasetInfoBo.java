@@ -82,5 +82,6 @@ public class BizCompetitionDatasetInfoBo extends BaseEntity {
     /**
      * 类型 0 数据集 1标准集
      */
+    @NotNull(message = "类型不能为空  0 数据集 1标准集")
     private Long dataType;
 }

@@ -72,13 +72,16 @@ public class BizCompetitionTeamController extends BaseController {
 
     /**
      * 获取团队详情
-     * @param id
+     * @param modelId
+     * @param competitionId
+     * @param teamId
      * @return
      */
-    @GetMapping("/detail/{id}")
-    public R<CompetitionTeamDetailVo> getDetailInfo(@NotNull(message = "主键不能为空")
-                                           @PathVariable Long id) {
-        return R.ok(iBizCompetitionTeamService.getDetailInfo(id));
+    @GetMapping("/detail/{modelId}/{competitionId}/{teamId}")
+    public R<CompetitionTeamDetailVo> getDetailInfo(@PathVariable Long modelId,
+                                           @PathVariable Long competitionId,
+                                           @PathVariable Long teamId) {
+        return R.ok(iBizCompetitionTeamService.getDetailInfo(modelId, competitionId, teamId));
     }
 
 

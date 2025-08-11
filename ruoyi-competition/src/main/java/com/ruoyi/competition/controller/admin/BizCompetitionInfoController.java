@@ -2,9 +2,9 @@ package com.ruoyi.competition.controller.admin;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
+import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
@@ -17,15 +17,14 @@ import com.ruoyi.common.excel.ExcelResult;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.competition.domain.BizRelateNeed;
+import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.CompetitionInfoNameVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
-import com.ruoyi.competition.mapper.BizRelateNeedMapper;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
-import com.ruoyi.competition.service.IBizCompetitionStatusLogService;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -56,9 +55,7 @@ import java.util.List;
 public class BizCompetitionInfoController extends BaseController {
 
     private final IBizCompetitionInfoService iBizCompetitionInfoService;
-    private final IBizCompetitionStatusLogService bizCompetitionStatusLogService;
     private final SysDictDataMapper sysDictDataMapper;
-    private final BizRelateNeedMapper bizRelateNeedMapper;
     private final ICompetitionSynStatusService competitionSynStatusService;
 
     /**
@@ -73,6 +70,16 @@ public class BizCompetitionInfoController extends BaseController {
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
 
+    /**
+     * 获取赛事名称列表
+     * @param competitionName
+     * @return
+     */
+    @GetMapping("/getNameList")
+    public R<List<CompetitionInfoNameVo>> getNameList(@RequestParam(required = false) String competitionName) {
+        List<CompetitionInfoNameVo> list = iBizCompetitionInfoService.getNameList(competitionName);
+        return R.ok(list);
+    }
 
     /**
      * 获取赛事信息审核列表
@@ -300,7 +307,7 @@ public class BizCompetitionInfoController extends BaseController {
         BeanUtil.copyProperties(bizCompetitionInfoImportExcelBo,competitionInfoBo);
         String typeName = bizCompetitionInfoImportExcelBo.getTypeName();
         if (typeName != null) {
-            List<SysDictData> dictDataList = sysDictDataMapper.selectDictDataByType("dict_competition_type");
+            List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, "dict_competition_type");
             SysDictData dictData = dictDataList.stream().filter(d -> d.getDictLabel().equals(typeName)).findFirst().orElse(null);
             if (dictData == null) {
                 return R.fail("赛事类型不存在！");
@@ -310,7 +317,7 @@ public class BizCompetitionInfoController extends BaseController {
 
         String publishScopeName = bizCompetitionInfoImportExcelBo.getPublishScopeName();
         if (publishScopeName != null) {
-            List<SysDictData> dictDataList = sysDictDataMapper.selectDictDataByType("publish_scope");
+            List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, "publish_scope");
             SysDictData dictData = dictDataList.stream().filter(d -> d.getDictLabel().equals(publishScopeName)).findFirst().orElse(null);
             if (dictData == null) {
                 return R.fail("发布范围不存在！");
@@ -320,7 +327,7 @@ public class BizCompetitionInfoController extends BaseController {
 
         String modelTypeName = bizCompetitionInfoImportExcelBo.getModelTypeName();
         if (modelTypeName != null) {
-            List<SysDictData> dictDataList = sysDictDataMapper.selectDictDataByType("competition_mode");
+            List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, "competition_mode");
             SysDictData dictData = dictDataList.stream().filter(d -> d.getDictLabel().equals(modelTypeName)).findFirst().orElse(null);
             if (dictData == null) {
                 return R.fail("赛事模式不存在！");
@@ -328,14 +335,14 @@ public class BizCompetitionInfoController extends BaseController {
             competitionInfoBo.setModelTypeId(Long.valueOf(dictData.getDictValue()));
         }
 
-        String needName = bizCompetitionInfoImportExcelBo.getNeedName();
+       /* String needName = bizCompetitionInfoImportExcelBo.getNeedName();
         if (needName != null) {
             BizRelateNeed bizRelateNeed = bizRelateNeedMapper.selectOne(new LambdaQueryWrapper<BizRelateNeed>().eq(BizRelateNeed::getName, needName).last("limit 1"));
             if (bizRelateNeed ==null) {
                 return R.fail("需求不存在！");
             }
             competitionInfoBo.setNeedId(bizRelateNeed.getId());
-        }
+        }*/
         String submitSourceCode = bizCompetitionInfoImportExcelBo.getIsSubmitSourceCode();
         String submitCompetitionInformation = bizCompetitionInfoImportExcelBo.getIsSubmitCompetitionInformation();
         competitionInfoBo.setSubmitSourceCode(CommonYesOrNoEnum.getCodeByMsg(submitSourceCode));

@@ -6,19 +6,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="com.ruoyi.competition.domain.BizCompetitionApply" id="BizCompetitionApplyResult">
         <result property="id" column="id"/>
-        <result property="teamId" column="team_id"/>
-        <result property="userId" column="user_id"/>
+        <result property="bizId" column="biz_id"/>
         <result property="createBy" column="create_by"/>
         <result property="updateBy" column="update_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
         <result property="delFlag" column="del_flag"/>
-        <result property="userType" column="user_type"/>
+        <result property="bizType" column="biz_type"/>
+        <result property="applyTime" column="apply_time"/>
         <result property="approvalUserId" column="approval_user_id"/>
         <result property="approvalStatus" column="approval_status"/>
         <result property="approvalOpinion" column="approval_opinion"/>
         <result property="competitionId" column="competition_id"/>
         <result property="informationFileUrl" column="information_file_url"/>
+        <result property="leaderId" column="leader_id"/>
+        <result property="teamMember" column="team_member"/>
+        <result property="bizName" column="biz_name"/>
     </resultMap>
 
 

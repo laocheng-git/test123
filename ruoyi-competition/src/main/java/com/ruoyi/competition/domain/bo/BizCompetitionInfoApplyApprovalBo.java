@@ -3,7 +3,6 @@ package com.ruoyi.competition.domain.bo;
 import lombok.Data;
 
 import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
@@ -16,8 +15,8 @@ public class BizCompetitionInfoApplyApprovalBo implements Serializable {
     /**
      * 赛事ID
      */
-    @NotNull(message = "赛事ID不能为空")
-    private Long id;
+    @NotEmpty(message = "赛事ID拼接不能为空")
+    private String ids;
 
     /**
      * 意见

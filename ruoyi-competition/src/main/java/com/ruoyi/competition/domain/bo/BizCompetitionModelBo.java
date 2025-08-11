@@ -34,10 +34,10 @@ public class BizCompetitionModelBo extends BaseEntity {
     private Long competitionId;
 
     /**
-     * 团队ID
+     * 业务ID 人员ID/团队ID
      */
-    @NotNull(message = "团队ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long teamId;
+    @NotNull(message = "业务ID 人员ID/团队ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizId;
 
     /**
      * 模型运行文件
@@ -52,16 +52,10 @@ public class BizCompetitionModelBo extends BaseEntity {
     private String sourceFileUrl;
 
     /**
-     * 用户ID
-     */
-    @NotNull(message = "用户ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long userId;
-
-    /**
      * 比赛类型 0个人 1团队
      */
     @NotNull(message = "比赛类型 0个人 1团队不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long userType;
+    private Long bizType;
 
     /**
      * 提交时间
@@ -73,19 +67,43 @@ public class BizCompetitionModelBo extends BaseEntity {
      * 比赛成绩
      */
     @NotNull(message = "比赛成绩不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long score;
+    private Double score;
 
     /**
      * 模型编码
      */
+    @NotBlank(message = "模型编码不能为空", groups = { AddGroup.class, EditGroup.class })
     private String modelCode;
 
     /**
-     * 个人名称
+     * 模型运行ID
      */
-    private String userName;
+    @NotNull(message = "模型运行ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long runFileId;
+
     /**
-     * 团队名称
+     * 模型运行文件名称
      */
-    private String teamName;
+    @NotBlank(message = "模型运行文件名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String runFileName;
+
+    /**
+     * 模型源代码ID
+     */
+    @NotNull(message = "模型源代码ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long sourceFileId;
+
+    /**
+     * 模型源代码名称
+     */
+    @NotBlank(message = "模型源代码名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String sourceFileName;
+
+    /**
+     * 业务名称
+     */
+    @NotBlank(message = "业务名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String bizName;
+
+
 }

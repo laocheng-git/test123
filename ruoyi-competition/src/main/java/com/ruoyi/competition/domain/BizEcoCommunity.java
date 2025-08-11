@@ -29,9 +29,9 @@ public class BizEcoCommunity extends BaseEntity {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     /**
-     * 赛事ID
+     * 业务ID
      */
-    private Long competitionId;
+    private Long bizId;
     /**
      * 评论人
      */
@@ -58,8 +58,16 @@ public class BizEcoCommunity extends BaseEntity {
      */
     private Long parentId;
     /**
-     * 层级
+     * 评论层级
      */
     private Long levelNum;
+    /**
+     * 下一级评论json存储 存储最新5条
+     */
+    private String childCommentJson;
+    /**
+     * 类型 0 竞赛社区
+     */
+    private Long bizType;
 
 }

@@ -1,5 +1,6 @@
 package com.ruoyi.competition.controller.admin;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
@@ -12,6 +13,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizNewsBo;
 import com.ruoyi.competition.domain.bo.BizNewsInvalidBo;
+import com.ruoyi.competition.domain.bo.BizNewsReqBo;
 import com.ruoyi.competition.domain.vo.BizNewsVo;
 import com.ruoyi.competition.service.IBizNewsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,12 +29,12 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 赛事新闻
+ * 后台管理————————赛事新闻
  *
  * @author ruoyi
  * @date 2025-07-30
  */
-@Tag(name = "赛事新闻Controller", description = "赛事新闻管理")
+@Tag(name = "后台管理 —— 赛事新闻Controller", description = "后台管理 —— 赛事新闻管理")
 @Validated
 @RequiredArgsConstructor
 @RestController
@@ -46,8 +48,10 @@ public class BizNewsController extends BaseController {
      */
     @Operation(summary = "查询赛事新闻列表")
     // @SaCheckPermission("competition:bizNews:list")
-    @GetMapping("/list")
-    public TableDataInfo<BizNewsVo> list(BizNewsBo bo, PageQuery pageQuery) {
+    @PostMapping("/list")
+    public TableDataInfo<BizNewsVo> list(@RequestBody BizNewsReqBo reqBo, PageQuery pageQuery) {
+        BizNewsBo bo = new BizNewsBo();
+        BeanUtil.copyProperties(reqBo, bo);
         return iBizNewsService.queryPageList(bo, pageQuery);
     }
 
@@ -96,6 +100,12 @@ public class BizNewsController extends BaseController {
         return toAjax(iBizNewsService.updateByBo(bo));
     }
 
+
+    /**
+     * 作废赛事新闻
+     * @param bo
+     * @return
+     */
     // @SaCheckPermission("competition:bizNews:invalid")
     @Log(title = "作废赛事新闻", businessType = BusinessType.UPDATE)
     @RepeatSubmit()

@@ -28,10 +28,10 @@ public class BizEcoCommunityBo extends BaseEntity {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @NotNull(message = "赛事ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long competitionId;
+    @NotNull(message = "业务ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizId;
 
     /**
      * 评论人
@@ -64,9 +64,22 @@ public class BizEcoCommunityBo extends BaseEntity {
     private Long parentId;
 
     /**
-     * 层级数
+     * 评论层级
      */
+    @NotNull(message = "评论层级不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long levelNum;
+
+    /**
+     * 下一级评论json存储 存储最新5条
+     */
+    @NotBlank(message = "下一级评论json存储 存储最新5条不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String childCommentJson;
+
+    /**
+     * 类型 0 竞赛社区
+     */
+    @NotNull(message = "类型 0 竞赛社区不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
 
 
 }

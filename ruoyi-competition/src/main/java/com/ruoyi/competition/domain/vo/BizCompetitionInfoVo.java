@@ -40,12 +40,6 @@ public class BizCompetitionInfoVo implements Serializable {
     private Long typeId;
 
     /**
-     * 队伍人数单位
-     */
-    @ExcelProperty(value = "队伍人数单位")
-    private String teamUnit;
-
-    /**
      * 队伍人数
      */
     @ExcelProperty(value = "队伍人数")

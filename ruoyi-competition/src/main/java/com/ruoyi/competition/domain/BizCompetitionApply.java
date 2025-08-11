@@ -1,6 +1,5 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -26,33 +25,29 @@ public class BizCompetitionApply extends BaseEntity {
     /**
      * ID
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id")
     private Long id;
     /**
-     * 团队ID
+     * 业务ID
      */
-    private Long teamId;
-    /**
-     * 用户ID
-     */
-    private Long userId;
+    private Long bizId;
     /**
      * 是否删除
      */
     @TableLogic
     private Long delFlag;
     /**
-     * 用户类型 0个人 1团队
+     * 业务类型 0个人 1团队
      */
-    private Long userType;
-    /**
-     * 审核人ID
-     */
-    private Long approvalUserId;
+    private Long bizType;
     /**
      * 申请时间
      */
     private Date applyTime;
+    /**
+     * 审核人员ID
+     */
+    private Long approvalUserId;
     /**
      * 审核状态
      */
@@ -61,14 +56,25 @@ public class BizCompetitionApply extends BaseEntity {
      * 审核意见
      */
     private String approvalOpinion;
-
-    /**
-     * 参赛资料
-     */
-    private String informationFileUrl;
-
     /**
      * 赛事ID
      */
     private Long competitionId;
+    /**
+     * 资料
+     */
+    private String informationFileUrl;
+    /**
+     * 队长ID
+     */
+    private Long leaderId;
+    /**
+     * 队员USER_ID拼接字符串
+     */
+    private String teamMember;
+    /**
+     * 业务名称
+     */
+    private String bizName;
+
 }

@@ -1,15 +1,18 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCommentLike;
 import com.ruoyi.competition.domain.BizCompetitionCollect;
+import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
 import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
@@ -23,13 +26,11 @@ import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
 
 /**
@@ -38,6 +39,7 @@ import java.util.stream.Collectors;
  * @author ruoyi
  * @date 2025-07-31
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
@@ -77,7 +79,8 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     private LambdaQueryWrapper<BizEcoCommunity> buildQueryWrapper(BizEcoCommunityBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizEcoCommunity> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getCompetitionId() != null, BizEcoCommunity::getCompetitionId, bo.getCompetitionId());
+        lqw.eq(bo.getBizId() != null, BizEcoCommunity::getBizId, bo.getBizId());
+        lqw.eq(bo.getBizType() != null, BizEcoCommunity::getBizType, bo.getBizType());
         lqw.eq(bo.getCommentUserId() != null, BizEcoCommunity::getCommentUserId, bo.getCommentUserId());
         lqw.eq(bo.getCommentTime() != null, BizEcoCommunity::getCommentTime, bo.getCommentTime());
         lqw.eq(StringUtils.isNotBlank(bo.getCommentContent()), BizEcoCommunity::getCommentContent, bo.getCommentContent());
@@ -133,7 +136,8 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         TableDataInfo<ApiCommunityTreeVo> resultTableDataInfo = new TableDataInfo<>();
 
         BizEcoCommunityBo bo = new BizEcoCommunityBo();
-        bo.setCompetitionId(competitionId);
+        bo.setBizId(competitionId);
+        bo.setBizType(EcoBizTypeEnum.COMPETITION.getCode());
         bo.setLevelNum(1L);
         LambdaQueryWrapper<BizEcoCommunity> lqw = buildQueryWrapper(bo);
         Page<BizEcoCommunityVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
@@ -145,47 +149,122 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         List<ApiCommunityTreeVo> treeList = rows.stream().map(vo -> {
             ApiCommunityTreeVo treeVo = new ApiCommunityTreeVo();
             BeanUtil.copyProperties(vo, treeVo);
-            treeVo.setChildrenList(baseMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>().eq(BizEcoCommunity::getParentId, vo.getId())));
+            String childCommentJson = vo.getChildCommentJson();
+            if (StringUtils.isNotBlank(childCommentJson)) {
+                List<BizEcoCommunityVo> childCommentList = JsonUtils.parseArray(childCommentJson, BizEcoCommunityVo.class);
+                treeVo.setChildrenList(childCommentList);
+            }
             return treeVo;
         }).collect(Collectors.toList());
         resultTableDataInfo.setRows(treeList);
         return resultTableDataInfo;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean addComment(ApiCommentReqBo.AddCommentBo bo) {
+
+        // 异步处理评论添加逻辑
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                doAddComment(bo);
+            } catch (Exception e) {
+                log.error("异步添加评论失败, competitionId: {}, parentId: {}", bo.getCompetitionId(), bo.getParentId(), e);
+            }
+        });
+
+        // 立即返回成功响应
+        return true;
+    }
+
+    // 将原有的添加评论逻辑提取到独立方法中
+    private void doAddComment(ApiCommentReqBo.AddCommentBo bo) {
         Long competitionId = bo.getCompetitionId();
         Long parentId = bo.getParentId();
         BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
-
-        if (bo.getParentId()!=null) {
-            BizEcoCommunityVo bizEcoCommunityVo = baseMapper.selectVoById(bo.getParentId());
-            if (bizEcoCommunityVo == null) {
+        BizEcoCommunityVo parentEcoCommunityVo = null;
+        List<BizEcoCommunity> childList = new ArrayList<>();
+        if (parentId != null) {
+            parentEcoCommunityVo = baseMapper.selectVoById(bo.getParentId());
+            if (parentEcoCommunityVo == null) {
                 throw new RuntimeException("评论信息不存在");
             }
 
-            if (bizEcoCommunityVo.getLevelNum() == 2L) {
+            if (parentEcoCommunityVo.getLevelNum() == 2L) {
                 throw new RuntimeException("暂不支持二级信息评论");
+            }
+
+            String childCommentJson = parentEcoCommunityVo.getChildCommentJson();
+            if (StringUtils.isNotBlank(childCommentJson)) {
+                childList = JsonUtils.parseArray(childCommentJson, BizEcoCommunity.class);
             }
         }
 
-        BizEcoCommunityBo addBo = new BizEcoCommunityBo();
-        addBo.setCommentContent(bo.getContent());
-        addBo.setCompetitionId(competitionId);
-
-        BizEcoCommunity add = BeanUtil.toBean(addBo, BizEcoCommunity.class);
+        BizEcoCommunity add = new BizEcoCommunity();
+        add.setCommentContent(bo.getContent());
+        add.setBizId(competitionId);
+        add.setBizType(EcoBizTypeEnum.COMPETITION.getCode());
         add.setParentId(parentId);
-        add.setLevelNum(parentId == null? 1L:2L);
+        add.setLevelNum(parentId == null ? 1L : 2L);
         add.setCommentTime(new Date());
         add.setCommentUserId(LoginHelper.getUserId());
         add.setLikeNum(0L);
         add.setCreateBy(LoginHelper.getUsername());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        return baseMapper.insert(add)>0;
+        baseMapper.insert(add);
+        this.synIncreCommentNum(competitionId, bizCompetitionInfoVo.getCommentNum());
+
+        if (add.getLevelNum() == 2L) {
+            if (CollectionUtil.isEmpty(childList)) {
+                BizEcoCommunity update = new BizEcoCommunity();
+                update.setId(parentId);
+                childList.add(add);
+                update.setChildCommentJson(JsonUtils.toJsonString(childList));
+                baseMapper.updateById(update);
+                return;
+            }
+
+            if (childList.size() >= 5) {
+                BizEcoCommunity update = new BizEcoCommunity();
+                update.setId(parentId);
+                // 按照创建时间倒序 取前4条
+                childList = childList.stream().sorted(Comparator.comparing(BizEcoCommunity::getCreateTime).reversed()).limit(4).collect(Collectors.toList());
+
+                // 在数组最前面加一条数据
+                childList.add(0, add);
+                update.setChildCommentJson(JsonUtils.toJsonString(childList));
+                baseMapper.updateById(update);
+                return;
+            }
+            if (childList.size() > 0 && childList.size() < 5) {
+                BizEcoCommunity update = new BizEcoCommunity();
+                update.setId(parentId);
+                childList = childList.stream().sorted(Comparator.comparing(BizEcoCommunity::getCreateTime).reversed()).collect(Collectors.toList());
+                childList.add(0, add);
+                update.setChildCommentJson(JsonUtils.toJsonString(childList));
+                baseMapper.updateById(update);
+                return;
+            }
+        }
+    }
+
+    private void synIncreCommentNum(Long competitionId, Long commentNum) {
+        // 发送异步消息
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                BizCompetitionInfo comUpdate = new BizCompetitionInfo();
+                comUpdate.setId(competitionId);
+                comUpdate.setCommentNum(commentNum == null ? 0 : commentNum + 1L);
+                bizCompetitionInfoMapper.updateById(comUpdate);
+            } catch (Exception e) {
+                // 记录日志或进行其他错误处理
+                log.error("异步更新评论数失败", e);
+            }
+        });
     }
 
     @Override
@@ -200,14 +279,23 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         if (bizEcoCommunityVo == null) {
             throw new RuntimeException("评论信息不存在");
         }
+        // 使用异步处理收藏逻辑
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                BizCompetitionCollect add = new BizCompetitionCollect();
+                add.setBizId(bo.getId());
+                add.setBizType(CollectTypeEnum.COMMENT.getCode());
+                add.setCreateBy(LoginHelper.getUsername());
+                add.setCreateTime(new Date());
+                add.setDelFlag(DelFlagEnum.NORMAL.getCode());
+                bizCompetitionCollectMapper.insert(add);
+            } catch (Exception e) {
+                log.error("异步收藏评论失败，commentId: {}", bo.getId(), e);
+            }
+        });
 
-        BizCompetitionCollect add = new BizCompetitionCollect();
-        add.setBizId(bo.getId());
-        add.setBizType(CollectTypeEnum.COMMENT.getCode());
-        add.setCreateBy(LoginHelper.getUsername());
-        add.setCreateTime(new Date());
-        add.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        return bizCompetitionCollectMapper.insert(add)>0;
+        // 立即返回成功，不等待异步操作完成
+        return true;
     }
 
     @Transactional(rollbackFor = Exception.class)

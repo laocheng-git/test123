@@ -26,47 +26,72 @@ public class BizCompetitionApplyVo implements Serializable {
     private Long id;
 
     /**
-     * 团队ID
+     * 业务ID
      */
-    @ExcelProperty(value = "团队ID")
-    private Long teamId;
+    @ExcelProperty(value = "业务ID")
+    private Long bizId;
 
     /**
-     * 用户ID
+     * 业务类型 0个人 1团队
      */
-    @ExcelProperty(value = "用户ID")
-    private Long userId;
+    @ExcelProperty(value = "业务类型 0个人 1团队")
+    private Long bizType;
 
-    /**
-     * 用户类型 0个人 1团队
-     */
-    @ExcelProperty(value = "用户类型 0个人 1团队")
-    private Long userType;
-
-    /**
-     * 状态 0待审核 1通过 2驳回
-     */
-    private Long status;
     /**
      * 申请时间
      */
+    @ExcelProperty(value = "申请时间")
     private Date applyTime;
+
+    /**
+     * 审核人员ID
+     */
+    @ExcelProperty(value = "审核人员ID")
+    private Long approvalUserId;
+
     /**
      * 审核状态
      */
-    private Long applyStatus;
+    @ExcelProperty(value = "审核状态")
+    private Long approvalStatus;
+
     /**
-     * 申请人ID
+     * 审核意见
      */
-    private Long applyUserId;
+    @ExcelProperty(value = "审核意见")
+    private String approvalOpinion;
 
     /**
      * 赛事ID
      */
+    @ExcelProperty(value = "赛事ID")
     private Long competitionId;
 
     /**
-     * 参赛资料
+     * 资料
      */
+    @ExcelProperty(value = "资料")
     private String informationFileUrl;
+
+    /**
+     * 队长ID
+     */
+    @ExcelProperty(value = "队长ID")
+    private Long leaderId;
+
+    /**
+     * 队员USER_ID拼接字符串
+     */
+    @ExcelProperty(value = "队员USER_ID拼接字符串")
+    private String teamMember;
+
+    /**
+     * 业务名称
+     */
+    @ExcelProperty(value = "业务名称")
+    private String bizName;
+
+
+
+
 }

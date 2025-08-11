@@ -28,11 +28,7 @@ public class BizCompetitionInfoImportExcelBo  {
     private String typeName;
 
 
-    /**
-     * 队伍人数单位
-     */
-    @ExcelProperty("队伍人数单位")
-    private String teamUnit;
+
 
     /**
      * 队伍人数
@@ -135,11 +131,4 @@ public class BizCompetitionInfoImportExcelBo  {
      */
     @ExcelProperty("赛事模式")
     private String modelTypeName;
-
-    /**
-     * 关联需求名称
-     */
-    @ExcelProperty("关联需求")
-    private String needName;
-
 }

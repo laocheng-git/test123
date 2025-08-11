@@ -12,7 +12,6 @@ import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionModel;
-import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
@@ -25,6 +24,7 @@ import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -77,11 +77,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionModel> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getCompetitionId() != null, BizCompetitionModel::getCompetitionId, bo.getCompetitionId());
-        lqw.eq(bo.getTeamId() != null, BizCompetitionModel::getTeamId, bo.getTeamId());
+        lqw.eq(bo.getBizId() != null, BizCompetitionModel::getBizId, bo.getBizId());
         lqw.eq(StringUtils.isNotBlank(bo.getRunFileUrl()), BizCompetitionModel::getRunFileUrl, bo.getRunFileUrl());
         lqw.eq(StringUtils.isNotBlank(bo.getSourceFileUrl()), BizCompetitionModel::getSourceFileUrl, bo.getSourceFileUrl());
-        lqw.eq(bo.getUserId() != null, BizCompetitionModel::getUserId, bo.getUserId());
-        lqw.eq(bo.getUserType() != null, BizCompetitionModel::getUserType, bo.getUserType());
+        lqw.eq(bo.getBizType() != null, BizCompetitionModel::getBizType, bo.getBizType());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionModel::getSubmitTime, bo.getSubmitTime());
         lqw.eq(bo.getScore() != null, BizCompetitionModel::getScore, bo.getScore());
         return lqw;
@@ -154,7 +153,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
             .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
-            .eq(BizCompetitionApply::getTeamId, bo.getTeamId())
+            .eq(BizCompetitionApply::getBizId, bo.getTeamId())
         );
         if (bizCompetitionApplies.isEmpty()) {
             throw new RuntimeException("未报名");
@@ -171,10 +170,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
-        model.setTeamId(bo.getTeamId());
+        model.setId(bo.getTeamId());
         model.setRunFileUrl(bo.getRunFileUrl());
         model.setSourceFileUrl(bo.getSourceFileUrl());
-        model.setUserType(1L);
+        model.setBizType(1L);
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -200,7 +199,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
             .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
-            .eq(BizCompetitionApply::getUserId, LoginHelper.getUserId())
+            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId())
         );
         if (bizCompetitionApplies.isEmpty()) {
             throw new RuntimeException("未报名");
@@ -213,10 +212,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
-        model.setUserId(LoginHelper.getUserId());
+        model.setBizId(LoginHelper.getUserId());
         model.setRunFileUrl(bo.getRunFileUrl());
         model.setSourceFileUrl(bo.getSourceFileUrl());
-        model.setUserType(0L);
+        model.setBizType(0L);
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -234,22 +233,30 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public BizCompetitionTeamModelVo teamDetail(Long id) {
 
         BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
-        Long teamId = bizCompetitionModelVo.getTeamId();
+        Long teamId = bizCompetitionModelVo.getBizId();
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(teamId);
-        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<>(BizCompetitionTeamUser.class).eq(BizCompetitionTeamUser::getTeamId, teamId));
-        BizCompetitionTeamModelVo detail = new BizCompetitionTeamModelVo();
-        BeanUtils.copyProperties(bizCompetitionModelVo, detail);
-        detail.setTeamVo(bizCompetitionTeamVo);
-        detail.setTeamUserVos(bizCompetitionTeamUserVoList);
 
-        // todo: 处理性别、单位、部门等信息
+        BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getCompetitionId, bizCompetitionModelVo.getCompetitionId())
+            .eq(BizCompetitionApply::getBizId, teamId)
+            .last("limit 1"));
+
+        String teamMember = bizCompetitionApply.getTeamMember();
+        List<Long> teamMemberIdList = Arrays.stream(teamMember.split(",")).map(Long::parseLong).collect(Collectors.toList());
+        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, teamMemberIdList));
+        BizCompetitionTeamModelVo detail = new BizCompetitionTeamModelVo();
+        detail.setTeamId(teamId);
+        detail.setTeamName(bizCompetitionTeamVo.getTeamName());
+        BeanUtils.copyProperties(bizCompetitionModelVo, detail);
+//        detail.setTeamVo(bizCompetitionTeamVo);
+        detail.setTeamUserVos(sysUsers);
         return detail;
     }
 
     @Override
     public BizCompetitionPersonalModelVo personalDetail(Long id) {
         BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
-        Long userId = bizCompetitionModelVo.getUserId();
+        Long userId = bizCompetitionModelVo.getBizId();
         BizCompetitionPersonalModelVo detail = new BizCompetitionPersonalModelVo();
         BeanUtils.copyProperties(bizCompetitionModelVo, detail);
         SysUser sysUser = sysUserMapper.selectUserById(userId);
@@ -268,8 +275,8 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         //todo:校验过了公布结束时间
         List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
                                                                         .eq(BizCompetitionModel::getCompetitionId, bo.getCompetitionId())
-                                                                        .like(StringUtils.isNotBlank(teamName),BizCompetitionModel::getTeamName, teamName)
-                                                                        .eq(BizCompetitionModel::getUserType, bizCompetitionInfoVo.getModelTypeId()));
+                                                                        .like(StringUtils.isNotBlank(teamName),BizCompetitionModel::getBizName, teamName)
+                                                                        .eq(BizCompetitionModel::getBizType, bizCompetitionInfoVo.getModelTypeId()));
 
         if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
             // 空集合
@@ -278,9 +285,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         // 获取每个人的最高分， 并给最后结果从高到底排序
         if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
             Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getUserId() != null && model.getScore() != null) // 过滤掉空值
+                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
                 .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getUserId, // 按teamId分组
+                    BizCompetitionModelVo::getBizId, // 按teamId分组
                     Function.identity(), // 保存实体
                     (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
                 ));
@@ -296,9 +303,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 .collect(Collectors.toList());
         } else if (CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
             Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getTeamId() != null && model.getScore() != null) // 过滤掉空值
+                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
                 .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getTeamId, // 按teamId分组
+                    BizCompetitionModelVo::getBizId, // 按teamId分组
                     Function.identity(), // 保存实体
                     (model1, model2) -> model1.getScore().compareTo(model2.getScore())>0 ? model1 : model2 // 保留分数高的
                 ));
@@ -307,6 +314,8 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 .map(model -> {
                     CompetitionTeamHighScoreModelVo vo = new CompetitionTeamHighScoreModelVo();
                     BeanUtils.copyProperties(model, vo);
+                    vo.setTeamId(model.getBizId());
+                    vo.setTeamName(model.getBizName());
                     // 可以在这里添加团队信息等其他字段
                     return vo;
                 })
@@ -336,8 +345,8 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         List<Long> userIdList = sysUsers.stream().map(SysUser::getUserId).collect(Collectors.toList());
         List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, bo.getCompetitionId())
-            .in(BizCompetitionModel::getUserId, userIdList)
-            .eq(BizCompetitionModel::getUserType, bizCompetitionInfoVo.getModelTypeId()));
+            .in(BizCompetitionModel::getBizId, userIdList)
+            .eq(BizCompetitionModel::getBizType, bizCompetitionInfoVo.getModelTypeId()));
 
         if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
             // 空集合
@@ -346,9 +355,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         // 获取每个人的最高分， 并给最后结果从高到底排序
         if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
             Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getUserId() != null && model.getScore() != null) // 过滤掉空值
+                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
                 .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getUserId, // 按teamId分组
+                    BizCompetitionModelVo::getBizId, // 按teamId分组
                     Function.identity(), // 保存实体
                     (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
                 ));
@@ -364,9 +373,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 .collect(Collectors.toList());
         } else if (CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
             Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getTeamId() != null && model.getScore() != null) // 过滤掉空值
+                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
                 .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getTeamId, // 按teamId分组
+                    BizCompetitionModelVo::getBizId, // 按teamId分组
                     Function.identity(), // 保存实体
                     (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
                 ));

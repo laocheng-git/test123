@@ -2,6 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -37,6 +38,10 @@ public class BizCompetitionTeamModelVo implements Serializable {
      */
     @ExcelProperty(value = "团队ID")
     private Long teamId;
+    /**
+     * 队伍名称
+     */
+    private String teamName;
 
     /**
      * 模型运行文件
@@ -50,17 +55,12 @@ public class BizCompetitionTeamModelVo implements Serializable {
     @ExcelProperty(value = "模型源代码文件")
     private String sourceFileUrl;
 
-    /**
-     * 用户ID
-     */
-    @ExcelProperty(value = "用户ID")
-    private Long userId;
 
     /**
      * 比赛类型 0个人 1团队
      */
     @ExcelProperty(value = "比赛类型 0个人 1团队")
-    private Long userType;
+    private Long bizType;
 
     /**
      * 提交时间
@@ -72,7 +72,7 @@ public class BizCompetitionTeamModelVo implements Serializable {
      * 比赛成绩
      */
     @ExcelProperty(value = "比赛成绩")
-    private Long score;
+    private Double score;
 
     /**
      * 模型编码
@@ -82,9 +82,9 @@ public class BizCompetitionTeamModelVo implements Serializable {
     /**
      * 团队信息
      */
-    private BizCompetitionTeamVo teamVo;
+//    private BizCompetitionTeamVo teamVo;
     /**
      * 团队成员信息
      */
-    private List<BizCompetitionTeamUserVo> teamUserVos;
+    private List<SysUser> teamUserVos;
 }

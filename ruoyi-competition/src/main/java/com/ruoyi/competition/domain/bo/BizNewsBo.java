@@ -58,7 +58,7 @@ public class BizNewsBo extends BaseEntity {
     private Date publishTime;
 
     /**
-     * 状态 0发布中 1已废弃
+     * 状态 1发布中 0已废弃
      */
 //    @NotNull(message = "状态 0发布中 1已废弃不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long status;

@@ -32,10 +32,10 @@ public class BizCompetitionModelVo implements Serializable {
     private Long competitionId;
 
     /**
-     * 团队ID
+     * 业务ID 人员ID/团队ID
      */
-    @ExcelProperty(value = "团队ID")
-    private Long teamId;
+    @ExcelProperty(value = "业务ID 人员ID/团队ID")
+    private Long bizId;
 
     /**
      * 模型运行文件
@@ -50,16 +50,10 @@ public class BizCompetitionModelVo implements Serializable {
     private String sourceFileUrl;
 
     /**
-     * 用户ID
-     */
-    @ExcelProperty(value = "用户ID")
-    private Long userId;
-
-    /**
      * 比赛类型 0个人 1团队
      */
     @ExcelProperty(value = "比赛类型 0个人 1团队")
-    private Long userType;
+    private Long bizType;
 
     /**
      * 提交时间
@@ -76,14 +70,38 @@ public class BizCompetitionModelVo implements Serializable {
     /**
      * 模型编码
      */
+    @ExcelProperty(value = "模型编码")
     private String modelCode;
 
     /**
-     * 个人名称
+     * 团队名称/用户名称
      */
-    private String userName;
+    @ExcelProperty(value = "团队名称")
+    private String bizName;
+
+
     /**
-     * 团队名称
+     * 模型运行ID
      */
-    private String teamName;
+    @ExcelProperty(value = "模型运行ID")
+    private Long runFileId;
+
+    /**
+     * 模型运行文件名称
+     */
+    @ExcelProperty(value = "模型运行文件名称")
+    private String runFileName;
+
+    /**
+     * 模型源代码ID
+     */
+    @ExcelProperty(value = "模型源代码ID")
+    private Long sourceFileId;
+
+    /**
+     * 模型源代码名称
+     */
+    @ExcelProperty(value = "模型源代码名称")
+    private String sourceFileName;
+
 }

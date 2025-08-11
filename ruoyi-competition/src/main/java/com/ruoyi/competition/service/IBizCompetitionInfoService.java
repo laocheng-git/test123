@@ -6,6 +6,7 @@ import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.CompetitionInfoNameVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -86,4 +87,6 @@ public interface IBizCompetitionInfoService {
     BizCompetitionInfoVo getApprovalPassDetail(Long id);
 
     BizCompetitionInfoVo getApprovalRejectDetail(Long id);
+
+    List<CompetitionInfoNameVo> getNameList(String competitionName);
 }

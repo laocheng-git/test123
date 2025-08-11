@@ -71,7 +71,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
             BizCompetitionDatasetVo bizCompetitionDatasetInfoVo = new BizCompetitionDatasetVo();
             BeanUtil.copyProperties(item, bizCompetitionDatasetInfoVo);
 
-            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.STANDARD.getCode());
+            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.DATASET.getCode());
             Long standardVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.STANDARD.getCode());
             bizCompetitionDatasetInfoVo.setDatasetVersion(String.format(versionFormat, datasetVersion));
             bizCompetitionDatasetInfoVo.setStandardVersion(String.format(versionFormat, standardVersion));

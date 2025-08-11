@@ -10,20 +10,16 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionTeam;
 import com.ruoyi.competition.domain.BizCompetitionTeamApply;
 import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamUserVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
-import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
-import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
+import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +43,8 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     private final BizCompetitionTeamMapper baseMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
     private final BizCompetitionTeamApplyMapper bizCompetitionTeamApplyMapper;
+    private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
+    private final BizCompetitionModelMapper bizCompetitionModelMapper;
 
     /**
      * 查询参赛队伍
@@ -339,16 +337,29 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     }
 
     @Override
-    public CompetitionTeamDetailVo getDetailInfo(Long id) {
-        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(id);
+    public CompetitionTeamDetailVo getDetailInfo(Long modelId,Long competitionId, Long teamId) {
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(teamId);
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }
+        BizCompetitionModelVo modelVo = bizCompetitionModelMapper.selectVoById(modelId);
+        if (modelVo == null) {
+            throw new RuntimeException("参赛作品不存在");
+        }
         CompetitionTeamDetailVo detailVo = new CompetitionTeamDetailVo();
         BeanUtil.copyProperties(bizCompetitionTeamVo,detailVo);
-        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, id));
-        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
-        detailVo.setTeamMembers(sysUserMapper.selectVoList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList)));
+
+        BizCompetitionApply competitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getBizId, teamId)
+            .eq(BizCompetitionApply::getCompetitionId, competitionId).last("limit 1"));
+
+        String teamMember = competitionApply.getTeamMember();
+        if (StringUtils.isEmpty(teamMember)) {
+            return detailVo;
+        }
+        List<Long> teamMemberIdList = Arrays.stream(teamMember.split(",")).map(Long::parseLong).collect(Collectors.toList());
+        detailVo.setTeamMembers(sysUserMapper.selectVoList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, teamMemberIdList)));
+        detailVo.setModel(modelVo);
         return detailVo;
     }
 }

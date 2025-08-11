@@ -26,10 +26,10 @@ public class BizEcoCommunityVo implements Serializable {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @ExcelProperty(value = "赛事ID")
-    private Long competitionId;
+    @ExcelProperty(value = "业务ID")
+    private Long bizId;
 
     /**
      * 评论人
@@ -64,5 +64,21 @@ public class BizEcoCommunityVo implements Serializable {
     /**
      * 评论层级
      */
+    @ExcelProperty(value = "评论层级")
     private Long levelNum;
+
+    /**
+     * 下一级评论json存储 存储最新5条
+     */
+    @ExcelProperty(value = "下一级评论json存储 存储最新5条")
+    private String childCommentJson;
+
+    /**
+     * 类型 0 竞赛社区
+     */
+    @ExcelProperty(value = "类型 0 竞赛社区")
+    private Long bizType;
+
+
+    private Date createTime;
 }

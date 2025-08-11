@@ -17,10 +17,7 @@ import com.ruoyi.competition.service.IBizCompetitionApplyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 参赛报名Service业务层处理
@@ -64,9 +61,8 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
     private LambdaQueryWrapper<BizCompetitionApply> buildQueryWrapper(BizCompetitionApplyBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionApply> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getTeamId() != null, BizCompetitionApply::getTeamId, bo.getTeamId());
-        lqw.eq(bo.getUserId() != null, BizCompetitionApply::getUserId, bo.getUserId());
-        lqw.eq(bo.getUserType() != null, BizCompetitionApply::getUserType, bo.getUserType());
+        lqw.eq(bo.getBizId() != null, BizCompetitionApply::getBizId, bo.getBizId());
+        lqw.eq(bo.getBizType() != null, BizCompetitionApply::getBizType, bo.getBizType());
         return lqw;
     }
 
@@ -114,43 +110,55 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
 
     @Override
     public Boolean approvalPass(BizCompetitionInfoApplyApprovalBo bo) {
-        BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(bo.getId());
-        if (bizCompetitionApply == null) {
-            throw new RuntimeException("赛事报名信息不存在");
+        String ids = bo.getIds();
+        String[] idArr = ids.split(",");
+        for (String id : idArr) {
+            BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(Long.valueOf(id));
+            if (bizCompetitionApply == null) {
+                throw new RuntimeException(id+"赛事报名信息不存在");
+            }
         }
 
-
-        BizCompetitionApply update = new BizCompetitionApply();
-        update.setId(bo.getId());
-        update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
-        update.setApprovalUserId(LoginHelper.getUserId());
-        update.setApprovalOpinion(bo.getOpinion());
-        update.setApplyTime(new Date());
-        update.setUpdateBy(LoginHelper.getUsername());
-        update.setUpdateTime(new Date());
-        return baseMapper.updateById(update)>0;
-
+        List<BizCompetitionApply> updateList = new ArrayList<>();
+        for (String id : idArr) {
+            BizCompetitionApply update = new BizCompetitionApply();
+            update.setId(Long.valueOf(id));
+            update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
+            update.setApprovalUserId(LoginHelper.getUserId());
+            update.setApprovalOpinion(bo.getOpinion());
+            update.setApplyTime(new Date());
+            update.setUpdateBy(LoginHelper.getUsername());
+            update.setUpdateTime(new Date());
+            updateList.add(update);
+        }
+        return baseMapper.updateBatchById(updateList);
         // todo:发送消息提醒
     }
 
     @Override
     public Boolean approvalReject(BizCompetitionInfoApplyApprovalBo bo) {
-        BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(bo.getId());
-        if (bizCompetitionApply == null) {
-            throw new RuntimeException("赛事报名信息不存在");
+        String ids = bo.getIds();
+        String[] idArr = ids.split(",");
+        for (String id : idArr) {
+            BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(Long.valueOf(id));
+            if (bizCompetitionApply == null) {
+                throw new RuntimeException(id+"赛事报名信息不存在");
+            }
         }
 
-
-        BizCompetitionApply update = new BizCompetitionApply();
-        update.setId(bo.getId());
-        update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode());
-        update.setApprovalUserId(LoginHelper.getUserId());
-        update.setApprovalOpinion(bo.getOpinion());
-        update.setApplyTime(new Date());
-        update.setUpdateBy(LoginHelper.getUsername());
-        update.setUpdateTime(new Date());
-        return baseMapper.updateById(update)>0;
-
+        List<BizCompetitionApply> updateList = new ArrayList<>();
+        for (String id : idArr) {
+            BizCompetitionApply update = new BizCompetitionApply();
+            update.setId(Long.valueOf(id));
+            update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode());
+            update.setApprovalUserId(LoginHelper.getUserId());
+            update.setApprovalOpinion(bo.getOpinion());
+            update.setApplyTime(new Date());
+            update.setUpdateBy(LoginHelper.getUsername());
+            update.setUpdateTime(new Date());
+            updateList.add(update);
+        }
+        return baseMapper.updateBatchById(updateList);
         // todo:发送消息提醒
     }
 }

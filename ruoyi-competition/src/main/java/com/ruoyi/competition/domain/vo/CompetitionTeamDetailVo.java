@@ -43,5 +43,11 @@ public class CompetitionTeamDetailVo implements Serializable {
      */
     private Long leaderUserId;
 
+    private String leaderUserName;
+
     private List<SysUser> teamMembers;
+    /**
+     * 模型作品
+     */
+    private BizCompetitionModelVo model;
 }

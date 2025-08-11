@@ -72,5 +72,5 @@ public interface IBizCompetitionTeamService {
 
     Boolean transferLeader(ApiTeamReqBo.TransferLeaderBo bo);
 
-    CompetitionTeamDetailVo getDetailInfo(Long id);
+    CompetitionTeamDetailVo getDetailInfo(Long modelId,Long competitionId, Long teamId);
 }
