@@ -60,6 +60,9 @@ public class BizNewsVo implements Serializable {
      */
     @ExcelProperty(value = "状态 0发布中 1已废弃")
     private Long status;
-
+    /**
+     * 新闻内容
+     */
+    private String content;
 
 }

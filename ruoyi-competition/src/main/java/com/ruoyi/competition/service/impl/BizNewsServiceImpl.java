@@ -124,6 +124,13 @@ public class BizNewsServiceImpl implements IBizNewsService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+
+        for (Long id : ids) {
+            BizNewsVo bizNewsVo = baseMapper.selectVoById(id);
+            if (!bizNewsVo.getStatus().equals(NewsStatusEnum.INVALID.getCode())) {
+                throw new RuntimeException("请先作废该新闻【"+id+"】");
+            }
+        }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
