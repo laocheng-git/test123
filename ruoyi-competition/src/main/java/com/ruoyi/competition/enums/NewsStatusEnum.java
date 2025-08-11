@@ -11,9 +11,9 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum NewsStatusEnum {
 
-    // 0 发布中 1 已作废
-    RELEASE(0L, "发布中"),
-    INVALID(1L, "已作废");
+    // 1 发布中 0 已作废
+    RELEASE(1L, "发布中"),
+    INVALID(0L, "已作废");
 
     private final Long code;
     private final String msg;

@@ -126,4 +126,14 @@ public class BizNewsController extends BaseController {
                           @PathVariable Long[] ids) {
         return toAjax(iBizNewsService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
+
+    /**
+     * 重新发布新闻
+     */
+    @Log(title = "重新发布新闻", businessType = BusinessType.UPDATE)
+    @PostMapping("/rePublish")
+    public R<Void> rePublish(@Validated(AddGroup.class) @RequestBody BizNewsBo bo) {
+        bo.setId(null);
+        return toAjax(iBizNewsService.insertByBo(bo));
+    }
 }

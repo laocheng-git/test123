@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * @author zhangyd
  */
-@Tag(name = "赛事新闻Controller", description = "赛事新闻")
+@Tag(name = "用户端接口————赛事新闻Controller", description = "用户端接口————赛事新闻")
 @Validated
 @RequiredArgsConstructor
 @RestController

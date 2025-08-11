@@ -42,7 +42,7 @@ public class BizNewsBo extends BaseEntity {
     /**
      * 所属赛事名称
      */
-    @NotBlank(message = "所属赛事名称不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "所属赛事名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String belongCompetitionName;
 
     /**
@@ -63,5 +63,9 @@ public class BizNewsBo extends BaseEntity {
 //    @NotNull(message = "状态 0发布中 1已废弃不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long status;
 
-
+    /**
+     * 新闻内容
+     */
+    @NotBlank(message = "新闻内容不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String content;
 }

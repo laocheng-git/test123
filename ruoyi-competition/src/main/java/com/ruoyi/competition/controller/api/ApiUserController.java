@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "用户Controller", description = "用户")
+@Tag(name = "用户端接口————用户Controller", description = "用户端接口————用户")
 @Validated
 @RequiredArgsConstructor
 @RestController

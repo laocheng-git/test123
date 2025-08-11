@@ -57,5 +57,8 @@ public class BizNews extends BaseEntity {
      */
     @TableLogic
     private Long delFlag;
-
+    /**
+     * 新闻内容
+     */
+    private String content;
 }
