@@ -1,0 +1,49 @@
+package com.ruoyi.demand.service;
+
+import com.ruoyi.demand.domain.NeeProcedureInfo;
+import com.ruoyi.demand.domain.vo.NeeProcedureInfoVo;
+import com.ruoyi.demand.domain.bo.NeeProcedureInfoBo;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.domain.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 需求流程审批Service接口
+ *
+ * @author ruoyi
+ * @date 2025-08-11
+ */
+public interface INeeProcedureInfoService {
+
+    /**
+     * 查询需求流程审批
+     */
+    NeeProcedureInfoVo queryById(Long id);
+
+    /**
+     * 查询需求流程审批列表
+     */
+    TableDataInfo<NeeProcedureInfoVo> queryPageList(NeeProcedureInfoBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询需求流程审批列表
+     */
+    List<NeeProcedureInfoVo> queryList(NeeProcedureInfoBo bo);
+
+    /**
+     * 新增需求流程审批
+     */
+    Boolean insertByBo(NeeProcedureInfoBo bo);
+
+    /**
+     * 修改需求流程审批
+     */
+    Boolean updateByBo(NeeProcedureInfoBo bo);
+
+    /**
+     * 校验并批量删除需求流程审批信息
+     */
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+}

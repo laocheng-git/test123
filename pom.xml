@@ -344,6 +344,7 @@
         <module>ruoyi-oss</module>
         <module>ruoyi-sms</module>
         <module>ruoyi-competition</module>
+        <module>ruoyi-demand</module>
     </modules>
     <packaging>pom</packaging>
 
