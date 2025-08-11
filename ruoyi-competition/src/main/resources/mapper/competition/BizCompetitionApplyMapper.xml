@@ -18,10 +18,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="approvalStatus" column="approval_status"/>
         <result property="approvalOpinion" column="approval_opinion"/>
         <result property="competitionId" column="competition_id"/>
-        <result property="informationFileUrl" column="information_file_url"/>
         <result property="leaderId" column="leader_id"/>
         <result property="teamMember" column="team_member"/>
         <result property="bizName" column="biz_name"/>
+        <result property="competitionName" column="competition_name"/>
+        <result property="competitionTypeId" column="competition_type_id"/>
+        <result property="competitionJson" column="competition_json"/>
+        <result property="applyFileId" column="apply_file_id"/>
+        <result property="applyFileName" column="apply_file_name"/>
+        <result property="applyFileUrl" column="apply_file_url"/>
+        <result property="applyMemberJson" column="apply_member_json"/>
     </resultMap>
 
 

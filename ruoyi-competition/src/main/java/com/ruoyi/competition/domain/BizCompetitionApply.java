@@ -22,6 +22,7 @@ public class BizCompetitionApply extends BaseEntity {
 
     private static final long serialVersionUID=1L;
 
+
     /**
      * ID
      */
@@ -61,10 +62,6 @@ public class BizCompetitionApply extends BaseEntity {
      */
     private Long competitionId;
     /**
-     * 资料
-     */
-    private String informationFileUrl;
-    /**
      * 队长ID
      */
     private Long leaderId;
@@ -76,5 +73,33 @@ public class BizCompetitionApply extends BaseEntity {
      * 业务名称
      */
     private String bizName;
+    /**
+     * 赛事名称
+     */
+    private String competitionName;
+    /**
+     * 赛事类型
+     */
+    private Long competitionTypeId;
+    /**
+     * 赛事相关基础信息JSON
+     */
+    private String competitionJson;
+    /**
+     * 报名资料ID
+     */
+    private Long applyFileId;
+    /**
+     * 报名资料名称
+     */
+    private String applyFileName;
+    /**
+     * 报名资料ossURL
+     */
+    private String applyFileUrl;
+    /**
+     * 报名成员信息JSON
+     */
+    private String applyMemberJson;
 
 }

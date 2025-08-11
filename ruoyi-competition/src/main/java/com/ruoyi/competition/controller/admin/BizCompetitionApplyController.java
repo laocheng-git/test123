@@ -1,5 +1,6 @@
 package com.ruoyi.competition.controller.admin;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
@@ -12,6 +13,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionApplyBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
+import com.ruoyi.competition.domain.bo.CompetitionApplyReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionApplyVo;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
 import lombok.RequiredArgsConstructor;
@@ -42,9 +44,11 @@ public class BizCompetitionApplyController extends BaseController {
      * 查询参赛报名列表
      */
     // @SaCheckPermission("competition:competitionApply:list")
-    @GetMapping("/list")
-    public TableDataInfo<BizCompetitionApplyVo> list(BizCompetitionApplyBo bo, PageQuery pageQuery) {
-        return iBizCompetitionApplyService.queryPageList(bo, pageQuery);
+    @PostMapping("/list")
+    public TableDataInfo<BizCompetitionApplyVo> list(@RequestBody CompetitionApplyReqBo bo, PageQuery pageQuery) {
+        BizCompetitionApplyBo applyBo = new BizCompetitionApplyBo();
+        BeanUtil.copyProperties(bo, applyBo);
+        return iBizCompetitionApplyService.queryPageList(applyBo, pageQuery);
     }
 
     /**

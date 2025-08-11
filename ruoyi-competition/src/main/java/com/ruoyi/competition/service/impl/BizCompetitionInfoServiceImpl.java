@@ -12,6 +12,7 @@ import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.competition.controller.domain.BizCompetitionResult;
@@ -32,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -58,6 +60,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final BizRelateNeedMapper bizRelateNeedMapper;
     private final BizCompetitionResultMapper bizCompetitionResultMapper;
     private final SysDictDataMapper sysDictDataMapper;
+    private final NeeProcedureInfoMapper neeProcedureInfoMapper;
 
     /**
      * 查询赛事信息
@@ -66,6 +69,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public BizCompetitionInfoVo queryById(Long id){
         BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
 
+        if (bizCompetitionInfoVo == null) {
+            log.error("赛事信息不存在");
+            return null;
+        }
         BizCompetitionDatasetInfo datasetInfo = datasetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
                                         .eq(BizCompetitionDatasetInfo::getCompetitionId, id)
                                         .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.DATASET.getCode())
@@ -185,6 +192,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             add.setDataOssName(sysOssVo!=null?sysOssVo.getOriginalName():null);
         }
 
+        Long needId = add.getNeedId();
+        if (needId != null) {
+            NeeProcedureInfo needVo = neeProcedureInfoMapper.selectById(needId);
+            add.setNeedName(needVo!=null?needVo.getDemandName():null);
+        }
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             Long datasetOssId = bo.getDatasetOss();
@@ -468,18 +480,30 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
 
         this.checkTeamSecretLevel(bizCompetitionInfoVo.getPublishScopeId(), bo.getTeamId());
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
+        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        String userIdStr = userIdList.stream()
+            .map(String::valueOf)
+            .collect(Collectors.joining(","));
+        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
 
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setBizType(CompetitionModelTypeEnum.TEAM.getCode());
         apply.setBizId(bo.getTeamId());
         apply.setBizName(bizCompetitionTeamVo.getTeamName());
-        apply.setApplyTime(new Date());
         apply.setCreateBy(LoginHelper.getUsername());
         apply.setCreateTime(new Date());
         apply.setApplyTime(new Date());
         apply.setApprovalUserId(LoginHelper.getUserId());
         apply.setApprovalStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
+        apply.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
+        apply.setLeaderId(LoginHelper.getUserId());
+        apply.setTeamMember(JsonUtils.toJsonString(userIdStr));
+        TeamInfoVO teamInfoVO = new TeamInfoVO();
+        teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
+        teamInfoVO.setTeamMemberList(sysUsers);
+        apply.setApplyMemberJson(JsonUtils.toJsonString(teamInfoVO));
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
@@ -533,6 +557,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("非赛事报名时间");
         }
 
+        SysUser sysUser = sysUserMapper.selectById(LoginHelper.getUserId());
+
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setBizType(CompetitionModelTypeEnum.PERSONAL.getCode());
@@ -544,6 +570,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         apply.setDelFlag(DelFlagEnum.NORMAL.getCode());
         apply.setApprovalUserId(LoginHelper.getUserId());
         apply.setApprovalStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
+        apply.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
+        apply.setApplyMemberJson(JsonUtils.toJsonString(sysUser));
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
@@ -821,10 +849,23 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Long applyUserId = detailVo.getApplyUserId();
         Long needId = bizCompetitionInfoVo.getNeedId();
         SysUser sysUser = sysUserMapper.selectUserById(applyUserId);
-        BizRelateNeedVo bizRelateNeedVo = bizRelateNeedMapper.selectVoById(needId);
+
+        BizRelateNeedVo bizRelateNeedVo = this.copyNeedVo(needId);
         detailVo.setSysUser(sysUser);
         detailVo.setBizRelateNeedVo(bizRelateNeedVo);
         return detailVo;
+    }
+
+    private BizRelateNeedVo copyNeedVo(Long needId) {
+        BizRelateNeedVo bizRelateNeedVo = new BizRelateNeedVo();
+        NeeProcedureInfoVo neeProcedureInfoVo = neeProcedureInfoMapper.selectVoById(needId);
+        bizRelateNeedVo.setId(needId);
+        bizRelateNeedVo.setName(neeProcedureInfoVo.getDemandName());
+        bizRelateNeedVo.setKeyWords(neeProcedureInfoVo.getKeyWords());
+        bizRelateNeedVo.setBelongField(neeProcedureInfoVo.getBelongingField());
+        bizRelateNeedVo.setTechnicalClass(neeProcedureInfoVo.getTechniqueClass());
+//        bizRelateNeedVo.setNeedDesc(neeProcedureInfoVo.getDemandDescribeMind());
+        return bizRelateNeedVo;
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.ruoyi.competition.domain.bo.api;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 @Data
@@ -43,8 +42,8 @@ public class ApiCompetiontionReqBo {
         @NotNull(message = "赛事ID不能为空")
         private Long competitionId;
 
-        @NotEmpty(message = "参赛资料")
-        private String informationFileUrl;
+        @NotNull(message = "参赛资料ID")
+        private Long applyFileId;
 
         @NotNull(message = "团队ID不能为空")
         private Long teamId;
@@ -55,8 +54,8 @@ public class ApiCompetiontionReqBo {
         @NotNull(message = "赛事ID不能为空")
         private Long competitionId;
 
-        @NotEmpty(message = "参赛资料")
-        private String informationFileUrl;
+        @NotNull(message = "参赛资料")
+        private Long applyFileId;
     }
 
     @Data

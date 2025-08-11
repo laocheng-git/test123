@@ -2,10 +2,12 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 参赛报名视图对象 biz_competition_apply
@@ -68,12 +70,6 @@ public class BizCompetitionApplyVo implements Serializable {
     private Long competitionId;
 
     /**
-     * 资料
-     */
-    @ExcelProperty(value = "资料")
-    private String informationFileUrl;
-
-    /**
      * 队长ID
      */
     @ExcelProperty(value = "队长ID")
@@ -91,7 +87,83 @@ public class BizCompetitionApplyVo implements Serializable {
     @ExcelProperty(value = "业务名称")
     private String bizName;
 
+    /**
+     * 赛事名称
+     */
+    @ExcelProperty(value = "赛事名称")
+    private String competitionName;
 
+    /**
+     * 赛事类型
+     */
+    @ExcelProperty(value = "赛事类型")
+    private Long competitionTypeId;
+    /**
+     * 赛事名称
+     */
+    private String competitionTypeName;
 
+    /**
+     * 赛事相关基础信息JSON
+     */
+    @ExcelProperty(value = "赛事相关基础信息JSON")
+    private String competitionJson;
+
+    /**
+     * 申请人
+     */
+    private String createBy;
+
+    /**
+    * 关联需求
+     */
+    private String needName;
+
+    /**
+     * 模式名称
+     */
+    private String modelTypeName;
+    /**
+     * 发布范围名称
+     */
+    private String publishScopeName;
+    /**
+     * 报名资料ID
+     */
+    @ExcelProperty(value = "报名资料ID")
+    private Long applyFileId;
+
+    /**
+     * 报名资料名称
+     */
+    @ExcelProperty(value = "报名资料名称")
+    private String applyFileName;
+
+    /**
+     * 报名资料ossURL
+     */
+    @ExcelProperty(value = "报名资料ossURL")
+    private String applyFileUrl;
+
+    /**
+     * 报名成员信息JSON
+     */
+    @ExcelProperty(value = "报名成员信息JSON")
+    private String applyMemberJson;
+
+    /**
+     * 报名用户信息
+     */
+    private SysUser applyUser;
+
+    /**
+     * 报名团队信息
+     */
+    private BizCompetitionTeamVo applyTeamVo;
+
+    /**
+     * 团队成员信息
+     */
+    private List<SysUser> teamMemberList;
 
 }

@@ -39,7 +39,6 @@ public class BizCompetitionInfoBo extends BaseEntity {
     private Long typeId;
 
 
-
     /**
      * 队伍人数
      */

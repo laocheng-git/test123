@@ -70,12 +70,6 @@ public class BizCompetitionApplyBo extends BaseEntity {
     private Long competitionId;
 
     /**
-     * 资料
-     */
-    @NotBlank(message = "资料不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String informationFileUrl;
-
-    /**
      * 队长ID
      */
     @NotNull(message = "队长ID不能为空", groups = { AddGroup.class, EditGroup.class })
@@ -92,6 +86,48 @@ public class BizCompetitionApplyBo extends BaseEntity {
      */
     @NotBlank(message = "业务名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String bizName;
+
+    /**
+     * 赛事名称
+     */
+    @NotBlank(message = "赛事名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String competitionName;
+
+    /**
+     * 赛事类型
+     */
+    @NotNull(message = "赛事类型不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long competitionTypeId;
+
+    /**
+     * 赛事相关基础信息JSON
+     */
+    @NotBlank(message = "赛事相关基础信息JSON不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String competitionJson;
+
+    /**
+     * 报名资料ID
+     */
+    @NotNull(message = "报名资料ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long applyFileId;
+
+    /**
+     * 报名资料名称
+     */
+    @NotBlank(message = "报名资料名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String applyFileName;
+
+    /**
+     * 报名资料ossURL
+     */
+    @NotBlank(message = "报名资料ossURL不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String applyFileUrl;
+
+    /**
+     * 报名成员信息JSON
+     */
+    @NotBlank(message = "报名成员信息JSON不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String applyMemberJson;
 
 
 }

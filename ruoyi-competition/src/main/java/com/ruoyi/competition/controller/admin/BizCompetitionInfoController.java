@@ -26,7 +26,6 @@ import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
-import com.ruoyi.system.mapper.SysDictDataMapper;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +54,6 @@ import java.util.List;
 public class BizCompetitionInfoController extends BaseController {
 
     private final IBizCompetitionInfoService iBizCompetitionInfoService;
-    private final SysDictDataMapper sysDictDataMapper;
     private final ICompetitionSynStatusService competitionSynStatusService;
 
     /**

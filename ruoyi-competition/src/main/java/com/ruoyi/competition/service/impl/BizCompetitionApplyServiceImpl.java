@@ -5,13 +5,19 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.JsonUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.bo.BizCompetitionApplyBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionApplyVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.TeamInfoVO;
 import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
+import com.ruoyi.competition.enums.CompetitionBizTypeEnum;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +42,25 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
      */
     @Override
     public BizCompetitionApplyVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        BizCompetitionApplyVo bizCompetitionApplyVo = baseMapper.selectVoById(id);
+        if (bizCompetitionApplyVo == null) {
+            return null;
+        }
+        Long bizType = bizCompetitionApplyVo.getBizType();
+        String applyMemberJson = bizCompetitionApplyVo.getApplyMemberJson();
+        if (StringUtils.isNotBlank(applyMemberJson)) {
+            if (CompetitionBizTypeEnum.PERSONAL.getCode().equals(bizType)) {
+                SysUser sysUser = JsonUtils.parseObject(applyMemberJson, SysUser.class);
+                bizCompetitionApplyVo.setApplyUser(sysUser);
+            } else {
+                TeamInfoVO teamInfoVO = JsonUtils.parseObject(applyMemberJson, TeamInfoVO.class);
+                bizCompetitionApplyVo.setApplyTeamVo(teamInfoVO.getBizCompetitionTeamVo());
+                bizCompetitionApplyVo.setTeamMemberList(teamInfoVO.getTeamMemberList());
+            }
+        }
+        bizCompetitionApplyVo.setCompetitionJson(null);
+        bizCompetitionApplyVo.setApplyMemberJson( null);
+        return bizCompetitionApplyVo;
     }
 
     /**
@@ -46,6 +70,21 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
     public TableDataInfo<BizCompetitionApplyVo> queryPageList(BizCompetitionApplyBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<BizCompetitionApply> lqw = buildQueryWrapper(bo);
         Page<BizCompetitionApplyVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        if (result!= null && result.getTotal()>0) {
+            result.getRecords().forEach(vo -> {
+                String jsonStr = vo.getCompetitionJson();
+                if (StringUtils.isNotBlank(jsonStr)) {
+                    BizCompetitionInfoVo bizCompetitionInfoVo = JsonUtils.parseObject(jsonStr, BizCompetitionInfoVo.class);
+                    vo.setCompetitionTypeName(bizCompetitionInfoVo.getTypeName());
+                    vo.setNeedName(bizCompetitionInfoVo.getNeedName());
+                    vo.setModelTypeName(bizCompetitionInfoVo.getModelTypeName());
+                    vo.setPublishScopeName(bizCompetitionInfoVo.getPublishScopeName());
+
+                    vo.setCompetitionJson(null);
+                }
+                vo.setApplyMemberJson( null);
+            });
+        }
         return TableDataInfo.build(result);
     }
 
@@ -63,6 +102,16 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         LambdaQueryWrapper<BizCompetitionApply> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getBizId() != null, BizCompetitionApply::getBizId, bo.getBizId());
         lqw.eq(bo.getBizType() != null, BizCompetitionApply::getBizType, bo.getBizType());
+        lqw.eq(bo.getApplyTime() != null, BizCompetitionApply::getApplyTime, bo.getApplyTime());
+        lqw.eq(bo.getApprovalUserId() != null, BizCompetitionApply::getApprovalUserId, bo.getApprovalUserId());
+        lqw.eq(bo.getApprovalStatus() != null, BizCompetitionApply::getApprovalStatus, bo.getApprovalStatus());
+        lqw.eq(StringUtils.isNotBlank(bo.getApprovalOpinion()), BizCompetitionApply::getApprovalOpinion, bo.getApprovalOpinion());
+        lqw.eq(bo.getCompetitionId() != null, BizCompetitionApply::getCompetitionId, bo.getCompetitionId());
+        lqw.eq(bo.getLeaderId() != null, BizCompetitionApply::getLeaderId, bo.getLeaderId());
+        lqw.eq(StringUtils.isNotBlank(bo.getTeamMember()), BizCompetitionApply::getTeamMember, bo.getTeamMember());
+        lqw.like(StringUtils.isNotBlank(bo.getBizName()), BizCompetitionApply::getBizName, bo.getBizName());
+        lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionApply::getCompetitionName, bo.getCompetitionName());
+        lqw.eq(bo.getCompetitionTypeId() != null, BizCompetitionApply::getCompetitionTypeId, bo.getCompetitionTypeId());
         return lqw;
     }
 
