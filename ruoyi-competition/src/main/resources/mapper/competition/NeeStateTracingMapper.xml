@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.NeeStateTracingMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.NeeStateTracing" id="NeeStateTracingResult">
+        <result property="id" column="id"/>
+        <result property="demandId" column="demand_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="demandState" column="demand_state"/>
+        <result property="operationalOpinion" column="operational_opinion"/>
+        <result property="operationalBy" column="operational_by"/>
+        <result property="operationalDatetime" column="operational_datetime"/>
+    </resultMap>
+
+
+</mapper>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.NeeDataSetMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.NeeDataSet" id="NeeDataSetResult">
+        <result property="id" column="id"/>
+        <result property="competitionId" column="competition_id"/>
+        <result property="competitionType" column="competition_type"/>
+        <result property="dataSetId" column="data_set_id"/>
+        <result property="standardSetId" column="standard_set_id"/>
+        <result property="version" column="version"/>
+        <result property="fileName" column="file_name"/>
+        <result property="dataFormat" column="data_format"/>
+        <result property="dataSetState" column="data_set_state"/>
+        <result property="remark1" column="remark1"/>
+        <result property="remark2" column="remark2"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+
+</mapper>
