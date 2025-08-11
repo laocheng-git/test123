@@ -223,4 +223,9 @@ public class SysUser extends BaseEntity {
      */
     private String deptName;
 
+    /**
+     * 涉密级别
+     */
+    private Long secretLevel;
+
 }

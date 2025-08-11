@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizRelateNeedBo;
 import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
 import com.ruoyi.competition.service.IBizRelateNeedService;
+import com.ruoyi.competition.service.INeeProcedureInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +37,7 @@ import java.util.List;
 public class BizRelateNeedController extends BaseController {
 
     private final IBizRelateNeedService iBizRelateNeedService;
+    private final INeeProcedureInfoService neeProcedureInfoService;
 
     /**
      * 查询赛事关联需求列表
@@ -51,8 +53,10 @@ public class BizRelateNeedController extends BaseController {
      * @return
      */
     @GetMapping("/getList")
-    public R<List<BizRelateNeedVo>> getList() {
-        return R.ok(iBizRelateNeedService.queryList(new BizRelateNeedBo()));
+    public R<List<BizRelateNeedVo>> getNameList() {
+
+        List<BizRelateNeedVo> nameList = neeProcedureInfoService.getNameList();
+        return R.ok(nameList);
     }
 
     /**

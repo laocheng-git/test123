@@ -15,6 +15,7 @@ import com.ruoyi.competition.domain.bo.BizCompetitionTeamApplyBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
@@ -162,6 +163,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
         bizCompetitionTeamUser.setCreateBy(LoginHelper.getUsername());
         bizCompetitionTeamUser.setCreateTime(new Date());
         bizCompetitionTeamUser.setLeader(0L);
+        bizCompetitionTeamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
         return bizCompetitionTeamUserMapper.insert(bizCompetitionTeamUser) > 0;
     }
 

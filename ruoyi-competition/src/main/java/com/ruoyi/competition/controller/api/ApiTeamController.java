@@ -38,12 +38,11 @@ public class ApiTeamController extends BaseController {
      * 队伍详情
      * @return
      */
-    @GetMapping("/temaDetail/{teamId}")
-    public R<BizCompetitionTeamVo> temaDetail(@PathVariable Long id) {
+    @GetMapping("/teamDetail/{teamId}")
+    public R<BizCompetitionTeamVo> teamDetail(@PathVariable Long id) {
 
         return R.ok(teamService.queryById(id));
     }
-
 
 
     /**

@@ -165,7 +165,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
             .eq(BizCompetitionDatasetInfo::getDataType, bizType)
             .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
         );
-        if (CollectionUtil.isEmpty(bizCompetitionDatasetInfoVos)) {
+        if (CollectionUtil.isNotEmpty(bizCompetitionDatasetInfoVos)) {
             return bizCompetitionDatasetInfoVos.get(0).getVersion();
         }
         return null;

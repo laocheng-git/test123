@@ -1,10 +1,10 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.NeeProcedureInfo;
-import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
-import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
+import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
+import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +46,6 @@ public interface INeeProcedureInfoService {
      * 校验并批量删除需求流程审批信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizRelateNeedVo> getNameList();
 }

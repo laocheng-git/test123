@@ -1,23 +1,25 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
-import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.NeeProcedureInfo;
+import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
+import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
+import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
+import com.ruoyi.competition.enums.NeedStatusEnum;
 import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 需求流程审批Service业务层处理
@@ -121,5 +123,21 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<BizRelateNeedVo> getNameList() {
+        List<NeeProcedureInfoVo> neeProcedureInfoVos = baseMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .in(NeeProcedureInfo::getDemandCheckState, Arrays.asList(NeedStatusEnum.DEVELOPING.getCode() + "", NeedStatusEnum.WAIT_ISSUE.getCode() + ""))
+            .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName));
+        if (CollectionUtil.isEmpty(neeProcedureInfoVos)) {
+            return Collections.emptyList();
+        }
+        return neeProcedureInfoVos.stream().map(item -> {
+            BizRelateNeedVo needVo = new BizRelateNeedVo();
+            needVo.setId(item.getId());
+            needVo.setName(item.getDemandName());
+            return needVo;
+        }).collect(Collectors.toList());
     }
 }

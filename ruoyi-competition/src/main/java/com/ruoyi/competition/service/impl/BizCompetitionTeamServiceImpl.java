@@ -185,7 +185,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
             .eq(BizCompetitionTeam::getTeamName, joinBo.getName()));
         if (count == 0) {
-            throw new RuntimeException("队伍已存在");
+            throw new RuntimeException("队伍不存在");
         }
         List<BizCompetitionTeamVo> bizCompetitionTeams = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>()
             .eq(BizCompetitionTeam::getTeamName, joinBo.getName()));
@@ -193,15 +193,17 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeams.get(0);
         Long teamId = bizCompetitionTeamVo.getId();
 
-        Long aLong = bizCompetitionTeamUserMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId).eq(BizCompetitionTeamUser::getUserId, LoginHelper.getUserId()));
+        Long aLong = bizCompetitionTeamUserMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId)
+            .eq(BizCompetitionTeamUser::getUserId, LoginHelper.getUserId()));
         if (aLong > 0) {
             throw new RuntimeException("已加入该队伍,无需再次申请");
         }
-        List<BizCompetitionTeamApplyVo> bizCompetitionTeamApplyVos = bizCompetitionTeamApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamApply>().eq(BizCompetitionTeamApply::getTeamId, teamId)
+        BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = bizCompetitionTeamApplyMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionTeamApply>()
+            .eq(BizCompetitionTeamApply::getTeamId, teamId)
+            .eq(BizCompetitionTeamApply::getUserId, LoginHelper.getUserId())
             .orderByDesc(BizCompetitionTeamApply::getApplyTime)
             .last("limit 1"));
-        BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = bizCompetitionTeamApplyVos.get(0);
-        if (bizCompetitionTeamApplyVo.getStatus() == 0) {
+        if (bizCompetitionTeamApplyVo !=null && bizCompetitionTeamApplyVo.getStatus() == 0) {
             throw new RuntimeException("已存在申请信息，无需重复申请");
         }
 
@@ -272,6 +274,9 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             throw new RuntimeException("没有权限移除队员");
         }
 
+        if (bo.getTeamUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("不能移除自己");
+        }
         return bizCompetitionTeamUserMapper.deleteById(bo.getTeamUserId())>0;
     }
 
@@ -281,6 +286,9 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVos = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
             .eq(BizCompetitionTeamUser::getUserId, LoginHelper.getUserId()));
 
+        if (CollectionUtil.isEmpty(bizCompetitionTeamUserVos)) {
+            return Collections.emptyList();
+        }
         List<Long> teamIds = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getTeamId).collect(Collectors.toList());
         return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>().in(BizCompetitionTeam::getId, teamIds).orderByDesc(BizCompetitionTeam::getCreateTime));
     }
@@ -294,6 +302,9 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         }
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
             throw new RuntimeException("没有权限移交队长");
+        }
+        if(bo.getUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("不能移交队长给自己");
         }
 
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVos = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
