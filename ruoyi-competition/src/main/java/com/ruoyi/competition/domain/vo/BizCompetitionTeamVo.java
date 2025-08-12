@@ -39,6 +39,10 @@ public class BizCompetitionTeamVo implements Serializable {
      * 队长ID
      */
     private Long leaderUserId;
+    /**
+     * 队长名称
+     */
+    private String leaderName;
 
     private Boolean isLeader;
 }

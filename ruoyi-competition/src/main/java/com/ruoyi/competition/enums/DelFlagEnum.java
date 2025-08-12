@@ -11,7 +11,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum DelFlagEnum {
 
-    // 0 未删除 1 已删除
+    // 0 未删除 2 已删除
     NORMAL(0L, "未删除"),
     DELETED(2L, "已删除");
 

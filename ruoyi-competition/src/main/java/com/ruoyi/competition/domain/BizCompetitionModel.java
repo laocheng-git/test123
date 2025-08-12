@@ -59,16 +59,11 @@ public class BizCompetitionModel extends BaseEntity {
     /**
      * 比赛成绩
      */
-    private Double score;
+    private Long score;
     /**
      * 模型编码
      */
     private String modelCode;
-    /**
-     * 团队名称/用户名称
-     */
-    private String bizName;
-
     /**
      * 模型运行ID
      */
@@ -85,4 +80,26 @@ public class BizCompetitionModel extends BaseEntity {
      * 模型源代码名称
      */
     private String sourceFileName;
+    /**
+     * 业务名称
+     */
+    private String bizName;
+    /**
+     * 赛事信息JSON存储
+     */
+    private String competitionJson;
+    /**
+     * 赛事名称
+     */
+    private String competitionName;
+    /**
+     * 赛事类型ID
+     */
+    private Long competitionTypeId;
+
+    /**
+     * 成员信息JSON存储
+     */
+    private String memberJson;
+
 }

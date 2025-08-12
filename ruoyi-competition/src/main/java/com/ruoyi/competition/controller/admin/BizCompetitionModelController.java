@@ -11,6 +11,7 @@ import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
+import com.ruoyi.competition.domain.bo.CompetitionModelReqBo;
 import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
 import com.ruoyi.competition.domain.vo.*;
@@ -46,8 +47,13 @@ public class BizCompetitionModelController extends BaseController {
      */
     // @SaCheckPermission("competition:CompetitionModel:list")
     @GetMapping("/list")
-    public TableDataInfo<BizCompetitionModelVo> list(BizCompetitionModelBo bo, PageQuery pageQuery) {
-        return iBizCompetitionModelService.queryPageList(bo, pageQuery);
+    public TableDataInfo<BizCompetitionModelVo> list(@RequestBody CompetitionModelReqBo bo, PageQuery pageQuery) {
+        BizCompetitionModelBo modelBo = new BizCompetitionModelBo();
+        modelBo.setBizType(bo.getBizType());
+        modelBo.setBizName(bo.getBizName());
+        modelBo.setCompetitionName(bo.getCompetitionName());
+        modelBo.setCompetitionTypeId(bo.getTypeId());
+        return iBizCompetitionModelService.queryPageList(modelBo, pageQuery);
     }
 
     /**

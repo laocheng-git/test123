@@ -24,6 +24,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="sourceFileId" column="source_file_id"/>
         <result property="sourceFileName" column="source_file_name"/>
         <result property="bizName" column="biz_name"/>
+        <result property="competitionJson" column="competition_json"/>
+        <result property="competitionName" column="competition_name"/>
+        <result property="competitionTypeId" column="competition_type_id"/>
+        <result property="memberJson" column="member_json"/>
     </resultMap>
 
 

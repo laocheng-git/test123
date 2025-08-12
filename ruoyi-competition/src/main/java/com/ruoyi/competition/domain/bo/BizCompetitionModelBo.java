@@ -67,7 +67,7 @@ public class BizCompetitionModelBo extends BaseEntity {
      * 比赛成绩
      */
     @NotNull(message = "比赛成绩不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Double score;
+    private Long score;
 
     /**
      * 模型编码
@@ -104,6 +104,24 @@ public class BizCompetitionModelBo extends BaseEntity {
      */
     @NotBlank(message = "业务名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String bizName;
+
+    /**
+     * 赛事信息JSON存储
+     */
+    @NotBlank(message = "赛事信息JSON存储不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String competitionJson;
+
+    /**
+     * 赛事名称
+     */
+    @NotBlank(message = "赛事名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String competitionName;
+
+    /**
+     * 赛事类型ID
+     */
+    @NotNull(message = "赛事类型ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long competitionTypeId;
 
 
 }

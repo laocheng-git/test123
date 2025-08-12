@@ -2,10 +2,12 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 模型视图对象 biz_comment_model
@@ -103,5 +105,35 @@ public class BizCompetitionModelVo implements Serializable {
      */
     @ExcelProperty(value = "模型源代码名称")
     private String sourceFileName;
+
+    /**
+     * 赛事信息JSON存储
+     */
+    @ExcelProperty(value = "赛事信息JSON存储")
+    private String competitionJson;
+
+    /**
+     * 赛事名称
+     */
+    @ExcelProperty(value = "赛事名称")
+    private String competitionName;
+
+    /**
+     * 赛事类型ID
+     */
+    @ExcelProperty(value = "赛事类型ID")
+    private Long competitionTypeId;
+
+    private String typeName;
+    private String modelTypeName;
+
+    /**
+     * 成员信息JSON存储
+     */
+    private String memberJson;
+
+    private SysUser submitPersonData;
+    private BizCompetitionTeamVo submitTeamData;
+    private List<SysUser> teamMemberList;
 
 }

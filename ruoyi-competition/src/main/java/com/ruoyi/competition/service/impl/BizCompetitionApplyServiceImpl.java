@@ -78,8 +78,8 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
                     vo.setCompetitionTypeName(bizCompetitionInfoVo.getTypeName());
                     vo.setNeedName(bizCompetitionInfoVo.getNeedName());
                     vo.setModelTypeName(bizCompetitionInfoVo.getModelTypeName());
+                    vo.setTypeName(bizCompetitionInfoVo.getTypeName());
                     vo.setPublishScopeName(bizCompetitionInfoVo.getPublishScopeName());
-
                     vo.setCompetitionJson(null);
                 }
                 vo.setApplyMemberJson( null);

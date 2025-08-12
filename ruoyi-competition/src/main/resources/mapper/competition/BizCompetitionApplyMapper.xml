@@ -28,6 +28,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="applyFileName" column="apply_file_name"/>
         <result property="applyFileUrl" column="apply_file_url"/>
         <result property="applyMemberJson" column="apply_member_json"/>
+        <result property="approvalUserName" column="approval_user_name"/>
     </resultMap>
 
 

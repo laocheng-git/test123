@@ -9,6 +9,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionModel;
@@ -44,14 +45,31 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
-    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
 
     /**
      * 查询模型
      */
     @Override
     public BizCompetitionModelVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
+        if (bizCompetitionModelVo == null) {
+            throw new RuntimeException("模型不存在");
+        }
+        Long bizType = bizCompetitionModelVo.getBizType();
+        String memberJson = bizCompetitionModelVo.getMemberJson();
+        if (StringUtils.isNotBlank(memberJson)) {
+            if (CompetitionBizTypeEnum.PERSONAL.getCode().equals(bizType)) {
+                SysUser sysUser = JsonUtils.parseObject(memberJson, SysUser.class);
+                bizCompetitionModelVo.setSubmitPersonData(sysUser);
+            } else {
+                TeamInfoVO teamInfoVO = JsonUtils.parseObject(memberJson, TeamInfoVO.class);
+                bizCompetitionModelVo.setSubmitTeamData(teamInfoVO.getBizCompetitionTeamVo());
+                bizCompetitionModelVo.setTeamMemberList(teamInfoVO.getTeamMemberList());
+            }
+        }
+        bizCompetitionModelVo.setCompetitionJson(null);
+        bizCompetitionModelVo.setMemberJson( null);
+        return bizCompetitionModelVo;
     }
 
     /**
@@ -61,6 +79,16 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public TableDataInfo<BizCompetitionModelVo> queryPageList(BizCompetitionModelBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<BizCompetitionModel> lqw = buildQueryWrapper(bo);
         Page<BizCompetitionModelVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        if (result != null && result.getTotal()>0) {
+            for (BizCompetitionModelVo record : result.getRecords()) {
+                String competitionJson = record.getCompetitionJson();
+                if (StringUtils.isNotBlank(competitionJson)) {
+                    BizCompetitionInfoVo competitionInfoVo = JsonUtils.parseObject(competitionJson, BizCompetitionInfoVo.class);
+                    record.setModelTypeName(competitionInfoVo.getModelTypeName());
+                    record.setTypeName(competitionInfoVo.getTypeName());
+                }
+            }
+        }
         return TableDataInfo.build(result);
     }
 
@@ -74,13 +102,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     }
 
     private LambdaQueryWrapper<BizCompetitionModel> buildQueryWrapper(BizCompetitionModelBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizCompetitionModel> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getCompetitionId() != null, BizCompetitionModel::getCompetitionId, bo.getCompetitionId());
+        lqw.eq(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionModel::getCompetitionName, bo.getCompetitionName());
+        lqw.eq(bo.getCompetitionTypeId()!=null, BizCompetitionModel::getCompetitionTypeId, bo.getCompetitionTypeId());
         lqw.eq(bo.getBizId() != null, BizCompetitionModel::getBizId, bo.getBizId());
-        lqw.eq(StringUtils.isNotBlank(bo.getRunFileUrl()), BizCompetitionModel::getRunFileUrl, bo.getRunFileUrl());
-        lqw.eq(StringUtils.isNotBlank(bo.getSourceFileUrl()), BizCompetitionModel::getSourceFileUrl, bo.getSourceFileUrl());
         lqw.eq(bo.getBizType() != null, BizCompetitionModel::getBizType, bo.getBizType());
+        lqw.like(StringUtils.isNotBlank(bo.getBizName()), BizCompetitionModel::getBizName, bo.getBizName());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionModel::getSubmitTime, bo.getSubmitTime());
         lqw.eq(bo.getScore() != null, BizCompetitionModel::getScore, bo.getScore());
         return lqw;

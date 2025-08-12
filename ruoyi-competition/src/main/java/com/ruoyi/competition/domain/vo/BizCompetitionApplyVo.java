@@ -50,7 +50,7 @@ public class BizCompetitionApplyVo implements Serializable {
      */
     @ExcelProperty(value = "审核人员ID")
     private Long approvalUserId;
-
+    private String approvalUserName;
     /**
      * 审核状态
      */
@@ -123,6 +123,10 @@ public class BizCompetitionApplyVo implements Serializable {
      * 模式名称
      */
     private String modelTypeName;
+    /**
+     * 赛事类型
+     */
+    private String typeName;
     /**
      * 发布范围名称
      */
