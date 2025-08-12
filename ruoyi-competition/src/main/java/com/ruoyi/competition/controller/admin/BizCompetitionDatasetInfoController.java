@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 赛事数据集维护
+ * 后台管理—————赛事数据集维护
  *
  * @author ruoyi
  * @date 2025-08-04

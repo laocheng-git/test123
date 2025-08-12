@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 评论点赞
+ * 后台管理—————评论点赞
  *
  * @author ruoyi
  * @date 2025-07-31

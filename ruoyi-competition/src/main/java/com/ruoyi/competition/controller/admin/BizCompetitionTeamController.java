@@ -25,7 +25,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 参赛队伍
+ * 后台管理—————参赛队伍
  *
  * @author ruoyi
  * @date 2025-07-31

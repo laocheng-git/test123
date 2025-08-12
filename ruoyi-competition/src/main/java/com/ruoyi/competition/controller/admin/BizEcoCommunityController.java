@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 生态社区
+ * 后台管理—————生态社区
  *
  * @author ruoyi
  * @date 2025-07-31

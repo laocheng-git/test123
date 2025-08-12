@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 赛事公布结果
+ * 后台管理—————赛事公布结果
  *
  * @author ruoyi
  * @date 2025-08-11

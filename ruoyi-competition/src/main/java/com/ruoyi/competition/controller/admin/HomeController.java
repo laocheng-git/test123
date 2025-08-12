@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 后台首页接口
+ * 后台管理—————后台首页接口
  * @author zhangyd
  */
 @Validated

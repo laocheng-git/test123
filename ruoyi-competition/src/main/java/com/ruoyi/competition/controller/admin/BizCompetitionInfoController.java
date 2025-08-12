@@ -41,7 +41,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 赛事信息
+ * 后台管理—————赛事信息
  *
  * @author ruoyi
  * @date 2025-07-31

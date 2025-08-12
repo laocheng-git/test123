@@ -28,7 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 模型作品
+ * 后台管理—————参赛作品
  *
  * @author ruoyi
  * @date 2025-08-01
