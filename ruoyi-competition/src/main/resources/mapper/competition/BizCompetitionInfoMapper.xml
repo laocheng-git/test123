@@ -44,7 +44,7 @@
         <result property="commentNum" column="comment_num"/>
         <result property="applyTeamNum" column="apply_team_num"/>
         <result property="applyTeamUserNum" column="apply_team_user_num"/>
-        <result property="dataOssVersion" column="data_oss_version"/>
+        <result property="datasetOssVersion" column="dataset_oss_version"/>
         <result property="standardOssVersion" column="standard_oss_version"/>
         <result property="needName" column="need_name"/>
     </resultMap>

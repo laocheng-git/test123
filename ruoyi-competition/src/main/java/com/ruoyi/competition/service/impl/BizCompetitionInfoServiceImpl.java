@@ -10,6 +10,7 @@ import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
@@ -184,7 +185,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setStatus(CompetitionStatusEnum.APPROVAL_ING.getCode()); // 审核中
         add.setViewNum(0L);
         add.setCollectNum(0L);
-        add.setDataOssVersion(1L);
+        add.setDatasetOssVersion(1L);
         add.setStandardOssVersion(1L);
 
         Long dataOssId = bo.getDataOssId();
@@ -495,7 +496,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             .map(String::valueOf)
             .collect(Collectors.joining(","));
         List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
-
+        List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setBizType(CompetitionModelTypeEnum.TEAM.getCode());
@@ -511,7 +512,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         apply.setTeamMember(JsonUtils.toJsonString(userIdStr));
         TeamInfoVO teamInfoVO = new TeamInfoVO();
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
-        teamInfoVO.setTeamMemberList(sysUsers);
+        teamInfoVO.setTeamMemberList(sysUserVos);
         apply.setApplyMemberJson(JsonUtils.toJsonString(teamInfoVO));
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
@@ -569,7 +570,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
 
         SysUser sysUser = sysUserMapper.selectById(LoginHelper.getUserId());
-
+        BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setBizType(CompetitionModelTypeEnum.PERSONAL.getCode());
@@ -582,7 +583,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         apply.setApprovalUserId(LoginHelper.getUserId());
         apply.setApprovalStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
         apply.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
-        apply.setApplyMemberJson(JsonUtils.toJsonString(sysUser));
+        apply.setApplyMemberJson(JsonUtils.toJsonString(sysUserVo));
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
@@ -724,14 +725,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public Boolean view(Long id) {
         BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
         if (bizCompetitionInfoVo == null) {
-//            throw new RuntimeException("赛事信息不存在");
             log.error("赛事 {} 信息不存在", id);
             return true;
         }
-        BizCompetitionInfo update = new BizCompetitionInfo();
-        update.setId(id);
-        update.setViewNum(bizCompetitionInfoVo.getViewNum() + 1);
-        return baseMapper.updateById(update)>0;
+
+        ForkJoinPool.commonPool().execute(()-> {
+            BizCompetitionInfo update = new BizCompetitionInfo();
+            update.setId(id);
+            update.setViewNum(bizCompetitionInfoVo.getViewNum() + 1);
+            baseMapper.updateById(update);
+        });
+        return true;
     }
 
     @Override
@@ -804,9 +808,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Long applyUserId = detailVo.getApplyUserId();
         Long needId = bizCompetitionInfoVo.getNeedId();
         SysUser sysUser = sysUserMapper.selectUserById(applyUserId);
-
+        BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
         BizRelateNeedVo bizRelateNeedVo = this.copyNeedVo(needId);
-        detailVo.setSysUser(sysUser);
+        detailVo.setSysUser(sysUserVo);
         detailVo.setBizRelateNeedVo(bizRelateNeedVo);
         return detailVo;
     }

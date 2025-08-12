@@ -36,5 +36,23 @@ public class BizRemindMessageVo implements Serializable {
     @ExcelProperty(value = "是否已读")
     private Long readFlag;
 
+    /**
+     * 消息接收人ID
+     */
+    @ExcelProperty(value = "消息接收人ID")
+    private Long userId;
+
+    /**
+     * 消息类型 0用户消息
+     */
+    @ExcelProperty(value = "消息类型 0用户消息")
+    private Long bizType;
+
+    /**
+     * 业务数据ID
+     */
+    @ExcelProperty(value = "业务数据ID")
+    private Long bizId;
+
 
 }

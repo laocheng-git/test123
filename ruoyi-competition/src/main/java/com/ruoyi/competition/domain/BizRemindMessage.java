@@ -1,6 +1,5 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -24,7 +23,7 @@ public class BizRemindMessage extends BaseEntity {
     /**
      * ID
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id")
     private Long id;
     /**
      * 是否删除
@@ -39,5 +38,17 @@ public class BizRemindMessage extends BaseEntity {
      * 是否已读
      */
     private Long readFlag;
+    /**
+     * 消息接收人ID
+     */
+    private Long userId;
+    /**
+     * 消息类型 0用户消息
+     */
+    private Long bizType;
+    /**
+     * 业务数据ID
+     */
+    private Long bizId;
 
 }

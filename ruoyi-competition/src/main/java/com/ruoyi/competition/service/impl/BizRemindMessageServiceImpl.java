@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 消息提醒Service业务层处理
@@ -59,10 +58,12 @@ public class BizRemindMessageServiceImpl implements IBizRemindMessageService {
     }
 
     private LambdaQueryWrapper<BizRemindMessage> buildQueryWrapper(BizRemindMessageBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizRemindMessage> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getMessageContent()), BizRemindMessage::getMessageContent, bo.getMessageContent());
+        lqw.like(StringUtils.isNotBlank(bo.getMessageContent()), BizRemindMessage::getMessageContent, bo.getMessageContent());
         lqw.eq(bo.getReadFlag() != null, BizRemindMessage::getReadFlag, bo.getReadFlag());
+        lqw.eq(bo.getBizType() != null, BizRemindMessage::getBizType, bo.getBizType());
+        lqw.eq(bo.getBizId() != null, BizRemindMessage::getBizId, bo.getBizId());
+        lqw.eq(bo.getUserId() != null, BizRemindMessage::getUserId, bo.getUserId());
         return lqw;
     }
 

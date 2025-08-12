@@ -1,8 +1,7 @@
 package com.ruoyi.competition.domain.vo;
 
-import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
-
 import java.util.List;
 
 @Data
@@ -16,5 +15,5 @@ public class TeamInfoVO {
     /**
      * 团队成员信息
      */
-    private List<SysUser> teamMemberList;
+    private List<BizSysUserVo> teamMemberList;
 }

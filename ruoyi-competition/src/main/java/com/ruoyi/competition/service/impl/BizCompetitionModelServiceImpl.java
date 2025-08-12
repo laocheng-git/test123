@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
@@ -19,7 +20,10 @@ import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
-import com.ruoyi.competition.mapper.*;
+import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
+import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
+import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
@@ -59,7 +63,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String memberJson = bizCompetitionModelVo.getMemberJson();
         if (StringUtils.isNotBlank(memberJson)) {
             if (CompetitionBizTypeEnum.PERSONAL.getCode().equals(bizType)) {
-                SysUser sysUser = JsonUtils.parseObject(memberJson, SysUser.class);
+                BizSysUserVo sysUser = JsonUtils.parseObject(memberJson, BizSysUserVo.class);
                 bizCompetitionModelVo.setSubmitPersonData(sysUser);
             } else {
                 TeamInfoVO teamInfoVO = JsonUtils.parseObject(memberJson, TeamInfoVO.class);

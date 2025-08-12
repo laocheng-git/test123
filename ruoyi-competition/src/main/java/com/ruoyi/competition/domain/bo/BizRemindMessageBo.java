@@ -38,5 +38,23 @@ public class BizRemindMessageBo extends BaseEntity {
     @NotNull(message = "是否已读不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long readFlag;
 
+    /**
+     * 消息接收人ID
+     */
+    @NotNull(message = "消息接收人ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long userId;
+
+    /**
+     * 消息类型 0用户消息
+     */
+    @NotNull(message = "消息类型 0用户消息不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
+
+    /**
+     * 业务数据ID
+     */
+    @NotNull(message = "业务数据ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizId;
+
 
 }

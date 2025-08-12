@@ -284,7 +284,7 @@ public class BizCompetitionInfoVo implements Serializable {
     /**
      * 数据集版本
      */
-    private Long dataOssVersion;
+    private Long datasetOssVersion;
     /**
      * 标准集版本
      */

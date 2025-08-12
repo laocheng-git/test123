@@ -13,6 +13,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
+import com.ruoyi.competition.domain.bo.CompetitionDatasetInfoAddBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
@@ -70,11 +71,10 @@ public class BizCompetitionDatasetInfoController extends BaseController {
         List<BizCompetitionDatasetVo> bizCompetitionDatasetVoList = bizCompetitionInfoVoTableDataInfo.getRows().stream().map(item -> {
             BizCompetitionDatasetVo bizCompetitionDatasetInfoVo = new BizCompetitionDatasetVo();
             BeanUtil.copyProperties(item, bizCompetitionDatasetInfoVo);
-
-            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.DATASET.getCode());
-            Long standardVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.STANDARD.getCode());
-            bizCompetitionDatasetInfoVo.setDatasetVersion(String.format(versionFormat, datasetVersion));
-            bizCompetitionDatasetInfoVo.setStandardVersion(String.format(versionFormat, standardVersion));
+/*            Long datasetVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.DATASET.getCode());
+            Long standardVersion = bizCompetitionDatasetInfoService.queryLastUseVersion(item.getId(), CompetitionDataSetTypeEnum.STANDARD.getCode());*/
+            bizCompetitionDatasetInfoVo.setDatasetVersion(String.format(versionFormat, item.getDatasetOssVersion()));
+            bizCompetitionDatasetInfoVo.setStandardVersion(String.format(versionFormat, item.getStandardOssVersion()));
             return bizCompetitionDatasetInfoVo;
         }).collect(Collectors.toList());
         resultTableDataInfo.setRows(bizCompetitionDatasetVoList);
@@ -116,14 +116,16 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     }
 
     /**
-     * 新增赛事数据集维护
+     * 新增上传
      */
     // @SaCheckPermission("competition:competitionDatasetInfo:add")
     @Log(title = "赛事数据集维护", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody BizCompetitionDatasetInfoBo bo) {
-        return toAjax(bizCompetitionDatasetInfoService.insertByBo(bo));
+    public R<Void> add(@Validated(AddGroup.class) @RequestBody CompetitionDatasetInfoAddBo bo) {
+        BizCompetitionDatasetInfoBo datasetInfoBo = new BizCompetitionDatasetInfoBo();
+        BeanUtil.copyProperties(bo, datasetInfoBo);
+        return toAjax(bizCompetitionDatasetInfoService.insertByBo(datasetInfoBo));
     }
 
     /**

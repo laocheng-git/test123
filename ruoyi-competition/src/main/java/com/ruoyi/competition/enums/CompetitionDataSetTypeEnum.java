@@ -18,4 +18,14 @@ public enum CompetitionDataSetTypeEnum {
 
     private final  Long code;
     private final  String desc;
+
+
+    public static CompetitionDataSetTypeEnum getByCode(Long code) {
+        for (CompetitionDataSetTypeEnum value : CompetitionDataSetTypeEnum.values()) {
+            if (value.getCode().equals(code)) {
+                return value;
+            }
+        }
+        return null;
+    }
 }

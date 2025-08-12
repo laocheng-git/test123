@@ -2,7 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -132,8 +132,8 @@ public class BizCompetitionModelVo implements Serializable {
      */
     private String memberJson;
 
-    private SysUser submitPersonData;
+    private BizSysUserVo submitPersonData;
     private BizCompetitionTeamVo submitTeamData;
-    private List<SysUser> teamMemberList;
+    private List<BizSysUserVo> teamMemberList;
 
 }

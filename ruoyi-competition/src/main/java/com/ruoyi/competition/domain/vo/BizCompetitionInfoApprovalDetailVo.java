@@ -3,7 +3,7 @@ package com.ruoyi.competition.domain.vo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -260,7 +260,7 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
     /**
      * 用户信息
      */
-    private SysUser sysUser;
+    private BizSysUserVo sysUser;
     /**
      * 关联需求
      */

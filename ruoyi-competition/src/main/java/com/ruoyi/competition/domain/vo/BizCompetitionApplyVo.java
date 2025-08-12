@@ -2,7 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -158,7 +158,7 @@ public class BizCompetitionApplyVo implements Serializable {
     /**
      * 报名用户信息
      */
-    private SysUser applyUser;
+    private BizSysUserVo applyUser;
 
     /**
      * 报名团队信息
@@ -168,6 +168,6 @@ public class BizCompetitionApplyVo implements Serializable {
     /**
      * 团队成员信息
      */
-    private List<SysUser> teamMemberList;
+    private List<BizSysUserVo> teamMemberList;
 
 }

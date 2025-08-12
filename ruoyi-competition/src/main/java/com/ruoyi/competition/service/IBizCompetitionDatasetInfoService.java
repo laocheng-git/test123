@@ -3,9 +3,7 @@ package com.ruoyi.competition.service;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
-import com.ruoyi.competition.domain.bo.BizCompetitionInfoBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionDatasetVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -47,10 +45,6 @@ public interface IBizCompetitionDatasetInfoService {
      * 校验并批量删除赛事数据集维护信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
-
-    TableDataInfo<BizCompetitionDatasetVo> queryDatasetPageList(BizCompetitionInfoBo bo, PageQuery pageQuery);
-
-    Long queryLastUseVersion(Long competitionId, Long bizType);
 
     Boolean apply(Long id);
 }

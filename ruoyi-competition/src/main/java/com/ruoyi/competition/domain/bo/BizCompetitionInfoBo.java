@@ -216,7 +216,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 数据集版本
      */
-    private Long dataOssVersion;
+    private Long datasetOssVersion;
     /**
      * 标准集版本
      */

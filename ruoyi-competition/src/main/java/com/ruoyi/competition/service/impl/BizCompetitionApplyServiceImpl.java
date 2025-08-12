@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
-import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
@@ -50,7 +50,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         String applyMemberJson = bizCompetitionApplyVo.getApplyMemberJson();
         if (StringUtils.isNotBlank(applyMemberJson)) {
             if (CompetitionBizTypeEnum.PERSONAL.getCode().equals(bizType)) {
-                SysUser sysUser = JsonUtils.parseObject(applyMemberJson, SysUser.class);
+                BizSysUserVo sysUser = JsonUtils.parseObject(applyMemberJson, BizSysUserVo.class);
                 bizCompetitionApplyVo.setApplyUser(sysUser);
             } else {
                 TeamInfoVO teamInfoVO = JsonUtils.parseObject(applyMemberJson, TeamInfoVO.class);

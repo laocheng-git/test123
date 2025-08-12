@@ -43,7 +43,6 @@ public class BizCompetitionDatasetInfo extends BaseEntity {
     /**
      * 版本
      */
-    @Version
     private Long version;
     /**
      * 文件名
