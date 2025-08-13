@@ -36,13 +36,24 @@ public class BizCompetitionTeamVo implements Serializable {
     private String teamDesc;
 
     /**
-     * 队长ID
+     * 领导userId
      */
+    @ExcelProperty(value = "领导userId")
     private Long leaderUserId;
+
     /**
      * 队长名称
      */
-    private String leaderName;
+    @ExcelProperty(value = "队长名称")
+    private String leaderUserName;
 
-    private Boolean isLeader;
+    /**
+     * 团队人数
+     */
+    @ExcelProperty(value = "团队人数")
+    private Long teamNum;
+
+
+    private Long isLeader = 0L;
+
 }

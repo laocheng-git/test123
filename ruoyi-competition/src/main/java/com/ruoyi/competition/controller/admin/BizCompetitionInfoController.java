@@ -333,14 +333,6 @@ public class BizCompetitionInfoController extends BaseController {
             competitionInfoBo.setModelTypeId(Long.valueOf(dictData.getDictValue()));
         }
 
-       /* String needName = bizCompetitionInfoImportExcelBo.getNeedName();
-        if (needName != null) {
-            BizRelateNeed bizRelateNeed = bizRelateNeedMapper.selectOne(new LambdaQueryWrapper<BizRelateNeed>().eq(BizRelateNeed::getName, needName).last("limit 1"));
-            if (bizRelateNeed ==null) {
-                return R.fail("需求不存在！");
-            }
-            competitionInfoBo.setNeedId(bizRelateNeed.getId());
-        }*/
         String submitSourceCode = bizCompetitionInfoImportExcelBo.getIsSubmitSourceCode();
         String submitCompetitionInformation = bizCompetitionInfoImportExcelBo.getIsSubmitCompetitionInformation();
         competitionInfoBo.setSubmitSourceCode(CommonYesOrNoEnum.getCodeByMsg(submitSourceCode));

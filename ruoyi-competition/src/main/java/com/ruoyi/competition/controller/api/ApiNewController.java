@@ -1,5 +1,6 @@
 package com.ruoyi.competition.controller.api;
 
+import cn.hutool.core.date.DateUtil;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.competition.domain.bo.BizNewsBo;
@@ -9,6 +10,8 @@ import com.ruoyi.competition.service.IBizNewsService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -35,6 +38,19 @@ public class ApiNewController extends BaseController {
     public R<List<BizNewsVo>> list() {
         BizNewsBo bizNewsBo = new BizNewsBo();
         bizNewsBo.setStatus(NewsStatusEnum.RELEASE.getCode());
-        return R.ok(bizNewsService.queryList(bizNewsBo));
+        List<BizNewsVo> bizNewsVos = bizNewsService.queryApiList(bizNewsBo);
+        bizNewsVos.forEach(vo -> {
+            vo.setPublishDateStr(DateUtil.formatDate(vo.getPublishTime()));
+        });
+        return R.ok(bizNewsVos);
+    }
+
+    /**
+     * 新闻详情
+     */
+    @GetMapping("/detail/{id}")
+    public R<BizNewsVo> detail(@PathVariable Long id) {
+        BizNewsVo bizNewsVo = bizNewsService.queryById(id);
+        return R.ok(bizNewsVo);
     }
 }

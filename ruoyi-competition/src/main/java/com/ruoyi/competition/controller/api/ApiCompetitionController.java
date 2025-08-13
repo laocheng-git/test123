@@ -39,6 +39,16 @@ public class ApiCompetitionController extends BaseController {
 
 
     /**
+     * 赛事详情
+     */
+    @GetMapping("/detail/{id}")
+    public R<BizCompetitionInfoVo> detail(@PathVariable Long id) {
+        competitionSynStatusService.synStatusById(id);
+        return R.ok(bizCompetitionInfoService.queryApiDetailById(id));
+    }
+
+
+    /**
      * 团队报名
      * @param bo
      * @return

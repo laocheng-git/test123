@@ -1,6 +1,5 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -21,10 +20,11 @@ public class BizCompetitionTeam extends BaseEntity {
 
     private static final long serialVersionUID=1L;
 
+
     /**
      * ID
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id")
     private Long id;
     /**
      * 团队名称
@@ -39,6 +39,17 @@ public class BizCompetitionTeam extends BaseEntity {
      */
     @TableLogic
     private Long delFlag;
-
+    /**
+     * 领导userId
+     */
     private Long leaderUserId;
+    /**
+     * 队长名称
+     */
+    private String leaderUserName;
+    /**
+     * 团队人数
+     */
+    private Long teamNum;
+
 }

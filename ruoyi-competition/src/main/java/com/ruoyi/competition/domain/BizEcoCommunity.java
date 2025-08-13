@@ -1,6 +1,5 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -26,7 +25,7 @@ public class BizEcoCommunity extends BaseEntity {
     /**
      * ID
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id")
     private Long id;
     /**
      * 业务ID
@@ -69,5 +68,17 @@ public class BizEcoCommunity extends BaseEntity {
      * 类型 0 竞赛社区
      */
     private Long bizType;
+    /**
+     * 评论人名称
+     */
+    private String commentUserName;
+    /**
+     * 头像URL
+     */
+    private String avatarUrl;
+    /**
+     * 子评论条数
+     */
+    private Long childCommentNum;
 
 }

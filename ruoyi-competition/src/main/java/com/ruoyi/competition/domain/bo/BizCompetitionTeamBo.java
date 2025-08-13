@@ -38,6 +38,23 @@ public class BizCompetitionTeamBo extends BaseEntity {
     @NotBlank(message = "团队描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String teamDesc;
 
-
+    /**
+     * 领导userId
+     */
+    @NotNull(message = "领导userId不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long leaderUserId;
+
+    /**
+     * 队长名称
+     */
+    @NotBlank(message = "队长名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String leaderUserName;
+
+    /**
+     * 团队人数
+     */
+    @NotNull(message = "团队人数不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long teamNum;
+
+
 }

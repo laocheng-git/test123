@@ -46,7 +46,7 @@ public class BizCompetitionModelController extends BaseController {
      * 查询模型列表
      */
     // @SaCheckPermission("competition:CompetitionModel:list")
-    @GetMapping("/list")
+    @PostMapping("/list")
     public TableDataInfo<BizCompetitionModelVo> list(@RequestBody CompetitionModelReqBo bo, PageQuery pageQuery) {
         BizCompetitionModelBo modelBo = new BizCompetitionModelBo();
         modelBo.setBizType(bo.getBizType());

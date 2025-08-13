@@ -89,4 +89,6 @@ public interface IBizCompetitionInfoService {
     BizCompetitionInfoVo getApprovalRejectDetail(Long id);
 
     List<CompetitionInfoNameVo> getNameList(String competitionName);
+
+    BizCompetitionInfoVo queryApiDetailById(Long id);
 }

@@ -106,6 +106,37 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     }
 
     /**
+     * 查询赛事信息
+     */
+    @Override
+    public BizCompetitionInfoVo queryApiDetailById(Long id){
+        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
+
+        if (bizCompetitionInfoVo == null) {
+            log.error("赛事信息不存在");
+            return null;
+        }
+
+        Long userId = LoginHelper.getUserId();
+        SysUser sysUser = sysUserMapper.selectById(userId);
+        if (sysUser.getSecretLevel() == null) {
+            log.info("用户涉密级别为空，返回空");
+            return null;
+        }
+
+        // 如果涉密级别小于赛事要求，返回空
+        if (sysUser.getSecretLevel() < bizCompetitionInfoVo.getPublishScopeId()) {
+            log.info("用户涉密级别小于赛事要求，返回空");
+            return null;
+        }
+
+        bizCompetitionInfoVo.setTypeName(this.getDictLabel("dict_competition_type", bizCompetitionInfoVo.getTypeId()+""));
+        bizCompetitionInfoVo.setPublishScopeName(this.getDictLabel("publish_scope", bizCompetitionInfoVo.getPublishScopeId()+""));
+        bizCompetitionInfoVo.setModelTypeName(this.getDictLabel("competition_mode", bizCompetitionInfoVo.getModelTypeId()+""));
+        return bizCompetitionInfoVo;
+    }
+
+    /**
      * 查询赛事信息列表
      */
     @Override
@@ -188,6 +219,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setDatasetOssVersion(1L);
         add.setStandardOssVersion(1L);
 
+        // 对时间进行校验
+        this.checkCompetitionTime(add);
+
         Long dataOssId = bo.getDataOssId();
         if (dataOssId != null) {
             SysOssVo sysOssVo = sysOssMapper.selectVoById(dataOssId);
@@ -226,6 +260,45 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         }
         return add.getId();
+    }
+
+    private void checkCompetitionTime(BizCompetitionInfo add) {
+
+        // 报名开始时间
+        Date registrationStartTime = add.getRegistrationStartTime();
+        // 报名结束时间
+        Date registrationEndTime = add.getRegistrationEndTime();
+        // 作品提交开始时间
+        Date submitStartTime = add.getSubmitStartTime();
+        Date submitEndTime = add.getSubmitEndTime();
+
+        Date publishResultStartTime = add.getPublishResultStartTime();
+        Date publishResultEndTime = add.getPublishResultEndTime();
+
+
+        if (registrationStartTime.getTime() > registrationEndTime.getTime()) {
+            throw new RuntimeException("报名开始时间不能大于报名结束时间");
+        }
+
+        if (submitStartTime.getTime() > submitEndTime.getTime()) {
+            throw new RuntimeException("作品提交开始时间不能大于作品提交结束时间");
+        }
+
+        if (publishResultStartTime.getTime() > publishResultEndTime.getTime()) {
+            throw new RuntimeException("结果公示开始时间不能大于结果公示结束时间");
+        }
+
+        if (registrationEndTime.getTime()>submitStartTime.getTime()) {
+            throw new RuntimeException("报名结束时间不能大于作品提交开始时间");
+        }
+
+        if (submitEndTime.getTime()>publishResultStartTime.getTime()) {
+            throw new RuntimeException("作品提交结束时间不能大于结果公示开始时间");
+        }
+
+        if (registrationStartTime.getTime()< new Date().getTime()) {
+            throw new RuntimeException("报名开始时间不能小于当前时间");
+        }
     }
 
     private void insertDataSetData(Long competitionId, Long ossId, Long datesetType) {
@@ -408,7 +481,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public TableDataInfo<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
         BizCompetitionInfoBo query = new BizCompetitionInfoBo();
         BeanUtil.copyProperties(bo, query);
-
+        Long userId = LoginHelper.getUserId();
+        SysUser sysUser = sysUserMapper.selectById(userId);
+        Long secretLevel = sysUser.getSecretLevel();
         LambdaQueryWrapper<BizCompetitionInfo> lqw = buildQueryWrapper(query);
         Long orderType = bo.getOrderType();
         if (ApiCompetitionOrderTypeEnum.PUBLISH_TIME.getCode().equals(orderType)) {
@@ -417,6 +492,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
         }
         lqw.ge(BizCompetitionInfo::getStatus,CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode());
+
+        // 只能查询M级低于等于用户的M级的赛事
+        lqw.le(BizCompetitionInfo::getPublishScopeId, secretLevel);
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
@@ -751,12 +829,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setViewNum(0L);
         add.setCollectNum(0L);
 
+        // 校验时间
+        this.checkCompetitionTime(add);
+
         List<DataOssVO> dataOssList = bo.getDataOssList();
         if (CollectionUtil.isNotEmpty(dataOssList)) {
             DataOssVO dataOssVO = dataOssList.get(0);
             add.setDataOssName(dataOssVO.getName());
             add.setDataOssId(dataOssVO.getOssId());
         }
+
+
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
 

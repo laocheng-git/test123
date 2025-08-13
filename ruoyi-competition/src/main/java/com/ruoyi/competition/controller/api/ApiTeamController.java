@@ -78,6 +78,14 @@ public class ApiTeamController extends BaseController {
     }
 
     /**
+     * 退出队伍
+     */
+    @PostMapping("/quit")
+    public R<Void> quit(@RequestBody ApiTeamReqBo.QuitBo quitBo) {
+        return toAjax(teamService.quit(quitBo));
+    }
+
+    /**
      * 申请列表
      * @return
      */

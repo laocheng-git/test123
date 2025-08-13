@@ -53,6 +53,17 @@ public class ApiTeamReqBo {
     }
 
     @Data
+    public static class QuitBo {
+
+        @NotNull
+        private Long teamId;
+        /**
+         * 退出原因
+         */
+        private String reason;
+    }
+
+    @Data
     public static class ApplyPassBo {
 
         /**

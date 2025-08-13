@@ -65,4 +65,9 @@ public class BizNewsVo implements Serializable {
      */
     private String content;
 
+    /**
+     * 发布日期
+     */
+    private String publishDateStr;
+
 }

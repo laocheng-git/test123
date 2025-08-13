@@ -73,7 +73,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
         lqw.eq(bo.getViewNum() != null, BizNews::getViewNum, bo.getViewNum());
         lqw.eq(bo.getPublishTime() != null, BizNews::getPublishTime, bo.getPublishTime());
         lqw.eq(bo.getStatus() != null, BizNews::getStatus, bo.getStatus());
-        lqw.orderByDesc(BizNews::getCreateTime);
+        lqw.orderByDesc(BizNews::getPublishTime);
         return lqw;
     }
 
@@ -145,5 +145,12 @@ public class BizNewsServiceImpl implements IBizNewsService {
         BizNews update = BeanUtil.toBean(bo, BizNews.class);
         update.setStatus(NewsStatusEnum.INVALID.getCode());
         return baseMapper.updateById(update) > 0;
+    }
+
+    @Override
+    public List<BizNewsVo> queryApiList(BizNewsBo bizNewsBo) {
+        LambdaQueryWrapper<BizNews> lqw = buildQueryWrapper(bizNewsBo);
+        lqw.select(BizNews::getId, BizNews::getNewsName, BizNews::getPublishTime);
+        return baseMapper.selectVoList(lqw);
     }
 }

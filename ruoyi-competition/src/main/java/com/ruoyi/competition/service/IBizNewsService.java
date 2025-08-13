@@ -53,4 +53,6 @@ public interface IBizNewsService {
      * @return
      */
     Boolean invalid(BizNewsInvalidBo bo);
+
+    List<BizNewsVo> queryApiList(BizNewsBo bizNewsBo);
 }

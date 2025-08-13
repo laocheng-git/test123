@@ -81,5 +81,23 @@ public class BizEcoCommunityBo extends BaseEntity {
     @NotNull(message = "类型 0 竞赛社区不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long bizType;
 
+    /**
+     * 评论人名称
+     */
+    @NotBlank(message = "评论人名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String commentUserName;
+
+    /**
+     * 头像URL
+     */
+    @NotBlank(message = "头像URL不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String avatarUrl;
+
+    /**
+     * 子评论条数
+     */
+    @NotNull(message = "子评论条数不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long childCommentNum;
+
 
 }

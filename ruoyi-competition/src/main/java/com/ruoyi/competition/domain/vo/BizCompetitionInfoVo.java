@@ -289,4 +289,9 @@ public class BizCompetitionInfoVo implements Serializable {
      * 标准集版本
      */
     private Long standardOssVersion;
+
+    /**
+     * 是否展示报名按钮
+     */
+    public Long showApplyButton = 0L;
 }

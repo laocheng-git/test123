@@ -79,6 +79,23 @@ public class BizEcoCommunityVo implements Serializable {
     @ExcelProperty(value = "类型 0 竞赛社区")
     private Long bizType;
 
+    /**
+     * 评论人名称
+     */
+    @ExcelProperty(value = "评论人名称")
+    private String commentUserName;
 
-    private Date createTime;
+    /**
+     * 头像URL
+     */
+    @ExcelProperty(value = "头像URL")
+    private String avatarUrl;
+
+    /**
+     * 子评论条数
+     */
+    @ExcelProperty(value = "子评论条数")
+    private Long childCommentNum;
+
+
 }

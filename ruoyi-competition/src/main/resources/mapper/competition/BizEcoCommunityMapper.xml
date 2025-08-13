@@ -20,6 +20,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="levelNum" column="level_num"/>
         <result property="childCommentJson" column="child_comment_json"/>
         <result property="bizType" column="biz_type"/>
+        <result property="commentUserName" column="comment_user_name"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="childCommentNum" column="child_comment_num"/>
     </resultMap>
 
 
