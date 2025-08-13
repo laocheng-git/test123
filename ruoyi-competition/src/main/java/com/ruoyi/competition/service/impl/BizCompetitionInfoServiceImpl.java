@@ -10,6 +10,7 @@ import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
@@ -254,16 +255,16 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             this.insertDataSetData(add.getId(), standardOssId, CompetitionDataSetTypeEnum.STANDARD.getCode());
 
             Long id = add.getId();
-
+            LoginUser loginUser = LoginHelper.getLoginUser();
             // 维护赛事状态
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser, new BizCompetitionStatusLog()
                 .setCompetitionId(id)
                 .setStatusId(CompetitionLogStatusEnum.CREATED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.CREATED.getMsg())
                 .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
             );
 
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser, new BizCompetitionStatusLog()
                 .setCompetitionId(id)
                 .setStatusId(CompetitionLogStatusEnum.APPROVAL_ING.getCode())
                 .setStatusName(CompetitionLogStatusEnum.APPROVAL_ING.getMsg())
@@ -374,7 +375,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());
         baseMapper.updateById(update);
 
-        this.addLog(new BizCompetitionStatusLog()
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        this.addLog(loginUser,new BizCompetitionStatusLog()
             .setCompetitionId(bo.getId())
             .setStatusId(CompetitionLogStatusEnum.PASS.getCode())
             .setStatusName(CompetitionLogStatusEnum.PASS.getMsg())
@@ -399,8 +401,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
-
-        this.addLog(new BizCompetitionStatusLog()
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        this.addLog(loginUser,new BizCompetitionStatusLog()
             .setCompetitionId(bo.getId())
             .setStatusId(CompetitionLogStatusEnum.NOT_PASS.getCode())
             .setStatusName(CompetitionLogStatusEnum.NOT_PASS.getMsg())
@@ -434,8 +436,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
 
-
-        this.addLog(new BizCompetitionStatusLog()
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        this.addLog(loginUser,new BizCompetitionStatusLog()
             .setCompetitionId(bo.getId())
             .setStatusId(CompetitionLogStatusEnum.INVALID.getCode())
              .setStatusName(CompetitionLogStatusEnum.INVALID.getMsg())
@@ -461,8 +463,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 competitionInfoUpdate.setId(id);
                 competitionInfoUpdate.setStatus(bizCompetitionInfoVo.getStatus());
                 baseMapper.updateById(competitionInfoUpdate);
-
-                this.addLog(new BizCompetitionStatusLog()
+                LoginUser loginUser = LoginHelper.getLoginUser();
+                this.addLog(loginUser,new BizCompetitionStatusLog()
                         .setCompetitionId(id)
                         .setStatusId(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode())
                         .setStatusName(CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getMsg())
@@ -477,8 +479,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 competitionInfoUpdate.setId(id);
                 competitionInfoUpdate.setStatus(bizCompetitionInfoVo.getStatus());
                 baseMapper.updateById(competitionInfoUpdate);
-
-                this.addLog(new BizCompetitionStatusLog()
+                LoginUser loginUser = LoginHelper.getLoginUser();
+                this.addLog(loginUser,new BizCompetitionStatusLog()
                     .setCompetitionId(id)
                     .setStatusId(CompetitionLogStatusEnum.REGISTRATION_ENDED.getCode())
                     .setStatusName(CompetitionLogStatusEnum.REGISTRATION_ENDED.getMsg())
@@ -737,8 +739,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
 
+        LoginUser loginUser = LoginHelper.getLoginUser();
         ForkJoinPool.commonPool().execute(()-> {
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser, new BizCompetitionStatusLog()
                 .setCompetitionId(bo.getId())
                 .setStatusId(CompetitionLogStatusEnum.WAIT_FOR_REGISTRATION.getCode())
                 .setStatusName(CompetitionLogStatusEnum.WAIT_FOR_REGISTRATION.getMsg())
@@ -765,9 +768,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
-
+        LoginUser loginUser = LoginHelper.getLoginUser();
         ForkJoinPool.commonPool().execute(()-> {
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser, new BizCompetitionStatusLog()
                 .setCompetitionId(bo.getId())
                 .setStatusId(CompetitionLogStatusEnum.CANCELED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg())
@@ -798,9 +801,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
         baseMapper.updateById(update);
-
+        LoginUser loginUser = LoginHelper.getLoginUser();
         ForkJoinPool.commonPool().execute(()-> {
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser,new BizCompetitionStatusLog()
                 .setCompetitionId(bo.getId())
                 .setStatusId(CompetitionLogStatusEnum.CANCELED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.CANCELED.getMsg())
@@ -873,15 +876,16 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
 
             Long id = add.getId();
+            LoginUser loginUser = LoginHelper.getLoginUser();
             // 维护赛事状态
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser,new BizCompetitionStatusLog()
                 .setCompetitionId(id)
                 .setStatusId(CompetitionLogStatusEnum.CREATED.getCode())
                 .setStatusName(CompetitionLogStatusEnum.CREATED.getMsg())
                 .setAuditResult(CompetitionApplyApprovalStatusEnum.WAIT.getMsg())
             );
 
-            this.addLog(new BizCompetitionStatusLog()
+            this.addLog(loginUser,new BizCompetitionStatusLog()
                 .setCompetitionId(id)
                 .setStatusId(CompetitionLogStatusEnum.APPROVAL_ING.getCode())
                 .setStatusName(CompetitionLogStatusEnum.APPROVAL_ING.getMsg())
@@ -1000,12 +1004,21 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         ).collect(Collectors.toList());
     }
 
-    private void addLog(BizCompetitionStatusLog competitionStatusLog) {
+    private void addLog(LoginUser loginUser, BizCompetitionStatusLog competitionStatusLog) {
+        String userName = null;
+        Long userId = null;
+        if (loginUser != null) {
+            userName = loginUser.getUsername();
+            userId = loginUser.getUserId();
+        } else {
+            userName = LoginHelper.getUsername();
+            userId = LoginHelper.getUserId();
+        }
         competitionStatusLog.setCreateBy(LoginHelper.getUsername());
         competitionStatusLog.setCreateTime(new Date());
         competitionStatusLog.setOperateTime(new Date());
-        competitionStatusLog.setOperateUserId(LoginHelper.getUserId());
-        competitionStatusLog.setOperateUserName(LoginHelper.getUsername());
+        competitionStatusLog.setOperateUserId(userId);
+        competitionStatusLog.setOperateUserName(userName);
         competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
         competitionStatusLogMapper.insert(competitionStatusLog);
 
