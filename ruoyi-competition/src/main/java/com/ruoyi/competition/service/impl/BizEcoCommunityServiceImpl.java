@@ -312,13 +312,14 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         if (bizEcoCommunityVo == null) {
             throw new RuntimeException("评论信息不存在");
         }
+        LoginUser loginUser = LoginHelper.getLoginUser();
         // 使用异步处理收藏逻辑
         ForkJoinPool.commonPool().execute(() -> {
             try {
                 BizCompetitionCollect add = new BizCompetitionCollect();
                 add.setBizId(bo.getId());
                 add.setBizType(CollectTypeEnum.COMMENT.getCode());
-                add.setCreateBy(LoginHelper.getUsername());
+                add.setCreateBy(loginUser.getUsername());
                 add.setCreateTime(new Date());
                 add.setDelFlag(DelFlagEnum.NORMAL.getCode());
                 bizCompetitionCollectMapper.insert(add);
