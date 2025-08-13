@@ -918,11 +918,13 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizRelateNeedVo bizRelateNeedVo = new BizRelateNeedVo();
         NeeProcedureInfoVo neeProcedureInfoVo = neeProcedureInfoMapper.selectVoById(needId);
         bizRelateNeedVo.setId(needId);
-        bizRelateNeedVo.setName(neeProcedureInfoVo.getDemandName());
-        bizRelateNeedVo.setKeyWords(neeProcedureInfoVo.getKeyWords());
-        bizRelateNeedVo.setBelongField(neeProcedureInfoVo.getBelongingField());
-        bizRelateNeedVo.setTechnicalClass(neeProcedureInfoVo.getTechniqueClass());
-//        bizRelateNeedVo.setNeedDesc(neeProcedureInfoVo.getDemandDescribeMind());
+
+        if (neeProcedureInfoVo!=null) {
+            bizRelateNeedVo.setName(neeProcedureInfoVo.getDemandName());
+            bizRelateNeedVo.setKeyWords(neeProcedureInfoVo.getKeyWords());
+            bizRelateNeedVo.setBelongField(neeProcedureInfoVo.getBelongingField());
+            bizRelateNeedVo.setTechnicalClass(neeProcedureInfoVo.getTechniqueClass());
+        }
         return bizRelateNeedVo;
     }
 
@@ -958,7 +960,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public Boolean publishPersonalScore(Long competitionId,List<CompetitionPersonalResultBo> list) {
         // 删除旧的结果
         List<BizCompetitionResultVo> bizCompetitionTeamResultVos = bizCompetitionResultMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>()
-            .eq(BizCompetitionResult::getCompetitionId, competitionId).eq(BizCompetitionResult::getBizType, CompetitionBizTypeEnum.PERSONAL.getCode()));
+            .eq(BizCompetitionResult::getCompetitionId, competitionId)
+            .eq(BizCompetitionResult::getBizType, CompetitionBizTypeEnum.PERSONAL.getCode()));
         if (CollectionUtil.isNotEmpty(bizCompetitionTeamResultVos)) {
             List<Long> resultIdList = bizCompetitionTeamResultVos.stream().map(BizCompetitionResultVo::getId).collect(Collectors.toList());
             bizCompetitionResultMapper.deleteBatchIds(resultIdList);

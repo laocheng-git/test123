@@ -104,19 +104,19 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
 
         Long status = bizCompetitionInfoVo.getStatus();
         if (CompetitionDataSetTypeEnum.DATASET == dataSetTypeEnum) {
-            if (Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+            if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
                 CompetitionStatusEnum.PASS.getCode(),
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
             ).contains(status)) {
-                throw new RuntimeException("赛事状态不能进行操数据集");
+                throw new RuntimeException("该赛事状态不能进行操数据集");
             }
         } else if (CompetitionDataSetTypeEnum.STANDARD == dataSetTypeEnum) {
-            if (Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+            if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
                 CompetitionStatusEnum.PASS.getCode(),
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
                 CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode()
             ).contains(status)) {
-                throw new RuntimeException("赛事状态不能进行标准集");
+                throw new RuntimeException("该赛事状态不能进行标准集");
             }
 
         }
@@ -284,6 +284,8 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         }
         return baseMapper.deleteById(id)>0;
     }
+
+
 
     @Override
     public Boolean batchInsert(CompetitionDatasetInfoBatchAddBo batchAddBo) {
