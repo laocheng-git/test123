@@ -313,47 +313,26 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             return Collections.emptyList();
         }
         // 获取每个人的最高分， 并给最后结果从高到底排序
-        if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
-            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
-                .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getBizId, // 按teamId分组
-                    Function.identity(), // 保存实体
-                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
-                ));
-            // 转换为CompetitionHighScoreModelVo并按分数降序排序
-            return teamHighestScoreMap.values().stream()
-                .map(model -> {
-                    CompetitionTeamHighScoreModelVo vo = new CompetitionTeamHighScoreModelVo();
-                    BeanUtils.copyProperties(model, vo);
-                    // 可以在这里添加团队信息等其他字段
-                    return vo;
-                })
-                .sorted(Comparator.comparing(CompetitionTeamHighScoreModelVo::getScore).reversed()) // 按分数降序排序
-                .collect(Collectors.toList());
-        } else if (CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
-            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
-                .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getBizId, // 按teamId分组
-                    Function.identity(), // 保存实体
-                    (model1, model2) -> model1.getScore().compareTo(model2.getScore())>0 ? model1 : model2 // 保留分数高的
-                ));
-            // 转换为CompetitionHighScoreModelVo并按分数降序排序
-            return teamHighestScoreMap.values().stream()
-                .map(model -> {
-                    CompetitionTeamHighScoreModelVo vo = new CompetitionTeamHighScoreModelVo();
-                    BeanUtils.copyProperties(model, vo);
-                    vo.setTeamId(model.getBizId());
-                    vo.setTeamName(model.getBizName());
-                    // 可以在这里添加团队信息等其他字段
-                    return vo;
-                })
-                .sorted((team1, team2) -> Double.compare(team2.getScore(), team1.getScore()))
-                .collect(Collectors.toList());
-        }
-
-        return Collections.emptyList();
+        Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+            .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
+            .collect(Collectors.toMap(
+                BizCompetitionModelVo::getBizId, // 按teamId分组
+                Function.identity(), // 保存实体
+                (model1, model2) -> model1.getScore().compareTo(model2.getScore())>0 ? model1 : model2 // 保留分数高的
+            ));
+        // 转换为CompetitionHighScoreModelVo并按分数降序排序
+        return teamHighestScoreMap.values().stream()
+            .map(model -> {
+                CompetitionTeamHighScoreModelVo vo = new CompetitionTeamHighScoreModelVo();
+                BeanUtils.copyProperties(model, vo);
+                vo.setTeamId(model.getBizId());
+                vo.setTeamName(model.getBizName());
+                // 可以在这里添加团队信息等其他字段
+                vo.setModelId(model.getId());
+                return vo;
+            })
+            .sorted((team1, team2) -> Double.compare(team2.getScore(), team1.getScore()))
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -383,51 +362,29 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             return Collections.emptyList();
         }
         // 获取每个人的最高分， 并给最后结果从高到底排序
-        if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
-            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
-                .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getBizId, // 按teamId分组
-                    Function.identity(), // 保存实体
-                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
-                ));
-            // 转换为CompetitionHighScoreModelVo并按分数降序排序
-            return teamHighestScoreMap.values().stream()
-                .map(model -> {
-                    CompetitionPersonalHighScoreModelVo vo = new CompetitionPersonalHighScoreModelVo();
-                    BeanUtils.copyProperties(model, vo);
-                    // 可以在这里添加团队信息等其他字段
-                    return vo;
-                })
-                .sorted(Comparator.comparing(CompetitionPersonalHighScoreModelVo::getScore).reversed()) // 按分数降序排序
-                .collect(Collectors.toList());
-        } else if (CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())) {
-            Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
-                .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
-                .collect(Collectors.toMap(
-                    BizCompetitionModelVo::getBizId, // 按teamId分组
-                    Function.identity(), // 保存实体
-                    (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
-                ));
-            // 转换为CompetitionHighScoreModelVo并按分数降序排序
-            return teamHighestScoreMap.values().stream()
-                .map(model -> {
-                    CompetitionPersonalHighScoreModelVo vo = new CompetitionPersonalHighScoreModelVo();
-                    BeanUtils.copyProperties(model, vo);
-                    // 可以在这里添加团队信息等其他字段
-                    SysUser sysUser = sysUserMapper.selectUserById(vo.getUserId());
-                    if (sysUser != null) {
-                        vo.setSex(sysUser.getSex());
-                        vo.setWorkPlace(sysUser.getWorkPlace());
-                        vo.setDeptName(sysUser.getDeptName());
-                    }
+        Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+            .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
+            .collect(Collectors.toMap(
+                BizCompetitionModelVo::getBizId, // 按teamId分组
+                Function.identity(), // 保存实体
+                (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
+            ));
+        // 转换为CompetitionHighScoreModelVo并按分数降序排序
+        return teamHighestScoreMap.values().stream()
+            .map(model -> {
+                CompetitionPersonalHighScoreModelVo vo = new CompetitionPersonalHighScoreModelVo();
+                BeanUtils.copyProperties(model, vo);
+                String memberJson = model.getMemberJson();
+                if (StringUtils.isNotBlank(memberJson)) {
+                    BizSysUserVo sysUserVo = JsonUtils.parseObject(memberJson, BizSysUserVo.class);
+                    vo.setUserVo(sysUserVo);
+                }
+                vo.setModelId(model.getId());
+                vo.setUserId(model.getBizId());
+                return vo;
+            })
+            .sorted(Comparator.comparing(CompetitionPersonalHighScoreModelVo::getScore).reversed()) // 按分数降序排序
+            .collect(Collectors.toList());
 
-                    return vo;
-                })
-                .sorted(Comparator.comparing(CompetitionPersonalHighScoreModelVo::getScore).reversed()) // 按分数降序排序
-                .collect(Collectors.toList());
-        }
-
-        return Collections.emptyList();
     }
 }

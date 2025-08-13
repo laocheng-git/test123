@@ -150,5 +150,21 @@ public class BizCompetitionModelController extends BaseController {
         return toAjax(iBizCompetitionModelService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
 
-    // todo: 推送模型
+
+    /**
+     * 推送模型
+     */
+    @PostMapping("/push")
+    public R<Void> push(@RequestParam Long id) {
+        return toAjax(true);
+    }
+
+
+    /**
+     * 发布模型
+     */
+    @PostMapping("/publish")
+    public R<Void> publish(@RequestParam Long id) {
+        return toAjax(true);
+    }
 }

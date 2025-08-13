@@ -61,6 +61,11 @@ public class CompetitionTeamHighScoreModelVo implements Serializable {
     private String modelCode;
 
     /**
+     * 模型ID
+     */
+    private Long modelId;
+
+    /**
      * 团队名称
      */
     private String teamName;

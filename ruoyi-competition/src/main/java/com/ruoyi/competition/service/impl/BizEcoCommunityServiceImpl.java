@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
@@ -31,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
@@ -166,11 +168,11 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean addComment(ApiCommentReqBo.AddCommentBo bo) {
-
+        LoginUser loginUser = LoginHelper.getLoginUser();
         // 异步处理评论添加逻辑
         ForkJoinPool.commonPool().execute(() -> {
             try {
-                doAddComment(bo);
+                doAddComment(bo, loginUser);
             } catch (Exception e) {
                 log.error("异步添加评论失败, competitionId: {}, parentId: {}", bo.getCompetitionId(), bo.getParentId(), e);
             }
@@ -181,7 +183,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     }
 
     // 将原有的添加评论逻辑提取到独立方法中
-    private void doAddComment(ApiCommentReqBo.AddCommentBo bo) {
+    private void doAddComment(ApiCommentReqBo.AddCommentBo bo,LoginUser loginUser) {
         Long competitionId = bo.getCompetitionId();
         Long parentId = bo.getParentId();
         BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
@@ -206,7 +208,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             }
         }
 
-        SysUser sysUser = sysUserMapper.selectById(LoginHelper.getUserId());
+        SysUser sysUser = sysUserMapper.selectById(loginUser.getUserId());
         if (sysUser == null) {
             throw new RuntimeException("用户信息不存在");
         }
@@ -219,10 +221,10 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         add.setCommentTime(new Date());
         add.setCommentUserId(LoginHelper.getUserId());
         add.setLikeNum(0L);
-        add.setCreateBy(LoginHelper.getUsername());
+        add.setCreateBy(loginUser.getUsername());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        add.setCommentUserName(LoginHelper.getUsername());
+        add.setCommentUserName(loginUser.getUsername());
         add.setAvatarUrl(sysUser.getAvatar());
         baseMapper.insert(add);
 

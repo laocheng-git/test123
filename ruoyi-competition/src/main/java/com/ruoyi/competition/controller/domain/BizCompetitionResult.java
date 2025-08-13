@@ -47,7 +47,7 @@ public class BizCompetitionResult extends BaseEntity {
     /**
      * 最高得分
      */
-    private Long topScore;
+    private Double topScore;
     /**
      * 排名
      */

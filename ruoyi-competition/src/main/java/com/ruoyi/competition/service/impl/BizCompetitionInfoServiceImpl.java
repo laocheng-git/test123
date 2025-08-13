@@ -59,7 +59,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysOssMapper sysOssMapper;
     private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
     private final SysUserMapper sysUserMapper;
-    private final BizRelateNeedMapper bizRelateNeedMapper;
     private final BizCompetitionResultMapper bizCompetitionResultMapper;
     private final SysDictDataMapper sysDictDataMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
@@ -134,6 +133,19 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         bizCompetitionInfoVo.setPublishScopeName(this.getDictLabel("publish_scope", bizCompetitionInfoVo.getPublishScopeId()+""));
         bizCompetitionInfoVo.setModelTypeName(this.getDictLabel("competition_mode", bizCompetitionInfoVo.getModelTypeId()+""));
         return bizCompetitionInfoVo;
+    }
+
+    @Override
+    public List<BizCompetitionInfo> getBatchCompetitionIdList() {
+
+        LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
+            .in(BizCompetitionInfo::getStatus,
+                Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+                    CompetitionStatusEnum.PASS.getCode(),
+                    CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode())
+            ).select(BizCompetitionInfo::getId, BizCompetitionInfo::getCompetitionName, BizCompetitionInfo::getCreateTime);
+        lqw.orderByDesc(BizCompetitionInfo::getCreateTime);
+        return baseMapper.selectList(lqw);
     }
 
     /**
@@ -914,7 +926,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public Boolean publishTeamResult(Long competitionId,List<CompetitionTeamResultBo> list) {
         // 删除旧的结果
         List<BizCompetitionResultVo> bizCompetitionTeamResultVos = bizCompetitionResultMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>()
-                            .eq(BizCompetitionResult::getBizId, competitionId).eq(BizCompetitionResult::getBizType, CompetitionBizTypeEnum.TEAM.getCode()));
+                            .eq(BizCompetitionResult::getCompetitionId, competitionId).eq(BizCompetitionResult::getBizType, CompetitionBizTypeEnum.TEAM.getCode()));
         if (CollectionUtil.isNotEmpty(bizCompetitionTeamResultVos)) {
             List<Long> resultIdList = bizCompetitionTeamResultVos.stream().map(BizCompetitionResultVo::getId).collect(Collectors.toList());
             bizCompetitionResultMapper.deleteBatchIds(resultIdList);
@@ -927,7 +939,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             result.setId(null);
             result.setCreateBy(LoginHelper.getUsername());
             result.setCreateTime(new Date());
-            result.setTopScore(result.getTopScore());
+            result.setTopScore(resultBo.getScore());
             result.setDelFlag(DelFlagEnum.NORMAL.getCode());
             result.setModelId(resultBo.getId());
             result.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
@@ -942,7 +954,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public Boolean publishPersonalScore(Long competitionId,List<CompetitionPersonalResultBo> list) {
         // 删除旧的结果
         List<BizCompetitionResultVo> bizCompetitionTeamResultVos = bizCompetitionResultMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>()
-            .eq(BizCompetitionResult::getBizId, competitionId).eq(BizCompetitionResult::getBizType, CompetitionBizTypeEnum.PERSONAL.getCode()));
+            .eq(BizCompetitionResult::getCompetitionId, competitionId).eq(BizCompetitionResult::getBizType, CompetitionBizTypeEnum.PERSONAL.getCode()));
         if (CollectionUtil.isNotEmpty(bizCompetitionTeamResultVos)) {
             List<Long> resultIdList = bizCompetitionTeamResultVos.stream().map(BizCompetitionResultVo::getId).collect(Collectors.toList());
             bizCompetitionResultMapper.deleteBatchIds(resultIdList);
@@ -955,7 +967,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             result.setId(null);
             result.setCreateBy(LoginHelper.getUsername());
             result.setCreateTime(new Date());
-            result.setTopScore(result.getTopScore());
+            result.setTopScore(resultBo.getScore());
             result.setDelFlag(DelFlagEnum.NORMAL.getCode());
             result.setModelId(resultBo.getId());
             result.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());

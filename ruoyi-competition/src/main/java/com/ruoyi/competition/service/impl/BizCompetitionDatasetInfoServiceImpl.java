@@ -11,6 +11,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
+import com.ruoyi.competition.domain.bo.CompetitionDatasetInfoBatchAddBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.enums.*;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -94,6 +96,32 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
+
+        Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
+        if (!applyUserId.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("非赛事申请人");
+        }
+
+        Long status = bizCompetitionInfoVo.getStatus();
+        if (CompetitionDataSetTypeEnum.DATASET == dataSetTypeEnum) {
+            if (Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+                CompetitionStatusEnum.PASS.getCode(),
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
+            ).contains(status)) {
+                throw new RuntimeException("赛事状态不能进行操数据集");
+            }
+        } else if (CompetitionDataSetTypeEnum.STANDARD == dataSetTypeEnum) {
+            if (Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+                CompetitionStatusEnum.PASS.getCode(),
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+                CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode()
+            ).contains(status)) {
+                throw new RuntimeException("赛事状态不能进行标准集");
+            }
+
+        }
+
+
         BizCompetitionDatasetInfo add = BeanUtil.toBean(bo, BizCompetitionDatasetInfo.class);
         validEntityBeforeSave(add);
 
@@ -140,12 +168,13 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     }
 
     private Long getLastVersion(Long competitionId, Long dataType) {
-        return baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+        BizCompetitionDatasetInfo bizCompetitionDatasetInfo = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
             .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId)
             .eq(BizCompetitionDatasetInfo::getDataType, dataType)
             .orderByDesc(BizCompetitionDatasetInfo::getVersion)
             .last("limit 1")
-        ).getVersion();
+        );
+        return bizCompetitionDatasetInfo == null?0L:bizCompetitionDatasetInfo.getVersion();
     }
 
     /**
@@ -187,6 +216,16 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         if (useFlag == 1L) {
             throw new RuntimeException("赛事数据集正在应用中");
         }
+
+        Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+        Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
+        if (!applyUserId.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("非赛事申请人");
+        }
         BizCompetitionDatasetInfo useDataSet = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
                 .eq(BizCompetitionDatasetInfo::getCompetitionId, bizCompetitionDatasetInfoVo.getCompetitionId())
                 .eq(BizCompetitionDatasetInfo::getDataType, bizCompetitionDatasetInfoVo.getDataType())
@@ -218,6 +257,60 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
                     .setDatasetOssVersion(bizCompetitionDatasetInfoVo.getVersion())
             );
         }
+
+        return true;
+    }
+
+    @Override
+    public Boolean deleteById(Long id) {
+        BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo = baseMapper.selectVoById(id);
+        if (bizCompetitionDatasetInfoVo == null) {
+            throw new RuntimeException("赛事数据集不存在");
+        }
+
+        Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+        Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
+        if (!applyUserId.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("非赛事申请人");
+        }
+
+        Long useFlag = bizCompetitionDatasetInfoVo.getUseFlag();
+        if (useFlag == 1L) {
+            throw new RuntimeException("赛事数据集正在应用中，不允许删除");
+        }
+        return baseMapper.deleteById(id)>0;
+    }
+
+    @Override
+    public Boolean batchInsert(CompetitionDatasetInfoBatchAddBo batchAddBo) {
+        Long competitionId = batchAddBo.getCompetitionId();
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if (bizCompetitionInfoVo == null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+
+        Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
+        if (!applyUserId.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("非赛事申请人");
+        }
+
+        this.insertByBo(new BizCompetitionDatasetInfoBo().setCompetitionId(batchAddBo.getCompetitionId())
+            .setDataType(CompetitionDataSetTypeEnum.DATASET.getCode())
+            .setOssId(batchAddBo.getDatasetOssId())
+            .setOssUrl(batchAddBo.getDatasetOssUrl())
+            .setRemark(batchAddBo.getDatasetRemark())
+        );
+
+        this.insertByBo(new BizCompetitionDatasetInfoBo().setCompetitionId(batchAddBo.getCompetitionId())
+            .setDataType(CompetitionDataSetTypeEnum.STANDARD.getCode())
+            .setOssId(batchAddBo.getStandardOssId())
+            .setOssUrl(batchAddBo.getStandardOssUrl())
+            .setRemark(batchAddBo.getStandardRemark())
+        );
 
         return true;
     }

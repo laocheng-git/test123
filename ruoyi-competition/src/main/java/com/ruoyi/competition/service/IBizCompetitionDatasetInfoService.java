@@ -3,6 +3,7 @@ package com.ruoyi.competition.service;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
+import com.ruoyi.competition.domain.bo.CompetitionDatasetInfoBatchAddBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 
 import java.util.Collection;
@@ -47,4 +48,8 @@ public interface IBizCompetitionDatasetInfoService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean apply(Long id);
+
+    Boolean deleteById(Long id);
+
+    Boolean batchInsert(CompetitionDatasetInfoBatchAddBo batchAddBo);
 }

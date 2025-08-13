@@ -103,4 +103,13 @@ public class BizCompetitionResultController extends BaseController {
                           @PathVariable Long[] ids) {
         return toAjax(iBizCompetitionResultService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
+
+
+    /**
+     * 获取结果
+     */
+    @GetMapping("/getResult/{competitionId}")
+    public R<List<BizCompetitionResultVo>> getResultList(@PathVariable Long competitionId) {
+        return R.ok(iBizCompetitionResultService.getResultList(competitionId));
+    }
 }

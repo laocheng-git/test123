@@ -112,4 +112,9 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public List<BizCompetitionResultVo> getResultList(Long competitionId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId).orderByAsc(BizCompetitionResult::getRankNum));
+    }
 }

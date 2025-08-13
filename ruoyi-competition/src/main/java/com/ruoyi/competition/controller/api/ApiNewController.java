@@ -34,6 +34,7 @@ public class ApiNewController extends BaseController {
      * 新闻列表
      * @return
      */
+
     @RequestMapping("/list")
     public R<List<BizNewsVo>> list() {
         BizNewsBo bizNewsBo = new BizNewsBo();

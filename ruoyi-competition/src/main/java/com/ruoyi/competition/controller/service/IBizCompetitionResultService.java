@@ -45,4 +45,6 @@ public interface IBizCompetitionResultService {
      * 校验并批量删除赛事公布结果信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizCompetitionResultVo> getResultList(Long competitionId);
 }

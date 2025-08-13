@@ -155,7 +155,9 @@ public class SysUser extends BaseEntity {
     // 通讯地址
     private String address;
 
-    // 文电账号
+    /**
+     * 账号
+     */
     private String account;
 
     // 归属域

@@ -122,4 +122,9 @@ public class BizCompetitionDatasetVo implements Serializable {
      */
     @ExcelProperty(value = "标准集版本")
     private String standardVersion;
+
+    /**
+     * 赛事创建时间
+     */
+    private Date createTime;
 }

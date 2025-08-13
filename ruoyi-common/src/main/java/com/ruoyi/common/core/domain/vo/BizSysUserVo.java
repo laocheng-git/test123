@@ -62,4 +62,9 @@ public class BizSysUserVo {
      * 领域专长
      */
     private String fieldAdvantage;
+
+    /**
+     * 账号
+     */
+    private String account;
 }

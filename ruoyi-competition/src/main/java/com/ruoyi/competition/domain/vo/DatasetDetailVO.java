@@ -9,6 +9,8 @@ import java.util.List;
 public class DatasetDetailVO implements Serializable {
 
     private Long competitionId;
+    private String competitionName;
+    private Long competitionStatus;
 
     private List<BizCompetitionDatasetInfoVo> datasetInfoVoList;
     private List<BizCompetitionDatasetInfoVo> standardsetInfoVoList;

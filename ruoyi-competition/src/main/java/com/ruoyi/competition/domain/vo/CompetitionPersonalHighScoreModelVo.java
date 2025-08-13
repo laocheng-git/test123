@@ -2,6 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -61,22 +62,13 @@ public class CompetitionPersonalHighScoreModelVo implements Serializable {
      */
     private String modelCode;
 
+    /**
+     * 模型ID
+     */
+    private Long modelId;
 
     /**
-     * 个人名称
+     * 用户信息
      */
-    private String userName;
-
-    /**
-     * 用户性别
-     */
-    private String sex;
-    /**
-     * 工作单位
-     */
-    private String workPlace;
-    /**
-     * 部门名称
-     */
-    private String deptName;
+    private BizSysUserVo userVo;
 }

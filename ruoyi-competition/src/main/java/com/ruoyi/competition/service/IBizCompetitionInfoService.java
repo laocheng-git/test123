@@ -2,6 +2,7 @@ package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
@@ -91,4 +92,6 @@ public interface IBizCompetitionInfoService {
     List<CompetitionInfoNameVo> getNameList(String competitionName);
 
     BizCompetitionInfoVo queryApiDetailById(Long id);
+
+    List<BizCompetitionInfo> getBatchCompetitionIdList();
 }

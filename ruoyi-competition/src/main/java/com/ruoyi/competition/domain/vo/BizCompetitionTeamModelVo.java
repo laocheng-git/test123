@@ -78,7 +78,7 @@ public class BizCompetitionTeamModelVo implements Serializable {
      * 比赛成绩
      */
     @ExcelProperty(value = "比赛成绩")
-    private Long score;
+    private Double score;
 
     /**
      * 模型编码

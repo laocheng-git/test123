@@ -1,15 +1,11 @@
 package com.ruoyi.competition.controller.domain.vo;
 
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.annotation.ExcelDictFormat;
-import com.ruoyi.common.convert.ExcelDictConvert;
 import lombok.Data;
-import java.util.Date;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 赛事公布结果视图对象 biz_competition_result
@@ -51,7 +47,7 @@ public class BizCompetitionResultVo implements Serializable {
      * 最高得分
      */
     @ExcelProperty(value = "最高得分")
-    private Long topScore;
+    private Double topScore;
 
     /**
      * 排名
@@ -76,6 +72,4 @@ public class BizCompetitionResultVo implements Serializable {
      */
     @ExcelProperty(value = "业务类型")
     private Long bizType;
-
-
 }
