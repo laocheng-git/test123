@@ -50,6 +50,8 @@ public interface IBizEcoCommunityService {
 
     TableDataInfo<ApiCommunityTreeVo> treeList(Long competitionId, PageQuery pageQuery);
 
+    TableDataInfo<ApiCommunityTreeVo> demandTreeList(Long demandId, PageQuery pageQuery);
+
     Boolean addComment(ApiCommentReqBo.AddCommentBo bo);
 
     Boolean collectComment(ApiCommentReqBo.CollectCommentBo bo);

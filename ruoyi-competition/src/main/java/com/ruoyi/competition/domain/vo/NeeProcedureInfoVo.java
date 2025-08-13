@@ -6,10 +6,12 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.annotation.ExcelDictFormat;
 import com.ruoyi.common.convert.ExcelDictConvert;
+import com.ruoyi.competition.domain.NeeStateTracing;
 import lombok.Data;
 import java.util.Date;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 需求流程审批视图对象 nee_procedure_info
@@ -129,7 +131,13 @@ public class NeeProcedureInfoVo implements Serializable {
      * 需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13
      */
     @ExcelProperty(value = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13")
-    private String demandCheckState;
+    private Long demandCheckState;
 
+    private List<NeeStateTracing> listStateTracing;
+
+    /**
+     * 评论数量
+     */
+    private Long commentNum;
 
 }

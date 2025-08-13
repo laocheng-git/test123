@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * 需求流程审批业务对象 nee_procedure_info
@@ -128,8 +129,25 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13
      */
-    @NotBlank(message = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String demandCheckState;
+    @NotNull(message = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long demandCheckState;
+
+    /**
+     * 创建时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date startTime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date entTime;
+
+    /**
+     * 审核意见
+     * */
+    private String demandOpinion;
+    /**
+     * 评论数量
+     */
+    private Long commentNum;
 
 
 }

@@ -14,8 +14,14 @@ public class ApiCommentReqBo {
         /**
          * 赛事ID
          */
-        @NotNull(message = "赛事ID不能为空")
+//        @NotNull(message = "赛事ID不能为空")
         private Long competitionId;
+
+        /**
+         * 需求ID
+         */
+//        @NotNull(message = "需求ID不能为空")
+        private Long demandId;
 
         /**
          * 评论内容

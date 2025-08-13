@@ -23,6 +23,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="demandDescribeText" column="demand_describe_text"/>
         <result property="demandDescribeMind" column="demand_describe_mind"/>
         <result property="demandCheckState" column="demand_check_state"/>
+        <result property="commentNum" column="comment_num"/>
         <result property="delFlag" column="del_flag"/>
         <result property="createBy" column="create_by"/>
         <result property="updateBy" column="update_by"/>

@@ -40,7 +40,7 @@ public interface INeeProcedureInfoService {
     /**
      * 修改需求流程审批
      */
-    Boolean updateByBo(NeeProcedureInfoBo bo);
+    Boolean updateByBo(NeeProcedureInfoBo bo, String codeType);
 
     /**
      * 校验并批量删除需求流程审批信息

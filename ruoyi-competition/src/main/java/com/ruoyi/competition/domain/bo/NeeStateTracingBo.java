@@ -44,8 +44,8 @@ public class NeeStateTracingBo extends BaseEntity {
     /**
      * 需求状态
      */
-    @NotBlank(message = "需求状态不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String demandState;
+    @NotNull(message = "需求状态不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long demandState;
 
     /**
      * 操作意见

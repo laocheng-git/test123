@@ -63,7 +63,7 @@ public class NeeStateTracingServiceImpl implements INeeStateTracingService {
         LambdaQueryWrapper<NeeStateTracing> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getDemandId() != null, NeeStateTracing::getDemandId, bo.getDemandId());
         lqw.eq(bo.getUserId() != null, NeeStateTracing::getUserId, bo.getUserId());
-        lqw.eq(StringUtils.isNotBlank(bo.getDemandState()), NeeStateTracing::getDemandState, bo.getDemandState());
+        lqw.eq(bo.getDemandState() != null, NeeStateTracing::getDemandState, bo.getDemandState());
         lqw.eq(StringUtils.isNotBlank(bo.getOperationalOpinion()), NeeStateTracing::getOperationalOpinion, bo.getOperationalOpinion());
         lqw.eq(StringUtils.isNotBlank(bo.getOperationalBy()), NeeStateTracing::getOperationalBy, bo.getOperationalBy());
         lqw.eq(bo.getOperationalDatetime() != null, NeeStateTracing::getOperationalDatetime, bo.getOperationalDatetime());

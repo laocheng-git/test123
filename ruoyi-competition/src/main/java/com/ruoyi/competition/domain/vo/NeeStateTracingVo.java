@@ -45,7 +45,7 @@ public class NeeStateTracingVo implements Serializable {
      * 需求状态
      */
     @ExcelProperty(value = "需求状态")
-    private String demandState;
+    private Long demandState;
 
     /**
      * 操作意见

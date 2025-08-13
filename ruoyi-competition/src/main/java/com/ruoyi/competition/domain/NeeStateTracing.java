@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.experimental.Accessors;
 
 /**
  * 需求状态追踪对象 nee_state_tracing
@@ -19,6 +20,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@Accessors(chain = true)
 @TableName("nee_state_tracing")
 public class NeeStateTracing extends BaseEntity {
 
@@ -40,7 +42,7 @@ public class NeeStateTracing extends BaseEntity {
     /**
      * 需求状态
      */
-    private String demandState;
+    private Long demandState;
     /**
      * 操作意见
      */

@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.experimental.Accessors;
 
 /**
  * 需求流程审批对象 nee_procedure_info
@@ -19,6 +20,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@Accessors(chain = true)
 @TableName("nee_procedure_info")
 public class NeeProcedureInfo extends BaseEntity {
 
@@ -96,7 +98,11 @@ public class NeeProcedureInfo extends BaseEntity {
     /**
      * 需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13
      */
-    private String demandCheckState;
+    private Long demandCheckState;
+    /**
+     * 评论数量
+     */
+    private Long commentNum;
     /**
      * 删除标识
      */

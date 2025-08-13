@@ -12,24 +12,19 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.competition.domain.BizCommentLike;
-import com.ruoyi.competition.domain.BizCompetitionCollect;
-import com.ruoyi.competition.domain.BizCompetitionInfo;
-import com.ruoyi.competition.domain.BizEcoCommunity;
+import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
 import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.EcoBizTypeEnum;
-import com.ruoyi.competition.mapper.BizCommentLikeMapper;
-import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
-import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
+import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +48,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCommentLikeMapper bizCommentLikeMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
+    private final NeeProcedureInfoMapper neeProcedureInfoMapper;
 
     /**
      * 查询生态社区
@@ -91,6 +87,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         lqw.eq(StringUtils.isNotBlank(bo.getCommentContent()), BizEcoCommunity::getCommentContent, bo.getCommentContent());
         lqw.eq(bo.getLikeNum() != null, BizEcoCommunity::getLikeNum, bo.getLikeNum());
         lqw.eq(bo.getParentId() != null, BizEcoCommunity::getParentId, bo.getParentId());
+        lqw.eq(bo.getLevelNum() != null, BizEcoCommunity::getLevelNum, bo.getLevelNum());
         return lqw;
     }
 
@@ -165,14 +162,58 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         return resultTableDataInfo;
     }
 
+    @Override
+    public TableDataInfo<ApiCommunityTreeVo> demandTreeList(Long demandId, PageQuery pageQuery) {
+        TableDataInfo<ApiCommunityTreeVo> resultTableDataInfo = new TableDataInfo<>();
+        BizEcoCommunityBo bo = new BizEcoCommunityBo();
+        bo.setBizId(demandId);
+        bo.setBizType(EcoBizTypeEnum.DEMAND.getCode());//需求
+        bo.setLevelNum(1L);
+        LambdaQueryWrapper<BizEcoCommunity> lqw = buildQueryWrapper(bo);
+        Page<BizEcoCommunityVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        TableDataInfo<BizEcoCommunityVo> build = TableDataInfo.build(result);
+        resultTableDataInfo.setTotal(build.getTotal());
+        resultTableDataInfo.setCode(build.getCode());
+        resultTableDataInfo.setMsg(build.getMsg());
+        List<BizEcoCommunityVo> rows = build.getRows();
+        List<ApiCommunityTreeVo> treeList = rows.stream().map(vo -> {
+            ApiCommunityTreeVo treeVo = new ApiCommunityTreeVo();
+            BeanUtil.copyProperties(vo, treeVo);
+            BizEcoCommunityBo bo1 = new BizEcoCommunityBo();
+            bo1.setBizType(EcoBizTypeEnum.DEMAND.getCode());//需求
+            bo1.setLevelNum(2L);
+            bo1.setParentId(vo.getId());
+            LambdaQueryWrapper<BizEcoCommunity> lqw1 = buildQueryWrapper(bo1);
+            List<BizEcoCommunity> childCommentList = baseMapper.selectList(lqw1);
+            List<BizEcoCommunityVo> childrenVoList = childCommentList.stream()
+                .map(comment -> {
+                    BizEcoCommunityVo vo1 = new BizEcoCommunityVo();
+                    BeanUtils.copyProperties(comment, vo1);
+                    return vo1;
+                })
+                .collect(Collectors.toList());
+            treeVo.setChildrenList(childrenVoList);
+            return treeVo;
+        }).collect(Collectors.toList());
+        resultTableDataInfo.setRows(treeList);
+        return resultTableDataInfo;
+    }
+
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean addComment(ApiCommentReqBo.AddCommentBo bo) {
         LoginUser loginUser = LoginHelper.getLoginUser();
         // 异步处理评论添加逻辑
-        ForkJoinPool.commonPool().execute(() -> {
+        ForkJoinPool.commonPool().submit(() -> {
             try {
-                doAddComment(bo, loginUser);
+                if(bo.getCompetitionId() != null){//赛事
+                    doAddComment(bo, loginUser);
+                }else if(bo.getDemandId() != null){//需求
+                    doAddDemandComment(bo, loginUser);
+                }else{
+                    throw new RuntimeException("评论关联ID异常，请联系管理员");
+                }
+
             } catch (Exception e) {
                 log.error("异步添加评论失败, competitionId: {}, parentId: {}", bo.getCompetitionId(), bo.getParentId(), e);
             }
@@ -182,6 +223,46 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         return true;
     }
 
+    private void doAddDemandComment(ApiCommentReqBo.AddCommentBo bo, LoginUser loginUser) {
+        Long demandId = bo.getDemandId();
+        Long parentId = bo.getParentId();
+        NeeProcedureInfoVo neeProcedureInfoVo = neeProcedureInfoMapper.selectVoById(demandId);
+        if (neeProcedureInfoVo == null) {
+            throw new RuntimeException("需求信息不存在");
+        }
+        BizEcoCommunityVo parentEcoCommunityVo = null;
+        if (parentId != null) {
+            parentEcoCommunityVo = baseMapper.selectVoById(bo.getParentId());
+            if (parentEcoCommunityVo == null) {
+                throw new RuntimeException("评论信息不存在");
+            }
+
+            if (parentEcoCommunityVo.getLevelNum() == 2L) {
+                throw new RuntimeException("暂不支持二级信息评论");
+            }
+        }
+        SysUser sysUser = sysUserMapper.selectById(loginUser.getUserId());
+        if (sysUser == null) {
+            throw new RuntimeException("用户信息不存在");
+        }
+        BizEcoCommunity add = new BizEcoCommunity();
+        add.setCommentContent(bo.getContent());
+        add.setBizId(demandId);
+        add.setBizType(EcoBizTypeEnum.DEMAND.getCode());
+        add.setParentId(parentId);
+        add.setLevelNum(parentId == null ? 1L : 2L);
+        add.setCommentTime(new Date());
+        add.setCommentUserId(LoginHelper.getUserId());
+        add.setLikeNum(0L);
+        add.setCreateBy(loginUser.getUsername());
+        add.setCreateTime(new Date());
+        add.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        add.setCommentUserName(loginUser.getUsername());
+        add.setAvatarUrl(sysUser.getAvatar());
+        baseMapper.insert(add);
+        this.synIncreDemandCommentNum(demandId, neeProcedureInfoVo.getCommentNum());
+
+    }
     // 将原有的添加评论逻辑提取到独立方法中
     private void doAddComment(ApiCommentReqBo.AddCommentBo bo,LoginUser loginUser) {
         Long competitionId = bo.getCompetitionId();
@@ -293,6 +374,21 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
                 comUpdate.setId(competitionId);
                 comUpdate.setCommentNum(commentNum == null ? 0 : commentNum + 1L);
                 bizCompetitionInfoMapper.updateById(comUpdate);
+            } catch (Exception e) {
+                // 记录日志或进行其他错误处理
+                log.error("异步更新评论数失败", e);
+            }
+        });
+    }
+
+    private void synIncreDemandCommentNum(Long demandId, Long commentNum) {
+        // 发送异步消息
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                NeeProcedureInfo comUpdate = new NeeProcedureInfo();
+                comUpdate.setId(demandId);
+                comUpdate.setCommentNum(commentNum == null ? 1 : commentNum + 1L);
+                neeProcedureInfoMapper.updateById(comUpdate);
             } catch (Exception e) {
                 // 记录日志或进行其他错误处理
                 log.error("异步更新评论数失败", e);

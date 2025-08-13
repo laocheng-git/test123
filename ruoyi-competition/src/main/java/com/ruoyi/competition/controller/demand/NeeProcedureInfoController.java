@@ -88,9 +88,9 @@ public class NeeProcedureInfoController extends BaseController {
     @SaCheckPermission("demand:procedureInfo:edit")
     @Log(title = "需求流程审批", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody NeeProcedureInfoBo bo) {
-        return toAjax(iNeeProcedureInfoService.updateByBo(bo));
+    @PutMapping("/updateDemandState/{codeType}")
+    public R<Void> edit(@Validated(EditGroup.class) @RequestBody NeeProcedureInfoBo bo, @PathVariable String codeType) {
+        return toAjax(iNeeProcedureInfoService.updateByBo(bo, codeType));
     }
 
     /**
