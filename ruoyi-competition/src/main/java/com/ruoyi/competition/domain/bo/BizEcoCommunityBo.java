@@ -99,5 +99,8 @@ public class BizEcoCommunityBo extends BaseEntity {
     @NotNull(message = "子评论条数不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long childCommentNum;
 
-
+    /**
+     * 收藏人数
+     */
+    private Long collectNum;
 }

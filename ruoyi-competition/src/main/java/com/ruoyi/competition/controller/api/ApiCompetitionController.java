@@ -32,7 +32,7 @@ public class ApiCompetitionController extends BaseController {
      * @return
      */
     @PostMapping("/list")
-    public TableDataInfo<BizCompetitionInfoVo> list(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
+    public TableDataInfo<BizCompetitionInfoVo> list(@RequestBody ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
         competitionSynStatusService.synStatus();
         return bizCompetitionInfoService.queryApiList(bo, pageQuery);
     }

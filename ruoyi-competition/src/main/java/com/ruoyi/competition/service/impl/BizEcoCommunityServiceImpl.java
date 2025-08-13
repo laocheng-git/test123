@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
@@ -25,6 +26,7 @@ import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,7 @@ import java.util.stream.Collectors;
 public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
 
     private final BizEcoCommunityMapper baseMapper;
+    private final SysUserMapper sysUserMapper;
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCommentLikeMapper bizCommentLikeMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
@@ -203,6 +206,10 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             }
         }
 
+        SysUser sysUser = sysUserMapper.selectById(LoginHelper.getUserId());
+        if (sysUser == null) {
+            throw new RuntimeException("用户信息不存在");
+        }
         BizEcoCommunity add = new BizEcoCommunity();
         add.setCommentContent(bo.getContent());
         add.setBizId(competitionId);
@@ -215,7 +222,13 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         add.setCreateBy(LoginHelper.getUsername());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        add.setCommentUserName(LoginHelper.getUsername());
+        add.setAvatarUrl(sysUser.getAvatar());
         baseMapper.insert(add);
+
+        // 增加子评论条数
+        this.synChildCommentNum(parentEcoCommunityVo, parentEcoCommunityVo.getChildCommentNum());
+        // 同步赛事评论条数
         this.synIncreCommentNum(competitionId, bizCompetitionInfoVo.getCommentNum());
 
         if (add.getLevelNum() == 2L) {
@@ -250,6 +263,24 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
                 return;
             }
         }
+    }
+
+    private void synChildCommentNum(BizEcoCommunityVo parentEcoCommunityVo, Long childCommentNum) {
+        if (parentEcoCommunityVo == null) {
+            return;
+        }
+        // 发送异步消息
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                BizEcoCommunity comUpdate = new BizEcoCommunity();
+                comUpdate.setId(parentEcoCommunityVo.getParentId());
+                comUpdate.setChildCommentNum(parentEcoCommunityVo.getChildCommentNum() == null ? 0 : parentEcoCommunityVo.getChildCommentNum() + 1L);
+                baseMapper.updateById(comUpdate);
+            } catch (Exception e) {
+                // 记录日志或进行其他错误处理
+                log.error("异步更新评论数失败", e);
+            }
+        });
     }
 
     private void synIncreCommentNum(Long competitionId, Long commentNum) {

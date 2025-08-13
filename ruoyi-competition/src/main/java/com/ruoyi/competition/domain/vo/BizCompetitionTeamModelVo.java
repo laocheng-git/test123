@@ -2,7 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -43,6 +43,13 @@ public class BizCompetitionTeamModelVo implements Serializable {
      */
     private String teamName;
 
+
+    /**
+     * 业务ID 人员ID/团队ID
+     */
+    @ExcelProperty(value = "业务ID 人员ID/团队ID")
+    private Long bizId;
+
     /**
      * 模型运行文件
      */
@@ -54,7 +61,6 @@ public class BizCompetitionTeamModelVo implements Serializable {
      */
     @ExcelProperty(value = "模型源代码文件")
     private String sourceFileUrl;
-
 
     /**
      * 比赛类型 0个人 1团队
@@ -72,19 +78,66 @@ public class BizCompetitionTeamModelVo implements Serializable {
      * 比赛成绩
      */
     @ExcelProperty(value = "比赛成绩")
-    private Double score;
+    private Long score;
 
     /**
      * 模型编码
      */
+    @ExcelProperty(value = "模型编码")
     private String modelCode;
+
+    /**
+     * 模型运行ID
+     */
+    @ExcelProperty(value = "模型运行ID")
+    private Long runFileId;
+
+    /**
+     * 模型运行文件名称
+     */
+    @ExcelProperty(value = "模型运行文件名称")
+    private String runFileName;
+
+    /**
+     * 模型源代码ID
+     */
+    @ExcelProperty(value = "模型源代码ID")
+    private Long sourceFileId;
+
+    /**
+     * 模型源代码名称
+     */
+    @ExcelProperty(value = "模型源代码名称")
+    private String sourceFileName;
+
+    /**
+     * 业务名称
+     */
+    @ExcelProperty(value = "业务名称")
+    private String bizName;
+
+    /**
+     * 赛事名称
+     */
+    @ExcelProperty(value = "赛事名称")
+    private String competitionName;
+
+    /**
+     * 赛事类型ID
+     */
+    @ExcelProperty(value = "赛事类型ID")
+    private Long competitionTypeId;
+
+    private String typeName;
+    private String modelTypeName;
+
 
     /**
      * 团队信息
      */
-//    private BizCompetitionTeamVo teamVo;
+    private BizCompetitionTeamVo teamVo;
     /**
      * 团队成员信息
      */
-    private List<SysUser> teamUserVos;
+    private List<BizSysUserVo> teamUserVos;
 }

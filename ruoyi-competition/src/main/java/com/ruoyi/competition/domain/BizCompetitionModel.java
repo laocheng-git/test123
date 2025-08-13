@@ -59,7 +59,7 @@ public class BizCompetitionModel extends BaseEntity {
     /**
      * 比赛成绩
      */
-    private Long score;
+    private Double score;
     /**
      * 模型编码
      */

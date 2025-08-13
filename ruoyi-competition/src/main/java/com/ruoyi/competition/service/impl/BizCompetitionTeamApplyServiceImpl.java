@@ -15,13 +15,17 @@ import com.ruoyi.competition.domain.bo.BizCompetitionTeamApplyBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
+import com.ruoyi.competition.enums.CommonYesOrNoEnum;
+import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
 import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionTeamApplyService;
+import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,6 +42,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
 
     private final BizCompetitionTeamApplyMapper baseMapper;
     private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
+    private final IBizCompetitionTeamService bizCompetitionTeamService;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
 
     /**
@@ -122,7 +127,8 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
     @Override
     public List<BizCompetitionTeamApplyVo> applyList() {
 
-        List<BizCompetitionTeam> bizCompetitionTeams = bizCompetitionTeamMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeam>().eq(BizCompetitionTeam::getLeaderUserId, LoginHelper.getUserId()));
+        List<BizCompetitionTeam> bizCompetitionTeams = bizCompetitionTeamMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeam>()
+            .eq(BizCompetitionTeam::getLeaderUserId, LoginHelper.getUserId()));
         if (CollectionUtil.isEmpty(bizCompetitionTeams)) {
             return Collections.emptyList();
         }
@@ -132,12 +138,18 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             .in(BizCompetitionTeamApply::getTeamId, teamIds).orderByDesc(BizCompetitionTeamApply::getApplyTime));
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean applyPass(ApiTeamReqBo.ApplyPassBo bo) {
 
         BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = baseMapper.selectVoById(bo.getApplyId());
         if (bizCompetitionTeamApplyVo == null) {
             throw new RuntimeException("申请不存在");
+        }
+
+        // 检查申请是否已经被处理过
+        if (!bizCompetitionTeamApplyVo.getStatus().equals(CompetitionApplyApprovalStatusEnum.WAIT.getCode())) {
+            throw new RuntimeException("非审核状态");
         }
 
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bizCompetitionTeamApplyVo.getTeamId());
@@ -149,10 +161,9 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new RuntimeException("没有权限移除队员");
         }
 
-
         BizCompetitionTeamApply bizCompetitionTeamApply = new BizCompetitionTeamApply();
         bizCompetitionTeamApply.setId(bo.getApplyId());
-        bizCompetitionTeamApply.setStatus(1L);
+        bizCompetitionTeamApply.setStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
         bizCompetitionTeamApply.setUpdateBy(LoginHelper.getUsername());
         bizCompetitionTeamApply.setUpdateTime(new Date());
         baseMapper.updateById(bizCompetitionTeamApply);
@@ -162,9 +173,16 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
         bizCompetitionTeamUser.setUserId(bizCompetitionTeamApplyVo.getUserId());
         bizCompetitionTeamUser.setCreateBy(LoginHelper.getUsername());
         bizCompetitionTeamUser.setCreateTime(new Date());
-        bizCompetitionTeamUser.setLeader(0L);
+        bizCompetitionTeamUser.setLeader(CommonYesOrNoEnum.NO.getCode());
         bizCompetitionTeamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        return bizCompetitionTeamUserMapper.insert(bizCompetitionTeamUser) > 0;
+        bizCompetitionTeamUserMapper.insert(bizCompetitionTeamUser);
+
+        BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
+        bizCompetitionTeam.setId(bizCompetitionTeamApplyVo.getTeamId());
+        bizCompetitionTeam.setTeamNum(bizCompetitionTeamVo.getTeamNum() + 1);
+        bizCompetitionTeamMapper.updateById(bizCompetitionTeam);
+
+        return true;
     }
 
     /**
@@ -191,7 +209,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
 
         BizCompetitionTeamApply bizCompetitionTeamApply = new BizCompetitionTeamApply();
         bizCompetitionTeamApply.setId(bo.getApplyId());
-        bizCompetitionTeamApply.setStatus(2L);
+        bizCompetitionTeamApply.setStatus(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode());
         bizCompetitionTeamApply.setUpdateBy(LoginHelper.getUsername());
         bizCompetitionTeamApply.setUpdateTime(new Date());
         return baseMapper.updateById(bizCompetitionTeamApply) > 0;

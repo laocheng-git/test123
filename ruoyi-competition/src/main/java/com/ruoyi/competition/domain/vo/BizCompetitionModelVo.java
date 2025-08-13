@@ -67,20 +67,13 @@ public class BizCompetitionModelVo implements Serializable {
      * 比赛成绩
      */
     @ExcelProperty(value = "比赛成绩")
-    private Double score;
+    private Long score;
 
     /**
      * 模型编码
      */
     @ExcelProperty(value = "模型编码")
     private String modelCode;
-
-    /**
-     * 团队名称/用户名称
-     */
-    @ExcelProperty(value = "团队名称")
-    private String bizName;
-
 
     /**
      * 模型运行ID
@@ -107,6 +100,12 @@ public class BizCompetitionModelVo implements Serializable {
     private String sourceFileName;
 
     /**
+     * 业务名称
+     */
+    @ExcelProperty(value = "业务名称")
+    private String bizName;
+
+    /**
      * 赛事信息JSON存储
      */
     @ExcelProperty(value = "赛事信息JSON存储")
@@ -128,8 +127,9 @@ public class BizCompetitionModelVo implements Serializable {
     private String modelTypeName;
 
     /**
-     * 成员信息JSON存储
+     * 参赛人员信息
      */
+    @ExcelProperty(value = "参赛人员信息")
     private String memberJson;
 
     private BizSysUserVo submitPersonData;

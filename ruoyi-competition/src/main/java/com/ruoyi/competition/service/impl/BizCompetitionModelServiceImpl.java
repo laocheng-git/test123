@@ -90,6 +90,8 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                     BizCompetitionInfoVo competitionInfoVo = JsonUtils.parseObject(competitionJson, BizCompetitionInfoVo.class);
                     record.setModelTypeName(competitionInfoVo.getModelTypeName());
                     record.setTypeName(competitionInfoVo.getTypeName());
+                    record.setCompetitionJson(null);
+                    record.setMemberJson(null);
                 }
             }
         }
@@ -267,32 +269,28 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
         Long teamId = bizCompetitionModelVo.getBizId();
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(teamId);
-
-        BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
-            .eq(BizCompetitionApply::getCompetitionId, bizCompetitionModelVo.getCompetitionId())
-            .eq(BizCompetitionApply::getBizId, teamId)
-            .last("limit 1"));
-
-        String teamMember = bizCompetitionApply.getTeamMember();
-        List<Long> teamMemberIdList = Arrays.stream(teamMember.split(",")).map(Long::parseLong).collect(Collectors.toList());
-        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, teamMemberIdList));
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+        String memberJson = bizCompetitionModelVo.getMemberJson();
+        TeamInfoVO memberVos = JsonUtils.parseObject(memberJson, TeamInfoVO.class);
         BizCompetitionTeamModelVo detail = new BizCompetitionTeamModelVo();
         detail.setTeamId(teamId);
         detail.setTeamName(bizCompetitionTeamVo.getTeamName());
         BeanUtils.copyProperties(bizCompetitionModelVo, detail);
-//        detail.setTeamVo(bizCompetitionTeamVo);
-        detail.setTeamUserVos(sysUsers);
+        detail.setTeamVo(memberVos.getBizCompetitionTeamVo());
+        detail.setTeamUserVos(memberVos.getTeamMemberList());
         return detail;
     }
 
     @Override
     public BizCompetitionPersonalModelVo personalDetail(Long id) {
         BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
-        Long userId = bizCompetitionModelVo.getBizId();
+        String memberJson = bizCompetitionModelVo.getMemberJson();
+        BizSysUserVo bizSysUserVo = JsonUtils.parseObject(memberJson, BizSysUserVo.class);
         BizCompetitionPersonalModelVo detail = new BizCompetitionPersonalModelVo();
         BeanUtils.copyProperties(bizCompetitionModelVo, detail);
-        SysUser sysUser = sysUserMapper.selectUserById(userId);
-        detail.setSysUserVo(sysUser);
+        detail.setSysUserVo(bizSysUserVo);
         return detail;
     }
 

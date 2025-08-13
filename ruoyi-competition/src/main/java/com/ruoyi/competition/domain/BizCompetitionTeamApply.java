@@ -49,4 +49,14 @@ public class BizCompetitionTeamApply extends BaseEntity {
      * 申请时间
      */
     private Date applyTime;
+
+    /**
+     * 审核意见
+     */
+    private String approvalOpinion;
+
+    /**
+     * 用户名
+     */
+    private String userName;
 }

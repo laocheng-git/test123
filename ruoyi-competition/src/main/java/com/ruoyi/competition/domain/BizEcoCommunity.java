@@ -80,5 +80,9 @@ public class BizEcoCommunity extends BaseEntity {
      * 子评论条数
      */
     private Long childCommentNum;
+    /**
+     * 收藏人数
+     */
+    private Long collectNum;
 
 }

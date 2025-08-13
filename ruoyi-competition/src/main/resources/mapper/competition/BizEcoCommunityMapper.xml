@@ -23,6 +23,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="commentUserName" column="comment_user_name"/>
         <result property="avatarUrl" column="avatar_url"/>
         <result property="childCommentNum" column="child_comment_num"/>
+        <result property="collectNum" column="collect_num"/>
     </resultMap>
 
 

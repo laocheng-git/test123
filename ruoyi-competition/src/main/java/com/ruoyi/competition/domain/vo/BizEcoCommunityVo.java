@@ -97,5 +97,8 @@ public class BizEcoCommunityVo implements Serializable {
     @ExcelProperty(value = "子评论条数")
     private Long childCommentNum;
 
-
+    /**
+     * 收藏人数
+     */
+    private Long collectNum;
 }
