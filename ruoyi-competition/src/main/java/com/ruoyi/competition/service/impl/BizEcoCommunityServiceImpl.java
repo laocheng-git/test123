@@ -190,7 +190,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
-        BizEcoCommunityVo parentEcoCommunityVo = null;
+        BizEcoCommunityVo parentEcoCommunityVo = new BizEcoCommunityVo();
         List<BizEcoCommunity> childList = new ArrayList<>();
         if (parentId != null) {
             parentEcoCommunityVo = baseMapper.selectVoById(bo.getParentId());
