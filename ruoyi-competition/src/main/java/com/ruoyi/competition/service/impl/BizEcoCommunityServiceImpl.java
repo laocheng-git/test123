@@ -229,7 +229,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         baseMapper.insert(add);
 
         // 增加子评论条数
-        this.synChildCommentNum(parentEcoCommunityVo, parentEcoCommunityVo.getChildCommentNum());
+        this.synChildCommentNum(parentEcoCommunityVo);
         // 同步赛事评论条数
         this.synIncreCommentNum(competitionId, bizCompetitionInfoVo.getCommentNum());
 
@@ -267,7 +267,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         }
     }
 
-    private void synChildCommentNum(BizEcoCommunityVo parentEcoCommunityVo, Long childCommentNum) {
+    private void synChildCommentNum(BizEcoCommunityVo parentEcoCommunityVo) {
         if (parentEcoCommunityVo == null) {
             return;
         }
