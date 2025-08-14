@@ -983,28 +983,18 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizCompetitionInfoApprovalDetailVo detailVo = new BizCompetitionInfoApprovalDetailVo();
         BeanUtil.copyProperties(bizCompetitionInfoVo,detailVo);
         Long applyUserId = detailVo.getApplyUserId();
-        Long needId = bizCompetitionInfoVo.getNeedId();
         SysUser sysUser = sysUserMapper.selectUserById(applyUserId);
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
-        BizRelateNeedVo bizRelateNeedVo = this.copyNeedVo(needId);
+
+        String needJson = bizCompetitionInfoVo.getNeedJson();
+        if (!StringUtils.isBlank(needJson)) {
+            BizRelateNeedVo bizRelateNeedVo = JsonUtils.parseObject(needJson, BizRelateNeedVo.class);
+            detailVo.setBizRelateNeedVo(bizRelateNeedVo);
+        }
         detailVo.setSysUser(sysUserVo);
-        detailVo.setBizRelateNeedVo(bizRelateNeedVo);
         return detailVo;
     }
 
-    private BizRelateNeedVo copyNeedVo(Long needId) {
-        BizRelateNeedVo bizRelateNeedVo = new BizRelateNeedVo();
-        NeeProcedureInfoVo neeProcedureInfoVo = neeProcedureInfoMapper.selectVoById(needId);
-        bizRelateNeedVo.setId(needId);
-
-        if (neeProcedureInfoVo!=null) {
-            bizRelateNeedVo.setName(neeProcedureInfoVo.getDemandName());
-            bizRelateNeedVo.setKeyWords(neeProcedureInfoVo.getKeyWords());
-            bizRelateNeedVo.setBelongField(neeProcedureInfoVo.getBelongingField());
-            bizRelateNeedVo.setTechnicalClass(neeProcedureInfoVo.getTechniqueClass());
-        }
-        return bizRelateNeedVo;
-    }
 
     @Override
     public Boolean publishTeamResult(Long competitionId,List<CompetitionTeamResultBo> list) {

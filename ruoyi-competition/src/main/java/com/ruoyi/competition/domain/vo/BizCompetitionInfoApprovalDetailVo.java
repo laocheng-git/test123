@@ -298,4 +298,9 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
      */
     @ExcelProperty(value = "审核意见")
     private String approvalOpinion;
+
+    /**
+     * 需求描述
+     */
+    private String needDesc;
 }

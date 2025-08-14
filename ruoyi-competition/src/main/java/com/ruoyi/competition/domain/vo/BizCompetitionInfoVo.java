@@ -331,4 +331,8 @@ public class BizCompetitionInfoVo implements Serializable {
      * 需求信息JSON
      */
     private String needJson;
+    /**
+     * 需求描述
+     */
+    private String needDesc;
 }

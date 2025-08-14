@@ -254,7 +254,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
             );
         } else if (CompetitionDataSetTypeEnum.STANDARD.getCode().equals(bizCompetitionDatasetInfoVo.getDataType())) {
             bizCompetitionInfoMapper.updateById(new BizCompetitionInfo().setId(bizCompetitionDatasetInfoVo.getCompetitionId())
-                    .setDatasetOssVersion(bizCompetitionDatasetInfoVo.getVersion())
+                    .setStandardOssVersion(bizCompetitionDatasetInfoVo.getVersion())
             );
         }
 
