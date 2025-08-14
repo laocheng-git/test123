@@ -15,7 +15,6 @@ import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.excel.ExcelResult;
 import com.ruoyi.common.helper.LoginHelper;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.competition.domain.bo.*;
@@ -293,9 +292,9 @@ public class BizCompetitionInfoController extends BaseController {
         if (list.size()>1) {
             return R.fail("一次只能导入一条数据！");
         }
-        BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
         BizCompetitionInfoImportExcelBo bizCompetitionInfoImportExcelBo = list.get(0);
-        String competitionName = bizCompetitionInfoImportExcelBo.getCompetitionName();
+        BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
+      /*  String competitionName = bizCompetitionInfoImportExcelBo.getCompetitionName();
         if (StringUtils.isBlank(competitionName)) {
             return R.fail("赛事名称不能为空！");
         }
@@ -304,7 +303,7 @@ public class BizCompetitionInfoController extends BaseController {
         List<BizCompetitionInfoVo> bizCompetitionInfoVos = iBizCompetitionInfoService.queryList(bo);
         if (CollectionUtil.isNotEmpty(bizCompetitionInfoVos)) {
             return R.fail("赛事名称已存在！");
-        }
+        }*/
 
         BeanUtil.copyProperties(bizCompetitionInfoImportExcelBo,competitionInfoBo);
         String typeName = bizCompetitionInfoImportExcelBo.getTypeName();

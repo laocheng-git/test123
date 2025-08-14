@@ -8,6 +8,7 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
+import com.ruoyi.competition.enums.DemandTypeEnum;
 import com.ruoyi.competition.enums.NeedStatusEnum;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
@@ -37,6 +38,7 @@ public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
     @Override
     public List<BizRelateNeedVo> getNameList() {
         List<NeeProcedureInfoVo> neeProcedureInfoVos = neeProcedureInfoMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .eq(NeeProcedureInfo::getDemandType, DemandTypeEnum.SS.getName())
             .in(NeeProcedureInfo::getDemandCheckState, Arrays.asList(NeedStatusEnum.DEVELOPING.getCode() + "", NeedStatusEnum.WAIT_ISSUE.getCode() + ""))
             .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName));
         if (CollectionUtil.isEmpty(neeProcedureInfoVos)) {

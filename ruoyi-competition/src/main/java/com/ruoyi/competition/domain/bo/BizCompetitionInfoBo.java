@@ -224,7 +224,6 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 审核人员ID
      */
-    @NotNull(message = "审核人员ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long approvalUserId;
 
     /**

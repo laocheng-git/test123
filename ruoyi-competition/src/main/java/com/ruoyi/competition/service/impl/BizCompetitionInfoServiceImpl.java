@@ -216,6 +216,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     /**
      * 新增赛事信息
      */
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Long insertByBo(BizCompetitionInfoBo bo) {
 
@@ -231,7 +232,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setCollectNum(0L);
         add.setDatasetOssVersion(1L);
         add.setStandardOssVersion(1L);
-
+        // 校验赛事名称不能重复
+        this.checkRepeatName(add.getCompetitionName());
         // 对时间进行校验
         this.checkCompetitionTime(add);
 
@@ -241,13 +243,20 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             add.setDataOssName(sysOssVo!=null?sysOssVo.getOriginalName():null);
         }
 
+        NeeProcedureInfo needVo = new NeeProcedureInfo();
         Long needId = add.getNeedId();
         if (needId != null) {
-            NeeProcedureInfo needVo = neeProcedureInfoMapper.selectById(needId);
+            needVo = neeProcedureInfoMapper.selectById(needId);
+            String demandType = needVo.getDemandType();
+            if (!DemandTypeEnum.SS.getName().equals(demandType)) {
+                throw new RuntimeException("非赛事相关需求");
+            }
             Long demandCheckState = needVo.getDemandCheckState();
             if (!Arrays.asList(NeedStatusEnum.WAIT_ISSUE.getCode(), NeedStatusEnum.DEVELOPING.getCode()).contains(demandCheckState)) {
                 throw new RuntimeException("关联需求不存在或者状态异常");
             }
+            // 校验需求是否被使用
+            this.checkNeedUse(needId);
             add.setNeedJson(convertNeedJson(needVo));
             add.setNeedName(needVo!=null?needVo.getDemandName():null);
         }
@@ -277,7 +286,34 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             );
 
         }
+
+        // 变更需求状态为 “开发中”
+        if (needVo.getDemandCheckState().equals(NeedStatusEnum.WAIT_ISSUE.getCode())) {
+            NeeProcedureInfo update = new NeeProcedureInfo();
+            update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode());
+            neeProcedureInfoMapper.update(update, new LambdaUpdateWrapper<NeeProcedureInfo>()
+                .eq(NeeProcedureInfo::getId, needVo.getId()));
+        }
         return add.getId();
+    }
+
+    private void checkNeedUse(Long needId) {
+
+        Long useNum = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionInfo>().eq(BizCompetitionInfo::getNeedId, needId)
+            .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+                CompetitionStatusEnum.PASS.getCode(),
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+                CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
+                CompetitionStatusEnum.REGISTRATION_ENDED.getCode(),
+                CompetitionStatusEnum.RESULT_PUBLISHED.getCode(),
+                CompetitionStatusEnum.FINISH.getCode()
+            )));
+       if (useNum >0) {
+           throw new RuntimeException("需求已关联其他赛事");
+       }
+    }
+
+    private void checkRepeatName(String competitionName) {
     }
 
     private String convertNeedJson(NeeProcedureInfo needVo) {
@@ -290,8 +326,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         // 需求文件ID
         Long demandFileId = needVo.getDemandFileId();
         bizRelateNeedVo.setFileOssId(demandFileId);
-//        bizRelateNeedVo.setFileOssName(demandFileId);
-//        bizRelateNeedVo.setFileOssUrl(demandFileId);
+
+        SysOssVo sysOssVo = sysOssMapper.selectVoById(demandFileId);
+        bizRelateNeedVo.setFileOssName(sysOssVo!=null?sysOssVo.getOriginalName():null);
+        bizRelateNeedVo.setFileOssUrl(sysOssVo!=null?sysOssVo.getUrl():null);
         // 所属领域
         bizRelateNeedVo.setBelongField(needVo.getBelongingField());
         // 技术分类 techniqueClass
@@ -337,7 +375,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("作品提交结束时间不能大于结果公示开始时间");
         }
 
-        if (registrationStartTime.getTime()< new Date().getTime()) {
+        if (registrationStartTime.getTime()< System.currentTimeMillis()) {
             throw new RuntimeException("报名开始时间不能小于当前时间");
         }
     }
