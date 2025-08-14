@@ -68,6 +68,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
      */
     @Override
     public TableDataInfo<BizCompetitionApplyVo> queryPageList(BizCompetitionApplyBo bo, PageQuery pageQuery) {
+        Long userId = LoginHelper.getUserId();
         LambdaQueryWrapper<BizCompetitionApply> lqw = buildQueryWrapper(bo);
         Page<BizCompetitionApplyVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         if (result!= null && result.getTotal()>0) {
@@ -108,6 +109,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         lqw.eq(StringUtils.isNotBlank(bo.getApprovalOpinion()), BizCompetitionApply::getApprovalOpinion, bo.getApprovalOpinion());
         lqw.eq(bo.getCompetitionId() != null, BizCompetitionApply::getCompetitionId, bo.getCompetitionId());
         lqw.eq(bo.getLeaderId() != null, BizCompetitionApply::getLeaderId, bo.getLeaderId());
+        lqw.eq(bo.getCompetitionCreateId() != null, BizCompetitionApply::getCompetitionCreateId, bo.getCompetitionCreateId());
         lqw.eq(StringUtils.isNotBlank(bo.getTeamMember()), BizCompetitionApply::getTeamMember, bo.getTeamMember());
         lqw.like(StringUtils.isNotBlank(bo.getBizName()), BizCompetitionApply::getBizName, bo.getBizName());
         lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionApply::getCompetitionName, bo.getCompetitionName());

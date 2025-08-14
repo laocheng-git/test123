@@ -124,4 +124,8 @@ public class BizCompetitionModelBo extends BaseEntity {
     private Long competitionTypeId;
 
 
+    /**
+     * 赛事创建人ID
+     */
+    private Long competitionApplyUserId;
 }

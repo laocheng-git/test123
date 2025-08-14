@@ -9,6 +9,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.CompetitionModelReqBo;
@@ -53,6 +54,7 @@ public class BizCompetitionModelController extends BaseController {
         modelBo.setBizName(bo.getBizName());
         modelBo.setCompetitionName(bo.getCompetitionName());
         modelBo.setCompetitionTypeId(bo.getTypeId());
+        modelBo.setCompetitionApplyUserId(LoginHelper.getUserId());
         return iBizCompetitionModelService.queryPageList(modelBo, pageQuery);
     }
 

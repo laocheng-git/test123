@@ -137,4 +137,10 @@ BizCompetitionModelVo implements Serializable {
     private BizCompetitionTeamVo submitTeamData;
     private List<BizSysUserVo> teamMemberList;
 
+
+
+    /**
+     * 赛事创建人ID
+     */
+    private Long competitionApplyUserId;
 }

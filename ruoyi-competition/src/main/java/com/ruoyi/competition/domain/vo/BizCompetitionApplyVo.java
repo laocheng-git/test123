@@ -170,4 +170,9 @@ public class BizCompetitionApplyVo implements Serializable {
      */
     private List<BizSysUserVo> teamMemberList;
 
+    /**
+     * 赛事创建人员ID
+     */
+    private Long competitionCreateId;
+
 }

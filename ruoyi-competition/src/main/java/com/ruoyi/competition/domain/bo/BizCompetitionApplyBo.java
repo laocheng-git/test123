@@ -129,5 +129,8 @@ public class BizCompetitionApplyBo extends BaseEntity {
     @NotBlank(message = "报名成员信息JSON不能为空", groups = { AddGroup.class, EditGroup.class })
     private String applyMemberJson;
 
-
+    /**
+     * 赛事创建人员ID
+     */
+    private Long competitionCreateId;
 }

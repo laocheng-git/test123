@@ -102,4 +102,9 @@ public class BizCompetitionModel extends BaseEntity {
      */
     private String memberJson;
 
+
+    /**
+     * 赛事创建人ID
+     */
+    private Long competitionApplyUserId;
 }

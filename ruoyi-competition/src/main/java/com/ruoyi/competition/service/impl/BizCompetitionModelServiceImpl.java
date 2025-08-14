@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
@@ -13,16 +14,14 @@ import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionModel;
+import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
-import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
-import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
+import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +47,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
+    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
 
     /**
      * 查询模型
@@ -116,6 +116,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         lqw.like(StringUtils.isNotBlank(bo.getBizName()), BizCompetitionModel::getBizName, bo.getBizName());
         lqw.eq(bo.getSubmitTime() != null, BizCompetitionModel::getSubmitTime, bo.getSubmitTime());
         lqw.eq(bo.getScore() != null, BizCompetitionModel::getScore, bo.getScore());
+        lqw.eq(bo.getCompetitionApplyUserId() != null, BizCompetitionModel::getCompetitionApplyUserId, bo.getCompetitionApplyUserId());
         return lqw;
     }
 
@@ -200,18 +201,29 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("只有队长可以提交");
         }
 
-
+        TeamInfoVO teamInfoVO = new TeamInfoVO();
+        teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
+        if (bizCompetitionTeamUserVoList.isEmpty()) {
+            throw new RuntimeException("队伍成员不存在");
+        }
+        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+        List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
+        teamInfoVO.setTeamMemberList(sysUserVos);
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
-        model.setId(bo.getTeamId());
+        model.setBizId(bo.getTeamId());
         model.setRunFileUrl(bo.getRunFileUrl());
         model.setSourceFileUrl(bo.getSourceFileUrl());
-        model.setBizType(1L);
+        model.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
         model.setDelFlag(DelFlagEnum.NORMAL.getCode());
-
+        model.setCompetitionApplyUserId(bizCompetitionInfoVo.getApplyUserId());
+        model.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
+        model.setMemberJson(JsonUtils.toJsonString(teamInfoVO));
         return baseMapper.insert(model)>0;
     }
 
@@ -242,18 +254,26 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("报名未通过审核");
         }
 
+        Long userId = LoginHelper.getUserId();
+        SysUser sysUser = sysUserMapper.selectById(userId);
+        if (sysUser == null) {
+            throw new RuntimeException("用户不存在");
+        }
+        BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
 
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
         model.setBizId(LoginHelper.getUserId());
         model.setRunFileUrl(bo.getRunFileUrl());
         model.setSourceFileUrl(bo.getSourceFileUrl());
-        model.setBizType(0L);
+        model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
         model.setDelFlag(DelFlagEnum.NORMAL.getCode());
-
+        model.setCompetitionApplyUserId(bizCompetitionInfoVo.getApplyUserId());
+        model.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
+        model.setMemberJson(JsonUtils.toJsonString(sysUserVo));
         return baseMapper.insert(model)>0;
     }
 
