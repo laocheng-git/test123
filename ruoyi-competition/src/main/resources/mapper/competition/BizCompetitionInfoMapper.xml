@@ -47,6 +47,12 @@
         <result property="datasetOssVersion" column="dataset_oss_version"/>
         <result property="standardOssVersion" column="standard_oss_version"/>
         <result property="needName" column="need_name"/>
+        <result property="approvalUserId" column="approval_user_id"/>
+        <result property="approvalUserName" column="approval_user_name"/>
+        <result property="approvalTime" column="approval_time"/>
+        <result property="approvalResult" column="approval_result"/>
+        <result property="approvalOpinion" column="approval_opinion"/>
+        <result property="needJson" column="need_json"/>
     </resultMap>
 
 

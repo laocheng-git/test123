@@ -221,4 +221,31 @@ public class BizCompetitionInfoBo extends BaseEntity {
      * 标准集版本
      */
     private Long standardOssVersion;
+    /**
+     * 审核人员ID
+     */
+    @NotNull(message = "审核人员ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long approvalUserId;
+
+    /**
+     * 审核人员姓名
+     */
+    private String approvalUserName;
+
+    /**
+     * 审核时间
+     */
+    private Date approvalTime;
+
+    /**
+     * 审核结论（状态名称）
+     */
+    private String approvalResult;
+
+    /**
+     * 审核意见
+     */
+    private String approvalOpinion;
+
+
 }

@@ -5,7 +5,6 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.util.Date;
 
 /**
  * 赛事关联需求视图对象 biz_relate_need
@@ -50,22 +49,22 @@ public class BizRelateNeedVo implements Serializable {
     private String keyWords;
 
     /**
-     * 思维导图
-     */
-    @ExcelProperty(value = "思维导图")
-    private String mindFileUrl;
-
-    /**
-     * 需求文件
+     * 需求文件OSS_ID
      */
     @ExcelProperty(value = "需求文件")
-    private String files;
+    private Long fileOssId;
 
     /**
-     * 创建时间
+     * 需求文件OSS_URL
      */
-    @ExcelProperty(value = "创建时间")
-    private Date createTime;
+    @ExcelProperty(value = "需求文件")
+    private String fileOssUrl;
+
+    /**
+     * 需求文件 名称
+     */
+    @ExcelProperty(value = "需求文件")
+    private String fileOssName;
 
     /**
      * 需求描述
@@ -74,19 +73,7 @@ public class BizRelateNeedVo implements Serializable {
     private String needDesc;
 
     /**
-     * 思维导图名称
+     * 思维导图
      */
-    private String mindFileName;
-    /**
-     * 思维导图ID
-     */
-    private Long mindFileId;
-    /**
-     * 文件名称
-     */
-    private String filesOssName;
-    /**
-     * 文件ID
-     */
-    private Long filesOssId;
+    private String mindFile;
 }

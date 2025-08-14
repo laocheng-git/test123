@@ -244,6 +244,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Long needId = add.getNeedId();
         if (needId != null) {
             NeeProcedureInfo needVo = neeProcedureInfoMapper.selectById(needId);
+            Long demandCheckState = needVo.getDemandCheckState();
+            if (!Arrays.asList(NeedStatusEnum.WAIT_ISSUE.getCode(), NeedStatusEnum.DEVELOPING.getCode()).contains(demandCheckState)) {
+                throw new RuntimeException("关联需求不存在或者状态异常");
+            }
+            add.setNeedJson(convertNeedJson(needVo));
             add.setNeedName(needVo!=null?needVo.getDemandName():null);
         }
         boolean flag = baseMapper.insert(add) > 0;
@@ -273,6 +278,29 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         }
         return add.getId();
+    }
+
+    private String convertNeedJson(NeeProcedureInfo needVo) {
+        BizRelateNeedVo bizRelateNeedVo = new BizRelateNeedVo();
+        bizRelateNeedVo.setId(needVo.getId());
+        bizRelateNeedVo.setName(needVo.getDemandName());
+        // 需求描述
+        bizRelateNeedVo.setNeedDesc(needVo.getDemandDescribeText());
+
+        // 需求文件ID
+        Long demandFileId = needVo.getDemandFileId();
+        bizRelateNeedVo.setFileOssId(demandFileId);
+//        bizRelateNeedVo.setFileOssName(demandFileId);
+//        bizRelateNeedVo.setFileOssUrl(demandFileId);
+        // 所属领域
+        bizRelateNeedVo.setBelongField(needVo.getBelongingField());
+        // 技术分类 techniqueClass
+        bizRelateNeedVo.setTechnicalClass(needVo.getTechniqueClass());
+        // 关键词
+        bizRelateNeedVo.setKeyWords(needVo.getKeyWords());
+
+        bizRelateNeedVo.setMindFile(needVo.getDemandDescribeMind());
+        return JsonUtils.toJsonString(bizRelateNeedVo);
     }
 
     private void checkCompetitionTime(BizCompetitionInfo add) {
@@ -373,6 +401,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setId(bo.getId());
         update.setStatus(CompetitionStatusEnum.PASS.getCode());
         update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());
+        update.setApprovalUserId(LoginHelper.getUserId());
+        update.setApprovalTime(new Date());
+        update.setApprovalUserName(LoginHelper.getUsername());
+        update.setApprovalResult(CompetitionInfoApprovalStatusEnum.PASS.getMsg());
+        update.setApprovalOpinion(bo.getOpinion());
         baseMapper.updateById(update);
 
         LoginUser loginUser = LoginHelper.getLoginUser();
@@ -400,6 +433,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         update.setApprovalStatus(CompetitionInfoApprovalStatusEnum.REJECTED.getCode());
         update.setUpdateBy(LoginHelper.getUsername());
         update.setUpdateTime(new Date());
+        update.setApprovalUserId(LoginHelper.getUserId());
+        update.setApprovalTime(new Date());
+        update.setApprovalUserName(LoginHelper.getUsername());
+        update.setApprovalResult(CompetitionInfoApprovalStatusEnum.REJECTED.getMsg());
+        update.setApprovalOpinion(bo.getOpinion());
         baseMapper.updateById(update);
         LoginUser loginUser = LoginHelper.getLoginUser();
         this.addLog(loginUser,new BizCompetitionStatusLog()

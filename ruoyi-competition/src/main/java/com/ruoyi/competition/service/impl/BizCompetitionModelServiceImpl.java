@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
-import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
@@ -347,22 +346,30 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         Long status = bizCompetitionInfoVo.getStatus();
         //todo:校验过了公布结束时间
 
-        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
-            .like(StringUtils.isNotBlank(userName),SysUser::getUserName, userName)
-            .eq(StringUtils.isNotBlank(workPlace),SysUser::getWorkPlace, workPlace)
-            .eq(StringUtils.isNotBlank(deptName),SysUser::getDeptName, deptName));
-        List<Long> userIdList = sysUsers.stream().map(SysUser::getUserId).collect(Collectors.toList());
         List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, bo.getCompetitionId())
-            .in(BizCompetitionModel::getBizId, userIdList)
             .eq(BizCompetitionModel::getBizType, bizCompetitionInfoVo.getModelTypeId()));
+
 
         if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
             // 空集合
             return Collections.emptyList();
         }
+        List<BizCompetitionModelVo> competitionModelList = new ArrayList<>();
+        if (StringUtils.isBlank(userName)) {
+            competitionModelList = bizCompetitionModelList;
+        } else {
+            for (BizCompetitionModelVo bizCompetitionModelVo : bizCompetitionModelList) {
+                String memberJson = bizCompetitionModelVo.getMemberJson();
+                BizSysUserVo sysUserVo = JsonUtils.parseObject(memberJson, BizSysUserVo.class);
+                if (sysUserVo !=null && sysUserVo.getUserName().contains(userName)) {
+                    competitionModelList.add(bizCompetitionModelVo);
+                }
+            }
+        }
+
         // 获取每个人的最高分， 并给最后结果从高到底排序
-        Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
+        Map<Long, BizCompetitionModelVo> teamHighestScoreMap = competitionModelList.stream()
             .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
             .collect(Collectors.toMap(
                 BizCompetitionModelVo::getBizId, // 按teamId分组

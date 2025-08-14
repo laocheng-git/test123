@@ -181,4 +181,29 @@ public class BizCompetitionInfo extends BaseEntity {
      * 标准集版本
      */
     private Long standardOssVersion;
+    /**
+     * 审核人员ID
+     */
+    private Long approvalUserId;
+    /**
+     * 审核人员姓名
+     */
+    private String approvalUserName;
+    /**
+     * 审核时间
+     */
+    private Date approvalTime;
+    /**
+     * 审核结论（状态名称）
+     */
+    private String approvalResult;
+    /**
+     * 审核意见
+     */
+    private String approvalOpinion;
+
+    /**
+     * 需求信息JSON
+     */
+    private String needJson;
 }

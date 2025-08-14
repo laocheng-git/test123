@@ -1,17 +1,15 @@
 package com.ruoyi.competition.domain.bo;
 
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import javax.validation.constraints.*;
-
-import java.util.Date;
-
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.core.domain.BaseEntity;
 import org.springframework.format.annotation.DateTimeFormat;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.util.Date;
 
 /**
  * 需求流程审批业务对象 nee_procedure_info
@@ -33,13 +31,13 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 用户id
      */
-    @NotNull(message = "用户id不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "用户id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long userId;
 
     /**
      * 迭代模型id
      */
-    @NotNull(message = "迭代模型id不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "迭代模型id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long iterateModelId;
 
     /**
@@ -123,13 +121,13 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 需求描述思维导图
      */
-    @NotBlank(message = "需求描述思维导图不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "需求描述思维导图不能为空", groups = { AddGroup.class, EditGroup.class })
     private String demandDescribeMind;
 
     /**
      * 需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13
      */
-    @NotNull(message = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long demandCheckState;
 
     /**

@@ -207,6 +207,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/approvalReject")
     public R<Void> approvalReject(@Validated @RequestBody BizCompetitionInfoApprovalBo bo) {
+        competitionSynStatusService.synStatusById(bo.getId());
         return toAjax(iBizCompetitionInfoService.approvalReject(bo));
     }
 
@@ -240,6 +241,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/invalid")
     public R<Void> invalid(@Validated @RequestBody BizCompetitionInfoInvalidBo bo) {
+        competitionSynStatusService.synStatusById(bo.getId());
         return toAjax(iBizCompetitionInfoService.invalid(bo));
     }
 
@@ -253,6 +255,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/revoke")
     public R<Void> revoke(@Validated @RequestBody BizCompetitionInfoRevokeBo bo) {
+        competitionSynStatusService.synStatusById(bo.getId());
         return toAjax(iBizCompetitionInfoService.revoke(bo));
     }
 
@@ -266,6 +269,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/cancel")
     public R<Void> cancel(@Validated @RequestBody BizCompetitionInfoCancelBo bo) {
+        competitionSynStatusService.synStatusById(bo.getId());
         return toAjax(iBizCompetitionInfoService.cancel(bo));
     }
 

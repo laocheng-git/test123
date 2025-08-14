@@ -1,7 +1,6 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -13,7 +12,6 @@ import com.ruoyi.competition.constant.DemandUpdateType;
 import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.domain.NeeStateTracing;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
-import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.NeedLogStatusEnum;
@@ -25,8 +23,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 需求流程审批Service业务层处理
@@ -39,7 +39,6 @@ import java.util.stream.Collectors;
 public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
 
     private final NeeProcedureInfoMapper baseMapper;
-
     private final NeeStateTracingMapper stateTracingMapper;
 
     /**
@@ -115,6 +114,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             .setDataSetId(bo.getDataSetId())    //数据集
             .setCreateBy(LoginHelper.getUsername())
             .setCreateTime(new Date());
+        add.setUserId(LoginHelper.getUserId());
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             //同步状态追踪数据
@@ -198,22 +198,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
-    }
-
-    @Override
-    public List<BizRelateNeedVo> getNameList() {
-        List<NeeProcedureInfoVo> neeProcedureInfoVos = baseMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
-            .in(NeeProcedureInfo::getDemandCheckState, Arrays.asList(NeedStatusEnum.DEVELOPING.getCode() + "", NeedStatusEnum.WAIT_ISSUE.getCode() + ""))
-            .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName));
-        if (CollectionUtil.isEmpty(neeProcedureInfoVos)) {
-            return Collections.emptyList();
-        }
-        return neeProcedureInfoVos.stream().map(item -> {
-            BizRelateNeedVo needVo = new BizRelateNeedVo();
-            needVo.setId(item.getId());
-            needVo.setName(item.getDemandName());
-            return needVo;
-        }).collect(Collectors.toList());
     }
 
     /**

@@ -3,6 +3,8 @@ package com.ruoyi.competition.domain.vo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.annotation.ExcelDictFormat;
+import com.ruoyi.common.convert.ExcelDictConvert;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -265,4 +267,35 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
      * 关联需求
      */
     private BizRelateNeedVo bizRelateNeedVo;
+
+    /**
+     * 审核人员ID
+     */
+    @ExcelProperty(value = "审核人员ID")
+    private Long approvalUserId;
+
+    /**
+     * 审核人员姓名
+     */
+    @ExcelProperty(value = "审核人员姓名")
+    private String approvalUserName;
+
+    /**
+     * 审核时间
+     */
+    @ExcelProperty(value = "审核时间")
+    private Date approvalTime;
+
+    /**
+     * 审核结论（状态名称）
+     */
+    @ExcelProperty(value = "审核结论", converter = ExcelDictConvert.class)
+    @ExcelDictFormat(readConverterExp = "状态名称")
+    private String approvalResult;
+
+    /**
+     * 审核意见
+     */
+    @ExcelProperty(value = "审核意见")
+    private String approvalOpinion;
 }

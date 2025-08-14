@@ -46,6 +46,4 @@ public interface INeeProcedureInfoService {
      * 校验并批量删除需求流程审批信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
-
-    List<BizRelateNeedVo> getNameList();
 }

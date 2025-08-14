@@ -17,7 +17,8 @@ import java.util.List;
  */
 @Data
 @ExcelIgnoreUnannotated
-public class BizCompetitionModelVo implements Serializable {
+public class
+BizCompetitionModelVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

@@ -1,11 +1,6 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.common.core.domain.PageQuery;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.competition.domain.bo.BizRelateNeedBo;
 import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
-
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -16,33 +11,6 @@ import java.util.List;
  */
 public interface IBizRelateNeedService {
 
-    /**
-     * 查询赛事关联需求
-     */
-    BizRelateNeedVo queryById(Long id);
 
-    /**
-     * 查询赛事关联需求列表
-     */
-    TableDataInfo<BizRelateNeedVo> queryPageList(BizRelateNeedBo bo, PageQuery pageQuery);
-
-    /**
-     * 查询赛事关联需求列表
-     */
-    List<BizRelateNeedVo> queryList(BizRelateNeedBo bo);
-
-    /**
-     * 新增赛事关联需求
-     */
-    Boolean insertByBo(BizRelateNeedBo bo);
-
-    /**
-     * 修改赛事关联需求
-     */
-    Boolean updateByBo(BizRelateNeedBo bo);
-
-    /**
-     * 校验并批量删除赛事关联需求信息
-     */
-    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+    List<BizRelateNeedVo> getNameList();
 }
