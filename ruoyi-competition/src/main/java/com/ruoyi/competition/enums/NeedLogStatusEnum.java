@@ -18,7 +18,10 @@ public enum NeedLogStatusEnum {
     ALREADY_REVIEW(5L, "已审核"),
     ALREADY_ISSUE(6L, "已下发"),
     UNDER_DEVELOPMENT(7L, "开发中"),
-    FINISHED(8L, "完成");
+    FINISHED(8L, "完成"),
+    CANCEL(9L, "取消"),
+    FEEDBACK_REJECT(10L, "反馈驳回"),
+    AUDIT_REJECT(11L, "审核驳回");
 
     private final Long code;
     private final String desc;

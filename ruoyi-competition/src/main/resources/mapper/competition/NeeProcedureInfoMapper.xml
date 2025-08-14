@@ -19,7 +19,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="keyWords" column="key_words"/>
         <result property="deadline" column="deadline"/>
         <result property="demandFileId" column="demand_file_id"/>
+        <result property="demandFileName" column="demand_file_name"/>
+        <result property="demandFileUrl" column="demand_file_url"/>
         <result property="dataSetId" column="data_set_id"/>
+        <result property="dataSetName" column="data_set_name"/>
+        <result property="dataSetUrl" column="data_set_url"/>
+        <result property="standardSetId" column="standard_set_id"/>
+        <result property="standardSetName" column="standard_set_name"/>
+        <result property="standardSetUrl" column="standard_set_url"/>
         <result property="demandDescribeText" column="demand_describe_text"/>
         <result property="demandDescribeMind" column="demand_describe_mind"/>
         <result property="demandCheckState" column="demand_check_state"/>

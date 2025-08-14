@@ -6,8 +6,11 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.annotation.ExcelDictFormat;
 import com.ruoyi.common.convert.ExcelDictConvert;
+import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.competition.domain.NeeStateTracing;
 import lombok.Data;
+
+import javax.validation.constraints.NotNull;
 import java.util.Date;
 
 import java.io.Serializable;
@@ -110,10 +113,52 @@ public class NeeProcedureInfoVo implements Serializable {
     private Long demandFileId;
 
     /**
-     * 需求文件id
+     * 需求文件名称
      */
-    @ExcelProperty(value = "需求文件id")
+    @ExcelProperty(value = "需求文件名称")
+    private String demandFileName;
+
+    /**
+     * 需求文件路径
+     */
+    @ExcelProperty(value = "需求文件路径")
+    private String demandFileUrl;
+
+    /**
+     * 数据集id
+     */
+    @ExcelProperty(value = "数据集id")
     private Long dataSetId;
+
+    /**
+     * 数据集名称
+     */
+    @ExcelProperty(value = "数据集名称")
+    private String dataSetName;
+
+    /**
+     * 数据集路径
+     */
+    @ExcelProperty(value = "数据集路径")
+    private String dataSetUrl;
+
+    /**
+     * 标准集id
+     */
+    @ExcelProperty(value = "标准集id")
+    private Long standardSetId;
+
+    /**
+     * 标准集名称
+     */
+    @ExcelProperty(value = "标准集名称")
+    private String standardSetName;
+
+    /**
+     * 标准集路径
+     */
+    @ExcelProperty(value = "标准集路径")
+    private String standardSetUrl;
 
     /**
      * 需求描述文本
@@ -133,7 +178,15 @@ public class NeeProcedureInfoVo implements Serializable {
     @ExcelProperty(value = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13")
     private Long demandCheckState;
 
+    /**
+     * 需求状态追踪
+     * */
     private List<NeeStateTracing> listStateTracing;
+
+    /**
+     * 需求互动消息
+     * */
+    private List<ApiCommunityTreeVo> listApiCommunityTreeVo;
 
     /**
      * 评论数量

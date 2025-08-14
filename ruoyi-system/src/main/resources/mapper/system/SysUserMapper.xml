@@ -30,6 +30,7 @@
         <result property="technicalAdvantage" column="technical_advantage"/>
         <result property="fieldAdvantage" column="field_advantage"/>
         <result property="secretLevel" column="secret_level"/>
+        <result property="location" column="location"/>
         <association property="dept" column="dept_id" javaType="SysDept" resultMap="deptResult"/>
         <collection property="roles" javaType="java.util.List" resultMap="RoleResult"/>
     </resultMap>

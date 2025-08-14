@@ -229,5 +229,9 @@ public class SysUser extends BaseEntity {
      * 涉密级别
      */
     private Long secretLevel;
+    /**
+     * 点位
+     */
+    private Long location;
 
 }
