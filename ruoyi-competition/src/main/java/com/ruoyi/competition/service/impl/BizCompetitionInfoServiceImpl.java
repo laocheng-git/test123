@@ -1085,7 +1085,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             userName = LoginHelper.getUsername();
             userId = LoginHelper.getUserId();
         }
-        competitionStatusLog.setCreateBy(LoginHelper.getUsername());
+        competitionStatusLog.setCreateBy(loginUser.getUsername());
         competitionStatusLog.setCreateTime(new Date());
         competitionStatusLog.setOperateTime(new Date());
         competitionStatusLog.setOperateUserId(userId);
