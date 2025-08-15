@@ -43,6 +43,11 @@ public interface INeeProcedureInfoService {
     Boolean updateByBo(NeeProcedureInfoBo bo, String codeType);
 
     /**
+     * 批量审批
+     */
+    Boolean batchApproval(List<NeeProcedureInfoBo> boList);
+
+    /**
      * 校验并批量删除需求流程审批信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);

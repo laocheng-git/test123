@@ -161,22 +161,15 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         resultTableDataInfo.setRows(treeList);
         return resultTableDataInfo;
     }
-
     @Override
-    public TableDataInfo<ApiCommunityTreeVo> demandTreeList(Long demandId, PageQuery pageQuery) {
-        TableDataInfo<ApiCommunityTreeVo> resultTableDataInfo = new TableDataInfo<>();
+    public List<ApiCommunityTreeVo> demandTreeList(Long demandId) {
         BizEcoCommunityBo bo = new BizEcoCommunityBo();
         bo.setBizId(demandId);
         bo.setBizType(EcoBizTypeEnum.DEMAND.getCode());//需求
         bo.setLevelNum(1L);
         LambdaQueryWrapper<BizEcoCommunity> lqw = buildQueryWrapper(bo);
-        Page<BizEcoCommunityVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
-        TableDataInfo<BizEcoCommunityVo> build = TableDataInfo.build(result);
-        resultTableDataInfo.setTotal(build.getTotal());
-        resultTableDataInfo.setCode(build.getCode());
-        resultTableDataInfo.setMsg(build.getMsg());
-        List<BizEcoCommunityVo> rows = build.getRows();
-        List<ApiCommunityTreeVo> treeList = rows.stream().map(vo -> {
+        List<BizEcoCommunityVo> result = baseMapper.selectVoList( lqw);
+        List<ApiCommunityTreeVo> treeList = result.stream().map(vo -> {
             ApiCommunityTreeVo treeVo = new ApiCommunityTreeVo();
             BeanUtil.copyProperties(vo, treeVo);
             BizEcoCommunityBo bo1 = new BizEcoCommunityBo();
@@ -195,9 +188,45 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             treeVo.setChildrenList(childrenVoList);
             return treeVo;
         }).collect(Collectors.toList());
-        resultTableDataInfo.setRows(treeList);
-        return resultTableDataInfo;
+        return treeList;
     }
+
+//    @Override
+//    public TableDataInfo<ApiCommunityTreeVo> demandTreeList(Long demandId, PageQuery pageQuery) {
+//        TableDataInfo<ApiCommunityTreeVo> resultTableDataInfo = new TableDataInfo<>();
+//        BizEcoCommunityBo bo = new BizEcoCommunityBo();
+//        bo.setBizId(demandId);
+//        bo.setBizType(EcoBizTypeEnum.DEMAND.getCode());//需求
+//        bo.setLevelNum(1L);
+//        LambdaQueryWrapper<BizEcoCommunity> lqw = buildQueryWrapper(bo);
+//        Page<BizEcoCommunityVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+//        TableDataInfo<BizEcoCommunityVo> build = TableDataInfo.build(result);
+//        resultTableDataInfo.setTotal(build.getTotal());
+//        resultTableDataInfo.setCode(build.getCode());
+//        resultTableDataInfo.setMsg(build.getMsg());
+//        List<BizEcoCommunityVo> rows = build.getRows();
+//        List<ApiCommunityTreeVo> treeList = rows.stream().map(vo -> {
+//            ApiCommunityTreeVo treeVo = new ApiCommunityTreeVo();
+//            BeanUtil.copyProperties(vo, treeVo);
+//            BizEcoCommunityBo bo1 = new BizEcoCommunityBo();
+//            bo1.setBizType(EcoBizTypeEnum.DEMAND.getCode());//需求
+//            bo1.setLevelNum(2L);
+//            bo1.setParentId(vo.getId());
+//            LambdaQueryWrapper<BizEcoCommunity> lqw1 = buildQueryWrapper(bo1);
+//            List<BizEcoCommunity> childCommentList = baseMapper.selectList(lqw1);
+//            List<BizEcoCommunityVo> childrenVoList = childCommentList.stream()
+//                .map(comment -> {
+//                    BizEcoCommunityVo vo1 = new BizEcoCommunityVo();
+//                    BeanUtils.copyProperties(comment, vo1);
+//                    return vo1;
+//                })
+//                .collect(Collectors.toList());
+//            treeVo.setChildrenList(childrenVoList);
+//            return treeVo;
+//        }).collect(Collectors.toList());
+//        resultTableDataInfo.setRows(treeList);
+//        return resultTableDataInfo;
+//    }
 
     @Transactional(rollbackFor = Exception.class)
     @Override

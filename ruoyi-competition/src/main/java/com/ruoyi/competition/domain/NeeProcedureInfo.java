@@ -1,5 +1,6 @@
 package com.ruoyi.competition.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -84,9 +85,37 @@ public class NeeProcedureInfo extends BaseEntity {
      */
     private Long demandFileId;
     /**
-     * 需求文件id
+     * 需求文件名称
+     */
+    private String demandFileName;
+    /**
+     * 需求文件路径
+     */
+    private String demandFileUrl;
+    /**
+     * 数据集id
      */
     private Long dataSetId;
+    /**
+     * 数据集名称
+     */
+    private String dataSetName;
+    /**
+     * 数据集路径
+     */
+    private String dataSetUrl;
+    /**
+     * 标准集id
+     */
+    private Long standardSetId;
+    /**
+     * 标准集名称
+     */
+    private String standardSetName;
+    /**
+     * 标准集路径
+     */
+    private String standardSetUrl;
     /**
      * 需求描述文本
      */

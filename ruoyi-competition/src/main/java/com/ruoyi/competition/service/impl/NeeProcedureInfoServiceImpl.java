@@ -12,21 +12,21 @@ import com.ruoyi.competition.constant.DemandUpdateType;
 import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.domain.NeeStateTracing;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
+import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
+import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.NeedLogStatusEnum;
 import com.ruoyi.competition.enums.NeedStatusEnum;
 import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
 import com.ruoyi.competition.mapper.NeeStateTracingMapper;
+import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 需求流程审批Service业务层处理
@@ -40,6 +40,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
 
     private final NeeProcedureInfoMapper baseMapper;
     private final NeeStateTracingMapper stateTracingMapper;
+    private final IBizEcoCommunityService IBizEcoCommunityService;
 
     /**
      * 查询需求流程审批
@@ -49,9 +50,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         //查询关联的流程审批信息
         List<NeeStateTracing> stateList = stateTracingMapper.selectList(new LambdaQueryWrapper<NeeStateTracing>()
             .eq(NeeStateTracing::getDemandId, id)
-            /*.eq(NeeStateTracing::getUserId , LoginHelper.getUserId())*/);
+            .eq(NeeStateTracing::getUserId , LoginHelper.getUserId()));
+        //查询关联的需求互动信息
+        List<ApiCommunityTreeVo> treeList = IBizEcoCommunityService.demandTreeList(id);
+
         NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
         neeProcedureInfoVo.setListStateTracing(stateList);
+        neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
         return neeProcedureInfoVo;
     }
 
@@ -131,55 +136,94 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     public Boolean updateByBo(NeeProcedureInfoBo bo, String codeType) {
         NeeProcedureInfo update = BeanUtil.toBean(bo, NeeProcedureInfo.class);
         switch (codeType) {
-            case DemandUpdateType.WAIT_FEEDBACK:
-                update.setDemandCheckState(NeedStatusEnum.WAIT_FEEDBACK.getCode()); //待反馈
-                break;
-            case DemandUpdateType.WAIT_CHECK:
-                update.setDemandCheckState(NeedStatusEnum.WAIT_CHECK.getCode()); //待核对
-                //同步状态追踪数据
-                this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_FEEDBACK.getCode());//已反馈
-                break;
-            case DemandUpdateType.WAIT_CONFIRM:
+            case DemandUpdateType.WAIT_CHECK://继续提交
                 update.setDemandCheckState(NeedStatusEnum.WAIT_CONFIRM.getCode()); //待确认
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CHECK.getCode());//已核对
                 break;
-            case DemandUpdateType.WAIT_APPROVE:
-                update.setDemandCheckState(NeedStatusEnum.WAIT_APPROVE.getCode()); //待审核
-                //同步状态追踪数据
-                this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CONFIRM.getCode());//已确认
+            case DemandUpdateType.WAIT_CONFIRM://1.退回需求 approvalStatus：2通过   2.模型反馈 approvalStatus：1反馈驳回
+                if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) {
+                    update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
+                    // 同步状态追踪数据
+                    this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.FEEDBACK_REJECT.getCode()); //反馈驳回
+                } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) {
+                    update.setDemandCheckState(NeedStatusEnum.WAIT_CHECK.getCode()); // 待核对
+                    // 同步状态追踪数据
+                    this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_FEEDBACK.getCode()); // 已反馈
+                }
                 break;
-            case DemandUpdateType.WAIT_ISSUE:
-                update.setDemandCheckState(NeedStatusEnum.WAIT_ISSUE.getCode()); //待下发
-                //同步状态追踪数据
-                this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_REVIEW.getCode());//已审核
+            case DemandUpdateType.WAIT_APPROVE://需求提审
+                if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) { // 驳回
+                    update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
+                    // 同步状态追踪数据
+                    this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.FEEDBACK_REJECT.getCode()); // 反馈驳回
+                } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) { // 同意
+                    update.setDemandCheckState(NeedStatusEnum.WAIT_APPROVE.getCode()); //待审核
+                    //同步状态追踪数据
+                    this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CONFIRM.getCode());//已确认
+                }
                 break;
-            case DemandUpdateType.DEVELOPING:
+            case DemandUpdateType.WAIT_ISSUE://需求审批
+                if (Objects.equals(bo.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+                    throw new RuntimeException("需求状态已撤回，请知悉。");
+                }
+                if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) { // 驳回
+                    update.setDemandCheckState(NeedStatusEnum.AUDIT_REJECT.getCode()); // 审核驳回
+                    // 同步状态追踪数据
+                    this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.AUDIT_REJECT.getCode()); // 审核驳回
+                } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) { // 同意
+                    update.setDemandCheckState(NeedStatusEnum.WAIT_ISSUE.getCode()); // 待下发
+                    // 同步状态追踪数据
+                    this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_REVIEW.getCode()); // 已审核
+                }
+                break;
+            case DemandUpdateType.DEVELOPING://需求下发
+                //需求下发提交处理时，应再校验一下需求状态是否撤回，如果已撤回则提示审核人员
+                if (Objects.equals(bo.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+                    throw new RuntimeException("需求状态已撤回，请知悉。");
+                }
                 update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode()); //开发中
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_ISSUE.getCode());//已下发
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.UNDER_DEVELOPMENT.getCode());//开发中
                 break;
-            case DemandUpdateType.COMPLETED:
+            case DemandUpdateType.COMPLETED://提交模型，发布人满意的情况下需求完成。
                 update.setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()); //已完成
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.FINISHED.getCode());//已完成
                 break;
-                //TODO 以下状态追踪信息待确认
-            case DemandUpdateType.CANCEL_NEED:
+            case DemandUpdateType.CANCEL_NEED://已取消
                 update.setDemandCheckState(NeedStatusEnum.CANCEL_NEED.getCode()); //撤销需求
-                break;
-            case DemandUpdateType.MANAGER_REJECT:
-                update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); //反馈驳回
-                break;
-            case DemandUpdateType.AUDIT_REJECT:
-                update.setDemandCheckState(NeedStatusEnum.AUDIT_REJECT.getCode()); //审核驳回
+                //同步状态追踪数据
+                this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.CANCEL.getCode());//已取消
                 break;
             default:
                 throw new RuntimeException("修改需求状态异常，请联系管理员。");
         }
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
+    }
+
+    @Override
+    public Boolean batchApproval(List<NeeProcedureInfoBo> boList) {
+        List<NeeProcedureInfo> updateList = new ArrayList<>();
+        boList.forEach(item -> {
+            if (Objects.equals(item.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+                return;  // 对已撤回的需求不做处理，跳过当前 item
+            }
+            NeeProcedureInfo update = BeanUtil.toBean(item, NeeProcedureInfo.class);
+            if (Objects.equals(item.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) { // 驳回
+                update.setDemandCheckState(NeedStatusEnum.AUDIT_REJECT.getCode()); // 审核驳回
+                // 同步状态追踪数据
+                this.syncStateTracing(update, item.getDemandOpinion(), NeedLogStatusEnum.AUDIT_REJECT.getCode()); // 审核驳回
+            } else if (Objects.equals(item.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) { // 同意
+                update.setDemandCheckState(NeedStatusEnum.WAIT_ISSUE.getCode()); // 待下发
+                // 同步状态追踪数据
+                this.syncStateTracing(update, item.getDemandOpinion(), NeedLogStatusEnum.ALREADY_REVIEW.getCode()); // 已审核
+            }
+            updateList.add(update);
+        });
+        return baseMapper.updateBatchById(updateList);
     }
 
     /**

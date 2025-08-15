@@ -94,6 +94,17 @@ public class NeeProcedureInfoController extends BaseController {
     }
 
     /**
+     * 批量审批
+     */
+//    @SaCheckPermission("demand:procedureInfo:edit")
+    @Log(title = "批量审批", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping("/batchApproval")
+    public R<Void> batchApproval(@Validated(EditGroup.class) @RequestBody List<NeeProcedureInfoBo> boList) {
+        return toAjax(iNeeProcedureInfoService.batchApproval(boList));
+    }
+
+    /**
      * 删除需求流程审批
      *
      * @param ids 主键串

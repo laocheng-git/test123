@@ -103,19 +103,43 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 需求文件id
      */
-    @NotNull(message = "需求文件id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long demandFileId;
-
     /**
-     * 需求文件id
+     * 需求文件名称
      */
-    @NotNull(message = "需求文件id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String demandFileName;
+    /**
+     * 需求文件路径
+     */
+    private String demandFileUrl;
+    /**
+     * 数据集id
+     */
     private Long dataSetId;
-
+    /**
+     * 数据集名称
+     */
+    private String dataSetName;
+    /**
+     * 数据集路径
+     */
+    private String dataSetUrl;
+    /**
+     * 标准集id
+     */
+    private Long standardSetId;
+    /**
+     * 标准集名称
+     */
+    private String standardSetName;
+    /**
+     * 标准集路径
+     */
+    private String standardSetUrl;
     /**
      * 需求描述文本
      */
-    @NotBlank(message = "需求描述文本不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "需求描述文本不能为空", groups = { AddGroup.class, EditGroup.class })
     private String demandDescribeText;
 
     /**
@@ -146,6 +170,11 @@ public class NeeProcedureInfoBo extends BaseEntity {
      * 评论数量
      */
     private Long commentNum;
+
+    /**
+     * 审批状态 审核通过：1  驳回：2
+     * */
+    private Long ApprovalStatus;
 
 
 }

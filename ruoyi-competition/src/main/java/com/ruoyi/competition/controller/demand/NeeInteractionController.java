@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Tag(name = "需求消息评论Controller", description = "需求消息评论")
 @Validated
 @RequiredArgsConstructor
@@ -27,8 +29,8 @@ public class NeeInteractionController extends BaseController {
      * @return
      */
     @GetMapping("/treeList")
-    public TableDataInfo<ApiCommunityTreeVo> treeList(@RequestParam Long demandId, PageQuery pageQuery) {
-        return ecoCommunityService.demandTreeList(demandId, pageQuery);
+    public List<ApiCommunityTreeVo> treeList(@RequestParam Long demandId) {
+        return ecoCommunityService.demandTreeList(demandId);
     }
 
     /**
