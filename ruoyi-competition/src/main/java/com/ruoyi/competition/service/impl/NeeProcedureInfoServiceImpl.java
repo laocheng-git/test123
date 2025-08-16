@@ -23,6 +23,7 @@ import com.ruoyi.competition.mapper.NeeStateTracingMapper;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,7 +53,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             .eq(NeeStateTracing::getDemandId, id)
             .eq(NeeStateTracing::getUserId , LoginHelper.getUserId()));
         //查询关联的需求互动信息
-        List<ApiCommunityTreeVo> treeList = IBizEcoCommunityService.demandTreeList(id);
+        TableDataInfo<ApiCommunityTreeVo> treeList = IBizEcoCommunityService.demandTreeList(id);
 
         NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
         neeProcedureInfoVo.setListStateTracing(stateList);
@@ -110,22 +111,52 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean insertByBo(NeeProcedureInfoBo bo) {
+    public Long insertByBo(NeeProcedureInfoBo bo) {
         NeeProcedureInfo add = BeanUtil.toBean(bo, NeeProcedureInfo.class);
         validEntityBeforeSave(add);
         add.setDemandCheckState(NeedStatusEnum.WAIT_FEEDBACK.getCode())
             .setDelFlag(DelFlagEnum.NORMAL.getCode())
-            .setDemandFileId(bo.getDemandFileId())  //需求文件
-            .setDataSetId(bo.getDataSetId())    //数据集
+            .setUserId(LoginHelper.getUserId())
             .setCreateBy(LoginHelper.getUsername())
             .setCreateTime(new Date());
-        add.setUserId(LoginHelper.getUserId());
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             //同步状态追踪数据
             this.syncStateTracing(add, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CREATE.getCode());//已创建
         }
-        return flag;
+        return flag?add.getId():null;
+    }
+
+    /**
+     * 需求整合+模型遴选
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean demandIntegration(NeeProcedureInfoBo bo) {
+        Long demandId = this.insertByBo(bo);
+        if(demandId != null){//新增需求整合后的 新需求
+            //需求整合
+            List<Long> originalDemandIds = bo.getOriginalDemandIds();
+            if(!originalDemandIds.isEmpty()){
+                originalDemandIds.forEach(item ->{
+                    //新需求 关联 原始需求
+                    NeeProcedureInfo update = baseMapper.selectById(item).setIntegreteDemandId(demandId);//需求关联id
+                    baseMapper.updateById(update);
+                    //并将原始需求状态改成“已取消”
+                    NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
+                    BeanUtils.copyProperties(update, neeProcedureInfoBo);
+                    updateByBo(neeProcedureInfoBo , DemandUpdateType.CANCEL_NEED);
+                });
+            }
+            //模型遴选
+            List<Long> choseModelIds = bo.getChoseModelIds();
+            if(!choseModelIds.isEmpty()) {
+                choseModelIds.forEach(item -> {
+                    //todo 新需求 关联 匹配模型
+                });
+            }
+        }
+        return true;
     }
 
     /**

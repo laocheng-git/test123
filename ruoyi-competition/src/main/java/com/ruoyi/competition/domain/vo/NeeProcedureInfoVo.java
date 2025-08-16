@@ -6,6 +6,7 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.annotation.ExcelDictFormat;
 import com.ruoyi.common.convert.ExcelDictConvert;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.competition.domain.NeeStateTracing;
 import lombok.Data;
@@ -186,7 +187,7 @@ public class NeeProcedureInfoVo implements Serializable {
     /**
      * 需求互动消息
      * */
-    private List<ApiCommunityTreeVo> listApiCommunityTreeVo;
+    private TableDataInfo<ApiCommunityTreeVo> listApiCommunityTreeVo;
 
     /**
      * 评论数量

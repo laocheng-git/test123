@@ -78,8 +78,23 @@ public class NeeProcedureInfoController extends BaseController {
     @Log(title = "需求流程审批", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody NeeProcedureInfoBo bo) {
-        return toAjax(iNeeProcedureInfoService.insertByBo(bo));
+    public R<Long> add(@Validated(AddGroup.class) @RequestBody NeeProcedureInfoBo bo) {
+        Long id = iNeeProcedureInfoService.insertByBo(bo);
+        if(id != null){
+            return R.ok(id);
+        }
+        return R.fail("新增需求流程信息失败。");
+    }
+
+    /**
+     * 需求整合+模型遴选
+     */
+//    @SaCheckPermission("demand:procedureInfo:add")
+    @Log(title = "需求整合+模型遴选", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/demandIntegration")
+    public R<Void> demandIntegration(@Validated(AddGroup.class) @RequestBody NeeProcedureInfoBo bo) {
+        return toAjax(iNeeProcedureInfoService.demandIntegration(bo));
     }
 
     /**

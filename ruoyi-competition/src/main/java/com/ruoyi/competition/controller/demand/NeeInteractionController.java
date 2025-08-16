@@ -29,7 +29,7 @@ public class NeeInteractionController extends BaseController {
      * @return
      */
     @GetMapping("/treeList")
-    public List<ApiCommunityTreeVo> treeList(@RequestParam Long demandId) {
+    public TableDataInfo<ApiCommunityTreeVo> treeList(@RequestParam Long demandId) {
         return ecoCommunityService.demandTreeList(demandId);
     }
 

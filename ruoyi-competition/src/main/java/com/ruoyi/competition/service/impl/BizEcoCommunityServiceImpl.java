@@ -162,13 +162,17 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         return resultTableDataInfo;
     }
     @Override
-    public List<ApiCommunityTreeVo> demandTreeList(Long demandId) {
+    public TableDataInfo<ApiCommunityTreeVo> demandTreeList(Long demandId) {
+        TableDataInfo<ApiCommunityTreeVo> resultTableDataInfo = new TableDataInfo<>();
         BizEcoCommunityBo bo = new BizEcoCommunityBo();
         bo.setBizId(demandId);
         bo.setBizType(EcoBizTypeEnum.DEMAND.getCode());//需求
         bo.setLevelNum(1L);
         LambdaQueryWrapper<BizEcoCommunity> lqw = buildQueryWrapper(bo);
-        List<BizEcoCommunityVo> result = baseMapper.selectVoList( lqw);
+        List<BizEcoCommunityVo> result = baseMapper.selectVoList(lqw);
+        TableDataInfo<BizEcoCommunityVo> build = TableDataInfo.build(result);
+        resultTableDataInfo.setCode(build.getCode());
+        resultTableDataInfo.setMsg(build.getMsg());
         List<ApiCommunityTreeVo> treeList = result.stream().map(vo -> {
             ApiCommunityTreeVo treeVo = new ApiCommunityTreeVo();
             BeanUtil.copyProperties(vo, treeVo);
@@ -188,7 +192,8 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             treeVo.setChildrenList(childrenVoList);
             return treeVo;
         }).collect(Collectors.toList());
-        return treeList;
+        resultTableDataInfo.setRows(treeList);
+        return resultTableDataInfo;
     }
 
 //    @Override

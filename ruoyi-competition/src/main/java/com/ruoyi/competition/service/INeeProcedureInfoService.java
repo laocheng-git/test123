@@ -35,7 +35,12 @@ public interface INeeProcedureInfoService {
     /**
      * 新增需求流程审批
      */
-    Boolean insertByBo(NeeProcedureInfoBo bo);
+    Long insertByBo(NeeProcedureInfoBo bo);
+
+    /**
+     * 需求整合+模型遴选
+     */
+    Boolean demandIntegration(NeeProcedureInfoBo bo);
 
     /**
      * 修改需求流程审批

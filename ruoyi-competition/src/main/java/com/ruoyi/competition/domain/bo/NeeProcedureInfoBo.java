@@ -10,6 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 需求流程审批业务对象 nee_procedure_info
@@ -163,10 +164,6 @@ public class NeeProcedureInfoBo extends BaseEntity {
     private Date entTime;
 
     /**
-     * 审核意见
-     * */
-    private String demandOpinion;
-    /**
      * 评论数量
      */
     private Long commentNum;
@@ -176,5 +173,19 @@ public class NeeProcedureInfoBo extends BaseEntity {
      * */
     private Long ApprovalStatus;
 
+    /**
+     * 审核意见
+     * */
+    private String demandOpinion;
+
+    /**
+     * 原始需求id集合
+     * */
+    private List<Long> originalDemandIds;
+
+    /**
+     * 模型遴选id集合
+     */
+    private List<Long> choseModelIds;
 
 }
