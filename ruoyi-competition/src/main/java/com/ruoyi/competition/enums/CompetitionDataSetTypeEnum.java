@@ -13,10 +13,11 @@ public enum CompetitionDataSetTypeEnum {
 
 
     // 0 数据集 1标准集
-    DATASET(0L, "数据集"),
-    STANDARD(1L, "标准集");
+    DATASET(0L, "dataset","数据集"),
+    STANDARD(1L, "standardset","标准集");
 
     private final  Long code;
+    private final String name;
     private final  String desc;
 
 
@@ -24,6 +25,15 @@ public enum CompetitionDataSetTypeEnum {
         for (CompetitionDataSetTypeEnum value : CompetitionDataSetTypeEnum.values()) {
             if (value.getCode().equals(code)) {
                 return value;
+            }
+        }
+        return null;
+    }
+
+    public static String getNameByCode(Long code) {
+        for (CompetitionDataSetTypeEnum value : CompetitionDataSetTypeEnum.values()) {
+            if (value.getCode().equals(code)) {
+                return value.getName();
             }
         }
         return null;
