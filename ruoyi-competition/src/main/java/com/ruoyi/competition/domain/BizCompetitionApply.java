@@ -50,6 +50,7 @@ public class BizCompetitionApply extends BaseEntity {
      */
     private Long approvalUserId;
     private String approvalUserName;
+    private Date approvalTime;
 
     /**
      * 赛事创建人员ID

@@ -175,6 +175,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             BizCompetitionApply update = new BizCompetitionApply();
             update.setId(Long.valueOf(id));
             update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
+            update.setApprovalTime(new Date());
             update.setApprovalUserId(LoginHelper.getUserId());
             update.setApprovalOpinion(bo.getOpinion());
             update.setApplyTime(new Date());
@@ -204,7 +205,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode());
             update.setApprovalUserId(LoginHelper.getUserId());
             update.setApprovalOpinion(bo.getOpinion());
-            update.setApplyTime(new Date());
+            update.setApprovalTime(new Date());
             update.setUpdateBy(LoginHelper.getUsername());
             update.setUpdateTime(new Date());
             updateList.add(update);

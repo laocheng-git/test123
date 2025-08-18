@@ -56,7 +56,10 @@ public class BizCompetitionApplyBo extends BaseEntity {
      */
     @NotNull(message = "审核状态不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long approvalStatus;
-
+    /**
+     * 审核时间
+     */
+    private Date approvalTime;
     /**
      * 审核意见
      */

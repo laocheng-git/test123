@@ -118,17 +118,25 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
 
         Long userId = LoginHelper.getUserId();
-        SysUser sysUser = sysUserMapper.selectById(userId);
-        if (sysUser.getSecretLevel() == null) {
-            log.info("用户涉密级别为空，返回空");
-            return null;
+        if (userId == null) {
+            Long publishScopeId = bizCompetitionInfoVo.getPublishScopeId();
+            if (!PublishScopeEnum.GK.getCode().equals(publishScopeId)) {
+                throw new RuntimeException("未登录状态下只能查看公共赛事详情");
+            }
+        } else {
+            SysUser sysUser = sysUserMapper.selectById(userId);
+            if (sysUser.getSecretLevel() == null) {
+                log.info("用户涉密级别为空，返回空");
+                return null;
+            }
+
+            // 如果涉密级别小于赛事要求，返回空
+            if (sysUser.getSecretLevel() < bizCompetitionInfoVo.getPublishScopeId()) {
+                log.info("用户涉密级别小于赛事要求，返回空");
+                return null;
+            }
         }
 
-        // 如果涉密级别小于赛事要求，返回空
-        if (sysUser.getSecretLevel() < bizCompetitionInfoVo.getPublishScopeId()) {
-            log.info("用户涉密级别小于赛事要求，返回空");
-            return null;
-        }
 
         bizCompetitionInfoVo.setTypeName(this.getDictLabel("dict_competition_type", bizCompetitionInfoVo.getTypeId()+""));
         bizCompetitionInfoVo.setPublishScopeName(this.getDictLabel("publish_scope", bizCompetitionInfoVo.getPublishScopeId()+""));
