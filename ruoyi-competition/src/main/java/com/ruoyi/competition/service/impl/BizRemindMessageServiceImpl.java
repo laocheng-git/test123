@@ -2,6 +2,7 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
@@ -137,5 +138,32 @@ public class BizRemindMessageServiceImpl implements IBizRemindMessageService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public TableDataInfo<BizRemindMessageVo> myMessageList(Long readFlag, PageQuery pageQuery) {
+        BizRemindMessageBo bo = new BizRemindMessageBo();
+        bo.setUserId(LoginHelper.getUserId());
+        bo.setReadFlag(readFlag);
+        LambdaQueryWrapper<BizRemindMessage> lqw = buildQueryWrapper(bo);
+        lqw.orderByDesc(BizRemindMessage::getCreateTime);
+        Page<BizRemindMessageVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
+    }
+
+    @Override
+    public Boolean readMsg(Long id) {
+
+        BizRemindMessageVo bizRemindMessageVo = baseMapper.selectVoById(id);
+        if (bizRemindMessageVo == null) {
+            throw new RuntimeException("消息不存在");
+        }
+        Long userId = bizRemindMessageVo.getUserId();
+        if (!userId.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("无权限");
+        }
+        return baseMapper.update(null, new LambdaUpdateWrapper<BizRemindMessage>()
+            .set(BizRemindMessage::getReadFlag, CommonYesOrNoEnum.YES.getCode())
+            .eq(BizRemindMessage::getId, id))>0;
     }
 }

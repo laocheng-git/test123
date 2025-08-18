@@ -10,10 +10,12 @@ import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
+import com.ruoyi.competition.domain.vo.BizRemindMessageVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
+import com.ruoyi.competition.service.IBizRemindMessageService;
 import com.ruoyi.system.service.ISysUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,7 @@ public class ApiUserController extends BaseController {
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final IBizCompetitionModelService bizCompetitionModelService;
     private final IBizCompetitionCollectService bizCompetitionCollectService;
+    private final IBizRemindMessageService bizRemindMessageService;
 
 
     /**
@@ -133,4 +136,19 @@ public class ApiUserController extends BaseController {
 
     // 评论详情
 
+    /**
+     * 获取消息列表 readFlag 0未读， 已读1
+     */
+    @GetMapping("/messageList/{readFlag}")
+    public R<TableDataInfo<BizRemindMessageVo>> messageList(@PathVariable Long readFlag, PageQuery pageQuery) {
+        return R.ok(bizRemindMessageService.myMessageList(readFlag, pageQuery));
+    }
+
+    /**
+     * 修改消息为已读
+     */
+    @PostMapping("/messageList/read")
+    public R<Void> readMsg(@RequestParam Long id) {
+        return toAjax(bizRemindMessageService.readMsg(id));
+    }
 }
