@@ -20,6 +20,9 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.Date;
 
+/**
+ * @author zhangyd
+ */
 @RequiredArgsConstructor
 @Slf4j
 @Component("datasetHandler")
@@ -34,10 +37,6 @@ public class DatasetHandler extends AbstractDatasetHandler {
 
     @Override
     public Boolean insertData(BizCompetitionDatasetInfoBo bo) {
-        CompetitionDataSetTypeEnum dataSetTypeEnum = CompetitionDataSetTypeEnum.getByCode(bo.getDataType());
-        if (dataSetTypeEnum == null) {
-            throw new RuntimeException("数据集类型不存在");
-        }
         Long competitionId = bo.getCompetitionId();
         BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
@@ -50,13 +49,11 @@ public class DatasetHandler extends AbstractDatasetHandler {
         }
 
         Long status = bizCompetitionInfoVo.getStatus();
-        if (CompetitionDataSetTypeEnum.DATASET == dataSetTypeEnum) {
-            if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
-                CompetitionStatusEnum.PASS.getCode(),
-                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
-            ).contains(status)) {
-                throw new RuntimeException("该赛事状态不能进行操数据集");
-            }
+        if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+            CompetitionStatusEnum.PASS.getCode(),
+            CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
+        ).contains(status)) {
+            throw new RuntimeException("该赛事状态不能进行操数据集");
         }
 
 
@@ -67,12 +64,9 @@ public class DatasetHandler extends AbstractDatasetHandler {
         if (sysOssVo == null) {
             throw new RuntimeException("文件信息不存在");
         }
-        String fileType = null;
-        if (dataSetTypeEnum == CompetitionDataSetTypeEnum.DATASET) {
-            fileType = DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
-            if (fileType == null) {
-                throw new RuntimeException("文件类型不符合数据集要求");
-            }
+        String fileType = DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+        if (fileType == null) {
+            throw new RuntimeException("文件类型不符合数据集要求");
         }
 
         Long lastVersion = getLastVersion(competitionId, bo.getDataType());

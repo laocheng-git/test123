@@ -142,6 +142,7 @@ security:
     - /api/news/detail
     # 公共赛事
     - /api/competition/list
+    - /api/competition/detail
 # MyBatisPlus配置
 # https://baomidou.com/config/
 mybatis-plus:

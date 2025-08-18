@@ -36,10 +36,6 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
 
     @Override
     public Boolean insertData(BizCompetitionDatasetInfoBo bo) {
-        CompetitionDataSetTypeEnum dataSetTypeEnum = CompetitionDataSetTypeEnum.getByCode(bo.getDataType());
-        if (dataSetTypeEnum == null) {
-            throw new RuntimeException("数据集类型不存在");
-        }
         Long competitionId = bo.getCompetitionId();
         BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
@@ -52,15 +48,12 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
         }
 
         Long status = bizCompetitionInfoVo.getStatus();
-        if (CompetitionDataSetTypeEnum.STANDARD == dataSetTypeEnum) {
-            if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
-                CompetitionStatusEnum.PASS.getCode(),
-                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
-                CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode()
-            ).contains(status)) {
-                throw new RuntimeException("该赛事状态不能进行标准集");
-            }
-
+        if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+            CompetitionStatusEnum.PASS.getCode(),
+            CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+            CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode()
+        ).contains(status)) {
+            throw new RuntimeException("该赛事状态不能进行标准集");
         }
 
         BizCompetitionDatasetInfo add = BeanUtil.toBean(bo, BizCompetitionDatasetInfo.class);
@@ -70,12 +63,9 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
         if (sysOssVo == null) {
             throw new RuntimeException("文件信息不存在");
         }
-        String fileType = null;
-        if (dataSetTypeEnum == CompetitionDataSetTypeEnum.STANDARD) {
-            fileType = StandardsetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
-            if (fileType == null) {
-                throw new RuntimeException("文件类型不符合标准集要求");
-            }
+        String fileType = StandardsetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+        if (fileType == null) {
+            throw new RuntimeException("文件类型不符合标准集要求");
         }
 
 
