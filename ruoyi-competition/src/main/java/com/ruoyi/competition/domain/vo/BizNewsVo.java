@@ -70,4 +70,9 @@ public class BizNewsVo implements Serializable {
      */
     private String publishDateStr;
 
+    /**
+     * 赛事范围ID
+     */
+    private Long competitionScopeId;
+
 }

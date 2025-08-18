@@ -121,10 +121,10 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 赛事资料
      */
-    @NotBlank(message = "赛事资料不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "赛事资料不能为空", groups = { AddGroup.class, EditGroup.class })
     private String dataOssUrl;
 
-    @NotNull(message = "赛事资料ID不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "赛事资料ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long dataOssId;
 
     /**
@@ -178,7 +178,7 @@ public class BizCompetitionInfoBo extends BaseEntity {
     /**
      * 关联需求ID
      */
-    @NotNull(message = "关联需求ID不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "关联需求ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long needId;
 
     /**
@@ -245,6 +245,12 @@ public class BizCompetitionInfoBo extends BaseEntity {
      * 审核意见
      */
     private String approvalOpinion;
+
+
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
 
 
 }

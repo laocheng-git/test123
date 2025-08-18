@@ -49,8 +49,7 @@ public class BizCompetitionApplyController extends BaseController {
     public TableDataInfo<BizCompetitionApplyVo> list(@RequestBody CompetitionApplyReqBo bo, PageQuery pageQuery) {
         BizCompetitionApplyBo applyBo = new BizCompetitionApplyBo();
         BeanUtil.copyProperties(bo, applyBo);
-
-        applyBo.setApprovalUserId(LoginHelper.getUserId());
+        applyBo.setCompetitionCreateId(LoginHelper.getUserId());
         return iBizCompetitionApplyService.queryPageList(applyBo, pageQuery);
     }
 

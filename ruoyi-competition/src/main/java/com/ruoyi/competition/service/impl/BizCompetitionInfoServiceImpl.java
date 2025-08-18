@@ -196,6 +196,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private LambdaQueryWrapper<BizCompetitionInfo> buildQueryWrapper(BizCompetitionInfoBo bo) {
         LambdaQueryWrapper<BizCompetitionInfo> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionInfo::getCompetitionName, bo.getCompetitionName());
+        lqw.eq(bo.getId() != null, BizCompetitionInfo::getId, bo.getId());
         lqw.eq(bo.getTypeId() != null, BizCompetitionInfo::getTypeId, bo.getTypeId());
         lqw.eq(bo.getPublishScopeId() != null, BizCompetitionInfo::getPublishScopeId, bo.getPublishScopeId());
         lqw.eq(bo.getRegistrationStartTime() != null, BizCompetitionInfo::getRegistrationStartTime, bo.getRegistrationStartTime());
@@ -571,20 +572,25 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public TableDataInfo<BizCompetitionInfoVo> queryApiList(ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
         BizCompetitionInfoBo query = new BizCompetitionInfoBo();
         BeanUtil.copyProperties(bo, query);
-        Long userId = LoginHelper.getUserId();
-        SysUser sysUser = sysUserMapper.selectById(userId);
-        Long secretLevel = sysUser.getSecretLevel();
         LambdaQueryWrapper<BizCompetitionInfo> lqw = buildQueryWrapper(query);
+        Long userId = LoginHelper.getUserId();
+        // 未登录状态
+        if (userId == null) {
+            // 只能查询M级低于等于用户的M级的赛事
+            lqw.eq(BizCompetitionInfo::getPublishScopeId, PublishScopeEnum.GK.getCode());
+        } else {
+            SysUser sysUser = sysUserMapper.selectById(userId);
+            Long secretLevel = sysUser.getSecretLevel();
+            // 只能查询M级低于等于用户的M级的赛事
+            lqw.le(BizCompetitionInfo::getPublishScopeId, secretLevel);
+        }
+        lqw.ge(BizCompetitionInfo::getStatus,CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode());
         Long orderType = bo.getOrderType();
         if (ApiCompetitionOrderTypeEnum.PUBLISH_TIME.getCode().equals(orderType)) {
             lqw.orderByDesc(BizCompetitionInfo::getCreateTime);
         } else if (ApiCompetitionOrderTypeEnum.HOT.getCode().equals(orderType)) {
             lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
         }
-        lqw.ge(BizCompetitionInfo::getStatus,CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode());
-
-        // 只能查询M级低于等于用户的M级的赛事
-        lqw.le(BizCompetitionInfo::getPublishScopeId, secretLevel);
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
@@ -945,10 +951,12 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.STANDARD)
                 .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));
             for (BizCompetitionDatasetInfo item : datasetInfoList) {
+                item.setId(null);
                 item.setCompetitionId(add.getId());
                 datasetInfoMapper.insert(item);
             }
             for (BizCompetitionDatasetInfo item : standardsetInfoList) {
+                item.setId(null);
                 item.setCompetitionId(add.getId());
                 datasetInfoMapper.insert(item);
             }
@@ -1066,6 +1074,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     @Override
     public List<CompetitionInfoNameVo> getNameList(String competitionName) {
         LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
+            .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+                CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
+                CompetitionStatusEnum.REGISTRATION_ENDED.getCode(),
+                CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
+                ))
             .like(StringUtils.isNotBlank(competitionName),BizCompetitionInfo::getCompetitionName, competitionName)
             .select(BizCompetitionInfo::getId,BizCompetitionInfo::getCompetitionName);
         List<BizCompetitionInfoVo> bizCompetitionInfoVos = baseMapper.selectVoList(lqw);

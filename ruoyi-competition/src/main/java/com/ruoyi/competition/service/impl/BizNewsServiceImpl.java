@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
@@ -12,11 +13,15 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizNews;
 import com.ruoyi.competition.domain.bo.BizNewsBo;
 import com.ruoyi.competition.domain.bo.BizNewsInvalidBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizNewsVo;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.NewsStatusEnum;
+import com.ruoyi.competition.enums.PublishScopeEnum;
+import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizNewsMapper;
 import com.ruoyi.competition.service.IBizNewsService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +41,9 @@ import java.util.Map;
 public class BizNewsServiceImpl implements IBizNewsService {
 
     private final BizNewsMapper baseMapper;
+    private final SysUserMapper sysUserMapper;
+    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+
 
     /**
      * 查询赛事新闻
@@ -92,6 +100,13 @@ public class BizNewsServiceImpl implements IBizNewsService {
         add.setPublishTime(new Date());
         add.setCreateBy(loginUser.getUsername());
         add.setCreateTime(new Date());
+
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getBelongCompetitionId());
+        if (bizCompetitionInfoVo==null) {
+            throw new RuntimeException("赛事信息不存在");
+        }
+        add.setBelongCompetitionName(bizCompetitionInfoVo.getCompetitionName());
+        add.setCompetitionScopeId(bizCompetitionInfoVo.getPublishScopeId());
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
@@ -150,7 +165,14 @@ public class BizNewsServiceImpl implements IBizNewsService {
     @Override
     public List<BizNewsVo> queryApiList(BizNewsBo bizNewsBo) {
         LambdaQueryWrapper<BizNews> lqw = buildQueryWrapper(bizNewsBo);
-        lqw.select(BizNews::getId, BizNews::getNewsName, BizNews::getPublishTime);
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        // 未登录状态
+        if (loginUser==null) {
+            lqw.eq(BizNews::getCompetitionScopeId, PublishScopeEnum.GK.getCode());
+        } else {
+            SysUser sysUser = sysUserMapper.selectById(loginUser.getUserId());
+            lqw.le(BizNews::getCompetitionScopeId, sysUser.getSecretLevel());
+        }
         return baseMapper.selectVoList(lqw);
     }
 }

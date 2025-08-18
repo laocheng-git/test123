@@ -27,4 +27,9 @@ public class CompetitionApplyReqBo {
      * 审核状态
      */
     private Long approvalStatus;
+
+    /**
+     * 赛事ID
+     */
+    private Long competitionId;
 }

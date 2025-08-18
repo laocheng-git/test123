@@ -68,4 +68,9 @@ public class BizNewsBo extends BaseEntity {
      */
     @NotBlank(message = "新闻内容不能为空", groups = { AddGroup.class, EditGroup.class })
     private String content;
+    /**
+     * 赛事范围ID
+     */
+    private Long competitionScopeId;
+
 }

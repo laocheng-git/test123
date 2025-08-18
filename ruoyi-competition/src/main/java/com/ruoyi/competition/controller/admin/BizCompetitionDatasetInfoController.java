@@ -58,6 +58,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
 
         // 创建人只能查询自己管理的数据
         bo.setApplyUserId(getLoginUser().getUserId());
+        bo.setId(bo.getCompetitionId());
         String versionFormat = "V%d.0";
         TableDataInfo<BizCompetitionDatasetVo> resultTableDataInfo = new TableDataInfo<>();
         TableDataInfo<BizCompetitionInfoVo> bizCompetitionInfoVoTableDataInfo = iBizCompetitionInfoService.queryPageList(bo, pageQuery);

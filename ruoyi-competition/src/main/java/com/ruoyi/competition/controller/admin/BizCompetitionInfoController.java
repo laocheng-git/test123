@@ -74,6 +74,7 @@ public class BizCompetitionInfoController extends BaseController {
      */
     @GetMapping("/getNameList")
     public R<List<CompetitionInfoNameVo>> getNameList(@RequestParam(required = false) String competitionName) {
+        competitionSynStatusService.synStatus();
         List<CompetitionInfoNameVo> list = iBizCompetitionInfoService.getNameList(competitionName);
         return R.ok(list);
     }

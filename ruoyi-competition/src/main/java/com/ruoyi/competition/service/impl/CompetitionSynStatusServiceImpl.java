@@ -4,11 +4,14 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.BizCompetitionStatusLog;
+import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.enums.CompetitionLogStatusEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.enums.NeedStatusEnum;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizCompetitionStatusLogMapper;
+import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +32,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
 
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionStatusLogMapper bizCompetitionStatusLogMapper;
+    private final NeeProcedureInfoMapper neeProcedureInfoMapper;
 
     /**
      * 同步赛事状态
@@ -138,6 +142,10 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                         .setStatusId(CompetitionLogStatusEnum.FINISH.getCode())
                         .setStatusName(CompetitionLogStatusEnum.FINISH.getMsg())
                     );
+
+                    // 完成后更新需求状态更新为已完成
+                    Long needId = bizCompetitionInfo.getNeedId();
+                    neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
                 }
             }
         }

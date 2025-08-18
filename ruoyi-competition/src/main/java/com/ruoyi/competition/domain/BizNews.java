@@ -61,4 +61,9 @@ public class BizNews extends BaseEntity {
      * 新闻内容
      */
     private String content;
+    /**
+     * 赛事范围ID
+     */
+    private Long competitionScopeId;
+
 }
