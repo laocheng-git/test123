@@ -36,6 +36,8 @@ public interface IBizRemindMessageService {
      */
     Boolean insertByBo(BizRemindMessageBo bo);
 
+    Boolean addRemind(Long moduleId, String title, String messageContent, Long userId);
+
     /**
      * 修改消息提醒
      */
@@ -45,4 +47,8 @@ public interface IBizRemindMessageService {
      * 校验并批量删除消息提醒信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    TableDataInfo<BizRemindMessageVo> myMessageList(Long readFlag, PageQuery pageQuery);
+
+    Boolean readMsg(Long id);
 }

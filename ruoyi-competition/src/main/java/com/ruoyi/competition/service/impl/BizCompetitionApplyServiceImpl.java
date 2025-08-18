@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -18,10 +19,13 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.TeamInfoVO;
 import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.CompetitionBizTypeEnum;
+import com.ruoyi.competition.enums.CompetitionRemindModuleEnum;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
+import com.ruoyi.competition.service.IBizRemindMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -36,6 +40,7 @@ import java.util.*;
 public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyService {
 
     private final BizCompetitionApplyMapper baseMapper;
+    private final IBizRemindMessageService remindMessageService;
 
     /**
      * 查询参赛报名
@@ -159,15 +164,18 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean approvalPass(BizCompetitionInfoApplyApprovalBo bo) {
         String ids = bo.getIds();
         String[] idArr = ids.split(",");
+        List<BizCompetitionApplyVo> list = new ArrayList<>();
         for (String id : idArr) {
             BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(Long.valueOf(id));
             if (bizCompetitionApply == null) {
                 throw new RuntimeException(id+"赛事报名信息不存在");
             }
+            list.add(bizCompetitionApply);
         }
 
         List<BizCompetitionApply> updateList = new ArrayList<>();
@@ -183,19 +191,29 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             update.setUpdateTime(new Date());
             updateList.add(update);
         }
-        return baseMapper.updateBatchById(updateList);
-        // todo:发送消息提醒
+        boolean result = baseMapper.updateBatchById(updateList);
+        if (result && CollectionUtil.isNotEmpty(list)) {
+            for (BizCompetitionApplyVo applyVo : list) {
+                String content = "%s赛事报名审核通过";
+                content = String.format(content, applyVo.getCompetitionName());
+                remindMessageService.addRemind(CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "报名结果通知",content, applyVo.getApplyUserId());
+            }
+        }
+
+        return result;
     }
 
     @Override
     public Boolean approvalReject(BizCompetitionInfoApplyApprovalBo bo) {
         String ids = bo.getIds();
         String[] idArr = ids.split(",");
+        List<BizCompetitionApplyVo> list = new ArrayList<>();
         for (String id : idArr) {
             BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(Long.valueOf(id));
             if (bizCompetitionApply == null) {
                 throw new RuntimeException(id+"赛事报名信息不存在");
             }
+            list.add(bizCompetitionApply);
         }
 
         List<BizCompetitionApply> updateList = new ArrayList<>();
@@ -210,7 +228,15 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             update.setUpdateTime(new Date());
             updateList.add(update);
         }
-        return baseMapper.updateBatchById(updateList);
-        // todo:发送消息提醒
+        boolean result = baseMapper.updateBatchById(updateList);
+        if (result && CollectionUtil.isNotEmpty(list)) {
+            for (BizCompetitionApplyVo applyVo : list) {
+                String content = "%s赛事报名审核未通过";
+                content = String.format(content, applyVo.getCompetitionName());
+                remindMessageService.addRemind(CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "报名结果通知",content, applyVo.getApplyUserId());
+            }
+        }
+
+        return result;
     }
 }

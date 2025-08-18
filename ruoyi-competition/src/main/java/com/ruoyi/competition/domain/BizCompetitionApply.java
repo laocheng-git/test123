@@ -109,4 +109,9 @@ public class BizCompetitionApply extends BaseEntity {
      */
     private String applyMemberJson;
 
+    /**
+     * 申请人员ID
+     */
+    private Long applyUserId;
+
 }

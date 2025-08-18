@@ -143,6 +143,8 @@ security:
     # 公共赛事
     - /api/competition/list
     - /api/competition/detail
+    # 字典控制
+    - /system/dict/data/type
 # MyBatisPlus配置
 # https://baomidou.com/config/
 mybatis-plus:

@@ -55,4 +55,23 @@ public class BizRemindMessageVo implements Serializable {
     private Long bizId;
 
 
+    /**
+     * 消息模块
+     */
+    @ExcelProperty(value = "消息模块")
+    private Long moduleId;
+
+    /**
+     * 消息模块名称
+     */
+    @ExcelProperty(value = "消息模块名称")
+    private String moduleName;
+
+    /**
+     * 消息标题
+     */
+    @ExcelProperty(value = "消息标题")
+    private String title;
+
+
 }
