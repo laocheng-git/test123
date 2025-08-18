@@ -3,7 +3,7 @@ package com.ruoyi.competition.service;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
-import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
+import com.ruoyi.competition.domain.vo.NeeDemandStatisticsVo;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
 
 import java.util.Collection;
@@ -56,4 +56,9 @@ public interface INeeProcedureInfoService {
      * 校验并批量删除需求流程审批信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    /**
+     * 需求统计
+     */
+    NeeDemandStatisticsVo DemandStatistics(NeeProcedureInfoBo bo);
 }

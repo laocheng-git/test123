@@ -2,8 +2,8 @@ package com.ruoyi.competition.controller.demand;
 
 import java.util.List;
 import java.util.Arrays;
-import java.util.concurrent.TimeUnit;
 
+import com.ruoyi.competition.domain.vo.NeeDemandStatisticsVo;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
@@ -17,7 +17,6 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
-import com.ruoyi.common.core.validate.QueryGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
@@ -130,5 +129,13 @@ public class NeeProcedureInfoController extends BaseController {
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(iNeeProcedureInfoService.deleteWithValidByIds(Arrays.asList(ids), true));
+    }
+
+    /**
+     * 需求统计
+     */
+    @GetMapping("/DemandStatistics")
+    public R<NeeDemandStatisticsVo> DemandStatistics(NeeProcedureInfoBo bo) {
+        return R.ok(iNeeProcedureInfoService.DemandStatistics(bo));
     }
 }

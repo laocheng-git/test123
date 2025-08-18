@@ -38,5 +38,62 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime" column="update_time"/>
     </resultMap>
 
+    <select id="selectDemandQuantityList" resultType="com.ruoyi.competition.domain.vo.NeeDemandQuantityVo">
+        SELECT
+            TRUNC(t.CREATE_TIME) AS demandDate,
+            COUNT(CASE WHEN t.DEMAND_TYPE = 'xy' THEN 1 END) AS newDemandQuantity,
+            COUNT(CASE WHEN t.DEMAND_TYPE = 'dd' THEN 1 END) AS iterativeDemandQuantity,
+            COUNT(CASE WHEN t.DEMAND_TYPE = 'ss' THEN 1 END) AS matchDemandQuantity,
+            COUNT(*) AS totalDemandQuantity
+        FROM
+            NEE_PROCEDURE_INFO t
+        WHERE t.DEL_FLAG = 0
+        GROUP BY
+            TRUNC(t.CREATE_TIME)
+        ORDER BY
+            TRUNC(t.CREATE_TIME)
+    </select>
+
+    <select id="selectDemandFieldList" resultType="com.ruoyi.competition.domain.vo.NeeDemandQuantityVo">
+        SELECT
+            t.BELONGING_FIELD AS belongingField,
+            COUNT(CASE WHEN t.DEMAND_TYPE = 'xy' THEN 1 END) AS newDemandQuantity,
+            COUNT(CASE WHEN t.DEMAND_TYPE = 'dd' THEN 1 END) AS iterativeDemandQuantity,
+            COUNT(CASE WHEN t.DEMAND_TYPE = 'ss' THEN 1 END) AS matchDemandQuantity,
+            COUNT(*) AS totalDemandQuantity
+        FROM
+            NEE_PROCEDURE_INFO t
+        WHERE t.DEL_FLAG = 0
+        GROUP BY
+            t.BELONGING_FIELD
+        ORDER BY
+            t.BELONGING_FIELD
+    </select>
+
+    <select id="selectDemandTechnologyList" resultType="com.ruoyi.competition.domain.vo.NeeDemandQuantityVo">
+        SELECT
+            t.TECHNIQUE_CLASS AS techniqueClass,
+            COUNT(*) AS totalDemandQuantity
+        FROM
+            NEE_PROCEDURE_INFO t
+        WHERE t.DEL_FLAG = 0
+        GROUP BY
+            t.TECHNIQUE_CLASS
+        ORDER BY
+            t.TECHNIQUE_CLASS
+    </select>
+
+    <select id="selectDemandStateList" resultType="com.ruoyi.competition.domain.vo.NeeDemandQuantityVo">
+        SELECT
+            t.DEMAND_CHECK_STATE AS demandCheckState,
+            COUNT(*) AS totalDemandQuantity
+        FROM
+            NEE_PROCEDURE_INFO t
+        WHERE t.DEL_FLAG = 0
+        GROUP BY
+            t.DEMAND_CHECK_STATE
+        ORDER BY
+            t.DEMAND_CHECK_STATE
+    </select>
 
 </mapper>

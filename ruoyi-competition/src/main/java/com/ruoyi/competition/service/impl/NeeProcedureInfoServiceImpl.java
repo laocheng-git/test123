@@ -12,6 +12,8 @@ import com.ruoyi.competition.constant.DemandUpdateType;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
 import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.domain.vo.NeeDemandQuantityVo;
+import com.ruoyi.competition.domain.vo.NeeDemandStatisticsVo;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
@@ -45,6 +47,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     @Override
     public NeeProcedureInfoVo queryById(Long id){
+        //需求详情数据查询
+        NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
         //查询关联的流程审批信息
         List<NeeStateTracing> stateList = stateTracingMapper.selectList(new LambdaQueryWrapper<NeeStateTracing>()
             .eq(NeeStateTracing::getDemandId, id)
@@ -57,23 +61,32 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             .eq(BizCompetitionInfo::getNeedId, id)
             .eq(BizCompetitionInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
         );
-        Long matchId = listBizCompetitionInfo.get(0).getId();//赛事id
-        //赛事需求详情数据---参赛人员信息
-        List<BizCompetitionApplyVo> listBizCompetitionApply = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
-            .eq(BizCompetitionApply::getCompetitionId, matchId)
-            .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
-            .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode())
-        );
-        //赛事需求详情数据---参赛模型信息
-        List<BizCompetitionModelVo> listBizCompetitionModel = bizCompetitionModelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
-            .eq(BizCompetitionModel::getCompetitionId, matchId)
-            .eq(BizCompetitionModel::getDelFlag, DelFlagEnum.NORMAL.getCode())
-        );
-        NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
-        neeProcedureInfoVo.setListStateTracing(stateList);
-        neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
-        neeProcedureInfoVo.setListBizCompetitionApply(listBizCompetitionApply);
-        neeProcedureInfoVo.setListBizCompetitionModel(listBizCompetitionModel);
+        if(!listBizCompetitionInfo.isEmpty()){
+            Long matchId = listBizCompetitionInfo.get(0).getId();//赛事id
+            //赛事需求详情数据---参赛人员信息
+            List<BizCompetitionApplyVo> listBizCompetitionApply = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
+                .eq(BizCompetitionApply::getCompetitionId, matchId)
+                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+                .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode())
+            );
+            if(!listBizCompetitionApply.isEmpty()){
+                neeProcedureInfoVo.setListBizCompetitionApply(listBizCompetitionApply);
+            }
+            //赛事需求详情数据---参赛模型信息
+            List<BizCompetitionModelVo> listBizCompetitionModel = bizCompetitionModelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
+                .eq(BizCompetitionModel::getCompetitionId, matchId)
+                .eq(BizCompetitionModel::getDelFlag, DelFlagEnum.NORMAL.getCode())
+            );
+            if(!listBizCompetitionModel.isEmpty()){
+                neeProcedureInfoVo.setListBizCompetitionModel(listBizCompetitionModel);
+            }
+        }
+        if(!stateList.isEmpty()){
+            neeProcedureInfoVo.setListStateTracing(stateList);
+        }
+        if(treeList != null){
+            neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
+        }
         return neeProcedureInfoVo;
     }
 
@@ -289,6 +302,66 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    /**
+     * 需求统计
+     */
+    @Override
+    public NeeDemandStatisticsVo DemandStatistics(NeeProcedureInfoBo bo) {
+        NeeDemandStatisticsVo neeDemandStatisticsVo = new NeeDemandStatisticsVo();
+        //总需求数量
+        Long totalDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        if(totalDemandQuantity != null){
+            neeDemandStatisticsVo.setTotalDemandQuantity(totalDemandQuantity);
+        }
+        //新妍需求数量
+        Long newDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .eq(NeeProcedureInfo::getDemandType, NeedClassEnum.NEW.getCode())
+            .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        if(newDemandQuantity != null){
+            neeDemandStatisticsVo.setNewDemandQuantity(newDemandQuantity);
+        }
+        //迭代需求数量
+        Long iterativeDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .eq(NeeProcedureInfo::getDemandType, NeedClassEnum.ITERATIVE.getCode())
+            .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        if(iterativeDemandQuantity != null){
+            neeDemandStatisticsVo.setIterativeDemandQuantity(iterativeDemandQuantity);
+        }
+        //赛事需求数量
+        Long matchDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .eq(NeeProcedureInfo::getDemandType, NeedClassEnum.MATCH.getCode())
+            .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        if(matchDemandQuantity != null){
+            neeDemandStatisticsVo.setMatchDemandQuantity(matchDemandQuantity);
+        }
+        //需求数量
+        List<NeeDemandQuantityVo> neeDemandQuantityList =  baseMapper.selectDemandQuantityList(bo);
+        if(!neeDemandQuantityList.isEmpty()){
+            neeDemandStatisticsVo.setDemandQuantityList(neeDemandQuantityList);
+        }
+        //需求领域
+        List<NeeDemandQuantityVo> neeDemandFieldList =  baseMapper.selectDemandFieldList(bo);
+        if(!neeDemandFieldList.isEmpty()){
+            neeDemandStatisticsVo.setDemandFieldList(neeDemandFieldList);
+        }
+        //需求技术
+        List<NeeDemandQuantityVo> neeDemandTechnologyList =  baseMapper.selectDemandTechnologyList(bo);
+        if(!neeDemandTechnologyList.isEmpty()){
+            neeDemandStatisticsVo.setDemandTechnologyList(neeDemandTechnologyList);
+        }
+        //需求状态
+        List<NeeDemandQuantityVo> neeDemandStateList =  baseMapper.selectDemandStateList(bo);
+        if(!neeDemandStateList.isEmpty()){
+            neeDemandStatisticsVo.setDemandStateList(neeDemandStateList);
+        }
+        return neeDemandStatisticsVo;
     }
 
     /**

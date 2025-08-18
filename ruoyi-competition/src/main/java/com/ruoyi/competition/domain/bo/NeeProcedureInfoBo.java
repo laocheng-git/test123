@@ -188,4 +188,14 @@ public class NeeProcedureInfoBo extends BaseEntity {
      */
     private List<Long> choseModelIds;
 
+    /**
+     * 单位
+     * */
+    private String unit;
+
+    /**
+     * 部门
+     * */
+    private String dept;
+
 }
