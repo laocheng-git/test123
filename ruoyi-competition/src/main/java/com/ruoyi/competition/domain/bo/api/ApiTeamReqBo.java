@@ -125,4 +125,16 @@ public class ApiTeamReqBo {
          */
         private String reason;
     }
+
+    @Data
+    public static class InviteUserBo {
+
+        /**
+         * 队伍ID
+         */
+        @NotNull(message = "队伍ID不能为空")
+        private Long teamId;
+        @NotNull(message = "用户ID不能为空")
+        private Long userId;
+    }
 }

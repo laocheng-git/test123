@@ -3,15 +3,10 @@ package com.ruoyi.competition.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.helper.LoginHelper;
-import com.ruoyi.competition.domain.BizCompetitionInfo;
-import com.ruoyi.competition.domain.BizCompetitionStatusLog;
-import com.ruoyi.competition.domain.NeeProcedureInfo;
-import com.ruoyi.competition.domain.NeeStateTracing;
+import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.enums.*;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
-import com.ruoyi.competition.mapper.BizCompetitionStatusLogMapper;
-import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
-import com.ruoyi.competition.mapper.NeeStateTracingMapper;
+import com.ruoyi.competition.mapper.*;
+import com.ruoyi.competition.service.IBizRemindMessageService;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +29,8 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
     private final BizCompetitionStatusLogMapper bizCompetitionStatusLogMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
     private final NeeStateTracingMapper stateTracingMapper;
+    private final IBizRemindMessageService remindMessageService;
+    private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
 
     /**
      * 同步赛事状态
@@ -126,6 +123,9 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                         .setStatusId(CompetitionLogStatusEnum.RESULT_PUBLISHED.getCode())
                         .setStatusName(CompetitionLogStatusEnum.RESULT_PUBLISHED.getMsg())
                     );
+
+                    // 发送赛事结果公布通知
+                    this.remindPublishReult(bizCompetitionInfo);
                 }
             }
         }
@@ -151,6 +151,20 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                     this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());//已完成
                 }
             }
+        }
+    }
+
+    private void remindPublishReult(BizCompetitionInfo bizCompetitionInfo) {
+        Long id = bizCompetitionInfo.getId();
+        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getCompetitionId, id)
+            .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+        );
+        for (BizCompetitionApply bizCompetitionApply : bizCompetitionApplies) {
+            Long userId = bizCompetitionApply.getApplyUserId();
+            String content = "%s赛事结果已公布";
+            content = String.format(content, bizCompetitionInfo.getCompetitionName());
+            remindMessageService.addRemind(CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "赛事结果公布",content, userId);
         }
     }
 

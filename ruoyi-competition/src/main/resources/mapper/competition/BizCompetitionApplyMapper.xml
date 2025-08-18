@@ -31,6 +31,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="applyMemberJson" column="apply_member_json"/>
         <result property="approvalUserName" column="approval_user_name"/>
         <result property="competitionCreateId" column="competition_create_id"/>
+        <result property="applyUserId" column="apply_user_id"/>
     </resultMap>
 
 

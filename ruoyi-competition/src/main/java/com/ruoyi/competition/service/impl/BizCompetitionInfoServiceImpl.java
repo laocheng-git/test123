@@ -697,6 +697,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         teamInfoVO.setTeamMemberList(sysUserVos);
         apply.setApplyMemberJson(JsonUtils.toJsonString(teamInfoVO));
         apply.setCompetitionCreateId(bizCompetitionInfoVo.getApplyUserId());
+        apply.setApplyUserId(LoginHelper.getUserId());
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
@@ -768,6 +769,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         apply.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
         apply.setApplyMemberJson(JsonUtils.toJsonString(sysUserVo));
         apply.setCompetitionCreateId(bizCompetitionInfoVo.getApplyUserId());
+        apply.setApplyUserId(LoginHelper.getUserId());
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 

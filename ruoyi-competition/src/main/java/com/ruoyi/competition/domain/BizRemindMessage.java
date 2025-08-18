@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 /**
  * 消息提醒对象 biz_remind_message
@@ -13,6 +14,7 @@ import lombok.EqualsAndHashCode;
  * @author ruoyi
  * @date 2025-07-31
  */
+@Accessors(chain = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("biz_remind_message")
@@ -50,5 +52,18 @@ public class BizRemindMessage extends BaseEntity {
      * 业务数据ID
      */
     private Long bizId;
+
+    /**
+     * 消息模块
+     */
+    private Long moduleId;
+    /**
+     * 消息模块名称
+     */
+    private String moduleName;
+    /**
+     * 消息标题
+     */
+    private String title;
 
 }

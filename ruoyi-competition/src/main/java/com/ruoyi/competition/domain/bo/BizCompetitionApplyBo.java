@@ -136,4 +136,9 @@ public class BizCompetitionApplyBo extends BaseEntity {
      * 赛事创建人员ID
      */
     private Long competitionCreateId;
+
+    /**
+     * 申请人员ID
+     */
+    private Long applyUserId;
 }

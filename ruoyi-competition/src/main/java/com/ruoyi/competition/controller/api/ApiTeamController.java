@@ -135,4 +135,11 @@ public class ApiTeamController extends BaseController {
         return toAjax(teamService.transferLeader(bo));
     }
 
+    /**
+     * 邀请队员
+     */
+    @PostMapping("/inviteUser")
+    public R<Void> inviteUser(@RequestBody ApiTeamReqBo.InviteUserBo bo) {
+        return toAjax(teamService.inviteUser(bo));
+    }
 }

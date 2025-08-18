@@ -36,6 +36,8 @@ public interface IBizRemindMessageService {
      */
     Boolean insertByBo(BizRemindMessageBo bo);
 
+    Boolean addRemind(Long moduleId, String title, String messageContent, Long userId);
+
     /**
      * 修改消息提醒
      */
