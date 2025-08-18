@@ -2,16 +2,16 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.BizCompetitionStatusLog;
 import com.ruoyi.competition.domain.NeeProcedureInfo;
-import com.ruoyi.competition.enums.CompetitionLogStatusEnum;
-import com.ruoyi.competition.enums.CompetitionStatusEnum;
-import com.ruoyi.competition.enums.DelFlagEnum;
-import com.ruoyi.competition.enums.NeedStatusEnum;
+import com.ruoyi.competition.domain.NeeStateTracing;
+import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizCompetitionStatusLogMapper;
 import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
+import com.ruoyi.competition.mapper.NeeStateTracingMapper;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +33,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionStatusLogMapper bizCompetitionStatusLogMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
+    private final NeeStateTracingMapper stateTracingMapper;
 
     /**
      * 同步赛事状态
@@ -146,6 +147,8 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                     // 完成后更新需求状态更新为已完成
                     Long needId = bizCompetitionInfo.getNeedId();
                     neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
+                    //同步状态追踪数据
+                    this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());//已完成
                 }
             }
         }
@@ -159,5 +162,21 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
         statusLog.setOperateUserName("admin");
         statusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
         bizCompetitionStatusLogMapper.insert(statusLog);
+    }
+
+    /**
+     * 同步状态追踪数据
+     * */
+    public void syncStateTracing(Long demandId , String opinion , Long demandState){
+        NeeStateTracing neeStateTracing = new NeeStateTracing();
+        neeStateTracing.setDemandId(demandId)
+            .setUserId(LoginHelper.getUserId())
+            .setDemandState(demandState)
+            .setOperationalBy(LoginHelper.getUsername())
+            .setOperationalDatetime(new Date())
+            .setOperationalOpinion(opinion)
+            .setCreateBy(LoginHelper.getUsername())
+            .setCreateTime(new Date());
+        stateTracingMapper.insert(neeStateTracing);
     }
 }
