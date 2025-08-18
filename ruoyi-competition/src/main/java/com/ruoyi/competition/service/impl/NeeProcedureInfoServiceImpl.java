@@ -9,17 +9,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.constant.DemandUpdateType;
-import com.ruoyi.competition.domain.NeeProcedureInfo;
-import com.ruoyi.competition.domain.NeeStateTracing;
+import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
-import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
-import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
-import com.ruoyi.competition.enums.CompetitionInfoApprovalStatusEnum;
-import com.ruoyi.competition.enums.DelFlagEnum;
-import com.ruoyi.competition.enums.NeedLogStatusEnum;
-import com.ruoyi.competition.enums.NeedStatusEnum;
-import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
-import com.ruoyi.competition.mapper.NeeStateTracingMapper;
+import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.enums.*;
+import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +36,9 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final NeeProcedureInfoMapper baseMapper;
     private final NeeStateTracingMapper stateTracingMapper;
     private final IBizEcoCommunityService IBizEcoCommunityService;
+    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
+    private final BizCompetitionModelMapper bizCompetitionModelMapper;
 
     /**
      * 查询需求流程审批
@@ -55,9 +52,28 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         //查询关联的需求互动信息
         TableDataInfo<ApiCommunityTreeVo> treeList = IBizEcoCommunityService.demandTreeList(id);
 
+        //赛事需求
+        List<BizCompetitionInfoVo> listBizCompetitionInfo = bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
+            .eq(BizCompetitionInfo::getNeedId, id)
+            .eq(BizCompetitionInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        Long matchId = listBizCompetitionInfo.get(0).getId();//赛事id
+        //赛事需求详情数据---参赛人员信息
+        List<BizCompetitionApplyVo> listBizCompetitionApply = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getCompetitionId, matchId)
+            .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+            .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        //赛事需求详情数据---参赛模型信息
+        List<BizCompetitionModelVo> listBizCompetitionModel = bizCompetitionModelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
+            .eq(BizCompetitionModel::getCompetitionId, matchId)
+            .eq(BizCompetitionModel::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
         NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
         neeProcedureInfoVo.setListStateTracing(stateList);
         neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
+        neeProcedureInfoVo.setListBizCompetitionApply(listBizCompetitionApply);
+        neeProcedureInfoVo.setListBizCompetitionModel(listBizCompetitionModel);
         return neeProcedureInfoVo;
     }
 

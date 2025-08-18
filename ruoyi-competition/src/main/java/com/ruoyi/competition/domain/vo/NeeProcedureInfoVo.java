@@ -190,6 +190,16 @@ public class NeeProcedureInfoVo implements Serializable {
     private TableDataInfo<ApiCommunityTreeVo> listApiCommunityTreeVo;
 
     /**
+     * 赛事需求详情数据---参赛人员信息
+     */
+    List<BizCompetitionApplyVo> listBizCompetitionApply;
+
+    /**
+     * 赛事需求详情数据---参赛模型信息
+     */
+    List<BizCompetitionModelVo> listBizCompetitionModel;
+
+    /**
      * 评论数量
      */
     private Long commentNum;
