@@ -252,5 +252,18 @@ public class BizCompetitionInfoBo extends BaseEntity {
      */
     private Long competitionId;
 
+    /**
+     * 报名通过团队人数
+     */
+    private Long applyPassTeamNum;
 
+    /**
+     * 报名通过人员数量
+     */
+    private Long applyPassMemberNum;
+
+    /**
+     * 报名通过人员头像 展示5个
+     */
+    private String applyPassMemberAvatar;
 }

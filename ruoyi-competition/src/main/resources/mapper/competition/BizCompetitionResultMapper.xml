@@ -4,7 +4,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.competition.controller.mapper.BizCompetitionResultMapper">
 
-    <resultMap type="com.ruoyi.competition.controller.domain.BizCompetitionResult" id="BizCompetitionResultResult">
+    <resultMap type="com.ruoyi.competition.domain.BizCompetitionResult" id="BizCompetitionResultResult">
         <result property="id" column="id"/>
         <result property="bizId" column="biz_id"/>
         <result property="createBy" column="create_by"/>

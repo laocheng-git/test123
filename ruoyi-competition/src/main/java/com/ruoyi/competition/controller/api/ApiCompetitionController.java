@@ -4,14 +4,21 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.controller.service.IBizCompetitionResultService;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
+import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @author zhangyd
@@ -25,6 +32,8 @@ public class ApiCompetitionController extends BaseController {
 
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final ICompetitionSynStatusService competitionSynStatusService;
+    private final IBizCompetitionResultService iBizCompetitionResultService;
+    private final IBizCompetitionTeamService iBizCompetitionTeamService;
 
     /**
      * 赛事列表
@@ -99,5 +108,34 @@ public class ApiCompetitionController extends BaseController {
     @PostMapping("/view/{id}")
     public R<Void> view(@PathVariable Long id) {
         return toAjax(bizCompetitionInfoService.view(id));
+    }
+
+    /**
+     * 查看团队结果
+     */
+    @GetMapping("/getTeamResult/{competitionId}")
+    public R<List<BizCompetitionTeamResultVo>> getTeamResult(@PathVariable Long competitionId) {
+        return R.ok(iBizCompetitionResultService.getTeamResult(competitionId));
+    }
+
+
+    /**
+     * 查看个人结果
+     */
+    @GetMapping("/getPersonalResult/{competitionId}")
+    public R<List<BizCompetitionPersonResultVo>> getPersonalResult(@PathVariable Long competitionId) {
+        return R.ok(iBizCompetitionResultService.getPersonalResult(competitionId));
+    }
+
+    /**
+     * 获取团队详情
+     * @param competitionId
+     * @param teamId
+     * @return
+     */
+    @GetMapping("/teamDetail/{competitionId}/{teamId}")
+    public R<CompetitionTeamDetailVo> getDetailInfo(@PathVariable Long competitionId,
+                                                    @PathVariable Long teamId) {
+        return R.ok(iBizCompetitionTeamService.getApiDetailInfo(competitionId, teamId));
     }
 }

@@ -503,6 +503,29 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         return detailVo;
     }
 
+    @Override
+    public CompetitionTeamDetailVo getApiDetailInfo(Long competitionId, Long teamId) {
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(teamId);
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+
+        CompetitionTeamDetailVo detailVo = new CompetitionTeamDetailVo();
+        BeanUtil.copyProperties(bizCompetitionTeamVo,detailVo);
+
+        BizCompetitionApply competitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getBizId, teamId)
+            .eq(BizCompetitionApply::getCompetitionId, competitionId).last("limit 1"));
+
+        String teamMember = competitionApply.getTeamMember();
+        if (StringUtils.isEmpty(teamMember)) {
+            return detailVo;
+        }
+        List<Long> teamMemberIdList = Arrays.stream(teamMember.split(",")).map(Long::parseLong).collect(Collectors.toList());
+        detailVo.setTeamMembers(sysUserMapper.selectVoList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, teamMemberIdList)));
+        return detailVo;
+    }
+
     /**
      * 退出队伍
      * @param quitBo

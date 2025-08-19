@@ -53,6 +53,9 @@
         <result property="approvalResult" column="approval_result"/>
         <result property="approvalOpinion" column="approval_opinion"/>
         <result property="needJson" column="need_json"/>
+        <result property="applyPassTeamNum" column="apply_pass_team_num"/>
+        <result property="applyPassMemberNum" column="apply_pass_member_num"/>
+        <result property="applyPassMemberAvatar" column="apply_pass_member_avatar"/>
     </resultMap>
 
 

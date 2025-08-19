@@ -215,4 +215,6 @@ public interface ISysUserService {
      * @return
      */
     Map<String, Object> getUserData(Long userId);
+
+    SysUser getUserByAccount(String account);
 }

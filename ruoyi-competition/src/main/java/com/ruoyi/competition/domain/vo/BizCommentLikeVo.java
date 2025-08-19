@@ -47,4 +47,7 @@ public class BizCommentLikeVo implements Serializable {
      * 创建时间
      */
     private Date createTime;
+
+
+    private Long userId;
 }

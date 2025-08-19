@@ -79,4 +79,20 @@ public class BizCompetitionPersonResultVo implements Serializable {
      * 排名
      */
     private Long rankNum;
+
+    /**
+     * 性别
+     */
+    private String sex;
+
+    /**
+     * 工作单位
+     */
+    private String workPlace;
+
+    /**
+     * 部门
+     */
+    private String deptName;
+
 }

@@ -77,4 +77,6 @@ public interface IBizCompetitionTeamService {
     Boolean quit(ApiTeamReqBo.QuitBo quitBo);
 
     Boolean inviteUser(ApiTeamReqBo.InviteUserBo bo);
+
+    CompetitionTeamDetailVo getApiDetailInfo(Long competitionId, Long teamId);
 }

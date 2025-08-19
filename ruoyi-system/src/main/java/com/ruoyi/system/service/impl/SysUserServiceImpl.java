@@ -551,4 +551,9 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
 //        map.put("userName",sysUser.getNickName());
         return map;
     }
+
+    @Override
+    public SysUser getUserByAccount(String account) {
+        return baseMapper.selectOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getAccount, account).last("limit 1"));
+    }
 }

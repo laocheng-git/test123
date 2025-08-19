@@ -125,7 +125,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                     );
 
                     // 发送赛事结果公布通知
-                    this.remindPublishReult(bizCompetitionInfo);
+                    this.remindPublishResult(bizCompetitionInfo);
                 }
             }
         }
@@ -154,7 +154,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
         }
     }
 
-    private void remindPublishReult(BizCompetitionInfo bizCompetitionInfo) {
+    private void remindPublishResult(BizCompetitionInfo bizCompetitionInfo) {
         Long id = bizCompetitionInfo.getId();
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
             .eq(BizCompetitionApply::getCompetitionId, id)

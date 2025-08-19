@@ -52,6 +52,14 @@ public class ApiUserController extends BaseController {
     }
 
     /**
+     * 通过账户查找用户信息
+     */
+    @GetMapping("/getUserByAccount")
+    public R<SysUser> getUserByAccount(@RequestParam String account) {
+        return R.ok(userService.getUserByAccount(account));
+    }
+
+    /**
      * 用户信息编辑
      * @param apiUserEditBo
      * @return

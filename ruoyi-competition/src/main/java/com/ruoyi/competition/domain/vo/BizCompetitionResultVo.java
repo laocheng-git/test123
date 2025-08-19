@@ -1,4 +1,4 @@
-package com.ruoyi.competition.controller.domain.vo;
+package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;

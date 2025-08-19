@@ -12,13 +12,12 @@ import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
+import com.ruoyi.common.core.domain.vo.SysUserAvatarVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
-import com.ruoyi.competition.controller.domain.BizCompetitionResult;
-import com.ruoyi.competition.controller.domain.vo.BizCompetitionResultVo;
 import com.ruoyi.competition.controller.mapper.BizCompetitionResultMapper;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.*;
@@ -64,6 +63,21 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysDictDataMapper sysDictDataMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
 
+    private static Map<String, String> competitionTypeMap = new HashMap<>();
+    private static Map<String, String> publishScopeMap = new HashMap<>();
+    private static Map<String, String> competitionModeMap = new HashMap<>();
+
+    static {
+        competitionTypeMap = convertDictDataToMap("dict_competition_type");
+        publishScopeMap = convertDictDataToMap("publish_scope");
+        competitionModeMap = convertDictDataToMap("competition_mode");
+    }
+
+    private static Map<String, String> convertDictDataToMap(String dictDataType) {
+        List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
+        return dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
+    }
+
     /**
      * 查询赛事信息
      */
@@ -99,9 +113,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             bizCompetitionInfoVo.setStandardOssId(standardsetInfo.getOssId());
         }
 
-        bizCompetitionInfoVo.setTypeName(this.getDictLabel("dict_competition_type", bizCompetitionInfoVo.getTypeId()+""));
-        bizCompetitionInfoVo.setPublishScopeName(this.getDictLabel("publish_scope", bizCompetitionInfoVo.getPublishScopeId()+""));
-        bizCompetitionInfoVo.setModelTypeName(this.getDictLabel("competition_mode", bizCompetitionInfoVo.getModelTypeId()+""));
+        bizCompetitionInfoVo.setTypeName(competitionTypeMap.get(bizCompetitionInfoVo.getTypeId()+""));
+        bizCompetitionInfoVo.setPublishScopeName(publishScopeMap.get(bizCompetitionInfoVo.getPublishScopeId()+""));
+        bizCompetitionInfoVo.setModelTypeName(competitionModeMap.get(bizCompetitionInfoVo.getModelTypeId()+""));
         return bizCompetitionInfoVo;
     }
 
@@ -135,12 +149,21 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 log.info("用户涉密级别小于赛事要求，返回空");
                 return null;
             }
+
+            BizCompetitionCollect bizCompetitionCollect =bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, userId)
+                .eq(BizCompetitionCollect::getBizId, id)
+                .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMPETITION.getCode()).last("limit 1")
+            );
+            if (bizCompetitionCollect != null) {
+                bizCompetitionInfoVo.setIsCollect(true);
+                bizCompetitionInfoVo.setCollectId(bizCompetitionCollect.getId());
+            }
         }
 
 
-        bizCompetitionInfoVo.setTypeName(this.getDictLabel("dict_competition_type", bizCompetitionInfoVo.getTypeId()+""));
-        bizCompetitionInfoVo.setPublishScopeName(this.getDictLabel("publish_scope", bizCompetitionInfoVo.getPublishScopeId()+""));
-        bizCompetitionInfoVo.setModelTypeName(this.getDictLabel("competition_mode", bizCompetitionInfoVo.getModelTypeId()+""));
+        bizCompetitionInfoVo.setTypeName(competitionTypeMap.get(bizCompetitionInfoVo.getTypeId()+""));
+        bizCompetitionInfoVo.setPublishScopeName(publishScopeMap.get(bizCompetitionInfoVo.getPublishScopeId()+""));
+        bizCompetitionInfoVo.setModelTypeName(competitionModeMap.get(bizCompetitionInfoVo.getModelTypeId()+""));
         return bizCompetitionInfoVo;
     }
 
@@ -166,9 +189,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         if(result!=null && result.getTotal()>0 ) {
             for (BizCompetitionInfoVo record : result.getRecords()) {
-                record.setTypeName(this.getDictLabel("dict_competition_type", record.getTypeId()+""));
-                record.setPublishScopeName(this.getDictLabel("publish_scope", record.getPublishScopeId()+""));
-                record.setModelTypeName(this.getDictLabel("competition_mode", record.getModelTypeId()+""));
+
+                record.setTypeName(competitionTypeMap.get(record.getTypeId()+""));
+                record.setPublishScopeName(publishScopeMap.get(record.getPublishScopeId()+""));
+                record.setModelTypeName(competitionModeMap.get(record.getModelTypeId()+""));
             }
         }
         return TableDataInfo.build(result);
@@ -600,6 +624,28 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
         }
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        result.getRecords().forEach(record -> {
+            record.setTypeName(this.getDictLabel("dict_competition_type", record.getTypeId()+""));
+            record.setPublishScopeName(this.getDictLabel("publish_scope", record.getPublishScopeId()+""));
+            record.setModelTypeName(this.getDictLabel("competition_mode", record.getModelTypeId()+""));
+
+            String applyPassMemberAvatar = record.getApplyPassMemberAvatar();
+            if (StringUtils.isNotBlank(applyPassMemberAvatar)) {
+                record.setAvatarVoList(JsonUtils.parseArray(applyPassMemberAvatar, SysUserAvatarVo.class));
+            }
+
+
+            if (userId != null) {
+                BizCompetitionCollect bizCompetitionCollect =bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, userId)
+                    .eq(BizCompetitionCollect::getBizId, record.getId())
+                    .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMPETITION.getCode()).last("limit 1")
+                );
+                if (bizCompetitionCollect != null) {
+                    record.setIsCollect(true);
+                    record.setCollectId(bizCompetitionCollect.getId());
+                }
+            }
+        });
         return TableDataInfo.build(result);
     }
 
@@ -801,12 +847,12 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         if (bizCompetitionCollectVo == null) {
             throw new RuntimeException("收藏信息不存在");
         }
-        BizCompetitionCollect update = new BizCompetitionCollect();
-        update.setId(bo.getId());
-        update.setDelFlag(DelFlagEnum.DELETED.getCode());
-        update.setUpdateBy(LoginHelper.getUsername());
-        update.setUpdateTime(new Date());
-        return bizCompetitionCollectMapper.updateById(update)>0;
+
+        Long userId = bizCompetitionCollectVo.getUserId();
+        if (!userId.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("非本人收藏");
+        }
+        return bizCompetitionCollectMapper.deleteById(bo.getId())>0;
     }
 
     @Override

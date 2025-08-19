@@ -2,8 +2,10 @@ package com.ruoyi.competition.controller.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.competition.controller.domain.bo.BizCompetitionResultBo;
-import com.ruoyi.competition.controller.domain.vo.BizCompetitionResultVo;
+import com.ruoyi.competition.domain.bo.BizCompetitionResultBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionResultVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -47,4 +49,8 @@ public interface IBizCompetitionResultService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<BizCompetitionResultVo> getResultList(Long competitionId);
+
+    List<BizCompetitionTeamResultVo> getTeamResult(Long competitionId);
+
+    List<BizCompetitionPersonResultVo> getPersonalResult(Long competitionId);
 }

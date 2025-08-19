@@ -46,4 +46,16 @@ public class ApiCommunityTreeVo {
      * 子评论列表
      */
     private List<BizEcoCommunityVo> childrenList;
+
+    /**
+     * 是否收藏
+     */
+    private Boolean isCollect = false;
+    private Long collectId;
+
+    /**
+     * 是否点赞
+     */
+    private Boolean isLike = false;
+    private Long likeId;
 }

@@ -5,11 +5,13 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.ExcelDictFormat;
 import com.ruoyi.common.convert.ExcelDictConvert;
+import com.ruoyi.common.core.domain.vo.SysUserAvatarVo;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 赛事信息视图对象 biz_competition_info
@@ -335,4 +337,31 @@ public class BizCompetitionInfoVo implements Serializable {
      * 需求描述
      */
     private String needDesc;
+    /**
+     * 报名通过团队人数
+     */
+    @ExcelProperty(value = "报名通过团队人数")
+    private Long applyPassTeamNum;
+
+    /**
+     * 报名通过人员数量
+     */
+    @ExcelProperty(value = "报名通过人员数量")
+    private Long applyPassMemberNum;
+
+    /**
+     * 报名通过人员头像 展示5个
+     */
+    @ExcelProperty(value = "报名通过人员头像 展示5个")
+    private String applyPassMemberAvatar;
+
+    private List<SysUserAvatarVo> avatarVoList;
+
+    /**
+     * 是否收藏
+     */
+    private Boolean isCollect = false;
+    private Long collectId;
+
+
 }

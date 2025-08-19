@@ -1,4 +1,4 @@
-package com.ruoyi.competition.controller.domain.bo;
+package com.ruoyi.competition.domain.bo;
 
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.validate.AddGroup;

@@ -5,18 +5,27 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.competition.controller.domain.BizCompetitionResult;
-import com.ruoyi.competition.controller.domain.bo.BizCompetitionResultBo;
-import com.ruoyi.competition.controller.domain.vo.BizCompetitionResultVo;
+import com.ruoyi.competition.domain.BizCompetitionResult;
+import com.ruoyi.competition.domain.bo.BizCompetitionResultBo;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionResultVo;
 import com.ruoyi.competition.controller.mapper.BizCompetitionResultMapper;
 import com.ruoyi.competition.controller.service.IBizCompetitionResultService;
+import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
+import com.ruoyi.competition.enums.CompetitionModelTypeEnum;
+import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 赛事公布结果Service业务层处理
@@ -29,6 +38,8 @@ import java.util.Map;
 public class BizCompetitionResultServiceImpl implements IBizCompetitionResultService {
 
     private final BizCompetitionResultMapper baseMapper;
+    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final SysUserMapper sysUserMapper;
 
     /**
      * 查询赛事公布结果
@@ -116,5 +127,50 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
     @Override
     public List<BizCompetitionResultVo> getResultList(Long competitionId) {
         return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId).orderByAsc(BizCompetitionResult::getRankNum));
+    }
+
+    @Override
+    public List<BizCompetitionTeamResultVo> getTeamResult(Long competitionId) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if(bizCompetitionInfoVo == null){
+            throw new RuntimeException("赛事信息不存在");
+        }
+        if(!CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())){
+            throw new RuntimeException("非团队赛事");
+        }
+        List<BizCompetitionResultVo> bizCompetitionResultVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId));
+        List<BizCompetitionTeamResultVo> resultVoList = bizCompetitionResultVos.stream().map(item -> {
+            BizCompetitionTeamResultVo resultVo = BeanUtil.copyProperties(item, BizCompetitionTeamResultVo.class);
+            resultVo.setTeamId(item.getBizId());
+            resultVo.setTeamName(item.getBizName());
+            return resultVo;
+        }).collect(Collectors.toList());
+        return resultVoList;
+    }
+
+    @Override
+    public List<BizCompetitionPersonResultVo> getPersonalResult(Long competitionId) {
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        if(bizCompetitionInfoVo == null){
+            throw new RuntimeException("赛事信息不存在");
+        }
+        if(!CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())){
+            throw new RuntimeException("非个人赛事");
+        }
+        List<BizCompetitionResultVo> bizCompetitionResultVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId));
+        List<BizCompetitionPersonResultVo> resultVoList = bizCompetitionResultVos.stream().map(item-> {
+            BizCompetitionPersonResultVo personResultVo = BeanUtil.copyProperties(item, BizCompetitionPersonResultVo.class);
+            Long bizId = item.getBizId();
+            SysUser sysUser = sysUserMapper.selectById(bizId);
+            if (sysUser!=null) {
+                BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
+                personResultVo.setUserName(item.getBizName());
+                personResultVo.setSex(sysUserVo.getSex());
+                personResultVo.setWorkPlace(sysUserVo.getWorkPlace());
+                personResultVo.setDeptName(sysUserVo.getDeptName());
+            }
+            return personResultVo;
+        }).collect(Collectors.toList());
+        return resultVoList;
     }
 }

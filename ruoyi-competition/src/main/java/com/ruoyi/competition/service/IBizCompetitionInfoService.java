@@ -5,9 +5,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.bo.*;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.CompetitionInfoNameVo;
+import com.ruoyi.competition.domain.vo.*;
 
 import java.util.Collection;
 import java.util.List;

@@ -44,4 +44,5 @@ public class BizCommentLikeBo extends BaseEntity {
     private Long bizType;
 
 
+    private Long userId;
 }

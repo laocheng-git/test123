@@ -156,6 +156,23 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
                 List<BizEcoCommunityVo> childCommentList = JsonUtils.parseArray(childCommentJson, BizEcoCommunityVo.class);
                 treeVo.setChildrenList(childCommentList);
             }
+            Long id = vo.getId();
+            BizCompetitionCollect competitionCollect = bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
+                        .eq(BizCompetitionCollect::getBizId, id).eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode()).last("limit 1")
+            );
+            if (competitionCollect != null) {
+                treeVo.setIsCollect(true);
+                treeVo.setCollectId(competitionCollect.getId());
+            }
+
+            BizCommentLike competitionLike = bizCommentLikeMapper.selectOne(new LambdaQueryWrapper<BizCommentLike>().eq(BizCommentLike::getUserId, LoginHelper.getUserId())
+                        .eq(BizCommentLike::getBizId, id).eq(BizCommentLike::getBizType, EcoBizTypeEnum.COMPETITION.getCode()).last("limit 1")
+            );
+            if (competitionLike != null) {
+                treeVo.setIsLike(true);
+                treeVo.setLikeId(competitionLike.getId());
+            }
+
             return treeVo;
         }).collect(Collectors.toList());
         resultTableDataInfo.setRows(treeList);
@@ -458,7 +475,6 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             }
         });
 
-        // 立即返回成功，不等待异步操作完成
         return true;
     }
 
@@ -483,6 +499,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         add.setCreateBy(LoginHelper.getUsername());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        add.setUserId(LoginHelper.getUserId());
         int insertResult = bizCommentLikeMapper.insert(add);
 
         BizEcoCommunity bizEcoCommunity = new BizEcoCommunity();
@@ -501,13 +518,11 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         if (bizCommentCollectVo == null) {
             throw new RuntimeException("收藏信息不存在");
         }
-
-        BizCompetitionCollect delete = new BizCompetitionCollect();
-        delete.setId(bo.getId());
-        delete.setDelFlag(DelFlagEnum.DELETED.getCode());
-        delete.setUpdateTime(new Date());
-        delete.setUpdateBy(LoginHelper.getUsername());
-        return bizCompetitionCollectMapper.updateById(delete)>0;
+        Long r = bizCommentCollectVo.getUserId();
+        if (!r.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("只能取消自己的收藏");
+        }
+        return bizCompetitionCollectMapper.deleteById(bo.getId())>0;
     }
 
     @Override
@@ -517,12 +532,11 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         if (bizCommentLikeVo == null) {
             throw new RuntimeException("点赞信息不存在");
         }
+        Long r = bizCommentLikeVo.getUserId();
+        if (!r.equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("只能取消自己的点赞");
+        }
 
-        BizCommentLike delete = new BizCommentLike();
-        delete.setId(bo.getId());
-        delete.setDelFlag(DelFlagEnum.DELETED.getCode());
-        delete.setUpdateTime(new Date());
-        delete.setUpdateBy(LoginHelper.getUsername());
-        return bizCommentLikeMapper.updateById(delete)>0;
+        return bizCommentLikeMapper.deleteById(bo.getId())>0;
     }
 }
