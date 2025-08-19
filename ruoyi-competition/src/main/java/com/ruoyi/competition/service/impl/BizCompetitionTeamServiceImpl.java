@@ -127,10 +127,14 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     public Boolean createTeam(ApiTeamReqBo.CreateBo createBo) {
         Long inviteNum = 0L;
         String userIds = createBo.getUserIds();
-        if (userIds != null && !userIds.isEmpty()) {
-            String[] userIdArr = userIds.split(",");
-            for (String userId : userIdArr) {
-                SysUser sysUser = sysUserMapper.selectUserById(Long.parseLong(userId));
+        Set<Long> longSet = Arrays.stream(userIds.split(","))
+            .filter(Objects::nonNull)                // 过滤 null
+            .filter(s -> s.matches("\\d+"))          // 只保留纯数字
+            .map(Long::valueOf)
+            .collect(Collectors.toSet());
+        if (longSet != null && !longSet.isEmpty()) {
+            for (Long userId : longSet) {
+                SysUser sysUser = sysUserMapper.selectUserById(userId);
                 if (sysUser==null) {
                     throw new RuntimeException("用户【"+userId+"】不存在");
                 }
@@ -157,14 +161,12 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         Long teamId = addBo.getId();
         List<BizCompetitionTeamUser> teamUsers = new ArrayList<>();
-        if (userIds != null && !userIds.isEmpty()) {
-            String[] userIdArr = userIds.split(",");
-            for (String userId : userIdArr) {
-
-                SysUser sysUser = sysUserMapper.selectUserById(Long.parseLong(userId));
+        if (longSet != null && !longSet.isEmpty()) {
+            for (Long userId : longSet) {
+                SysUser sysUser = sysUserMapper.selectUserById(userId);
                 BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
                 teamUser.setTeamId(teamId);
-                teamUser.setUserId(Long.parseLong(userId));
+                teamUser.setUserId(userId);
                 teamUser.setUserName(sysUser.getUserName());
                 teamUser.setCreateBy(LoginHelper.getUsername());
                 teamUser.setCreateTime(new Date());
@@ -575,7 +577,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     @Override
     public Boolean inviteUser(ApiTeamReqBo.InviteUserBo bo) {
         Long teamId = bo.getTeamId();
-        Long userId = bo.getUserId();
+        String userIds = bo.getUserIds();
         BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(teamId);
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
@@ -583,38 +585,51 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
             throw new RuntimeException("您不是该队伍的队长");
         }
-        if (bizCompetitionTeamVo.getLeaderUserId().equals(userId)) {
+        Set<Long> longSet = Arrays.stream(userIds.split(","))
+            .filter(Objects::nonNull)                // 过滤 null
+            .filter(s -> s.matches("\\d+"))          // 只保留纯数字
+            .map(Long::valueOf)
+            .collect(Collectors.toSet());
+        if (longSet.equals(LoginHelper.getUserId())) {
             throw new RuntimeException("不能邀请自己");
         }
-        SysUser sysUser = sysUserMapper.selectById(userId);
-        if (sysUser == null) {
-            throw new RuntimeException("用户不存在");
+        Map<Long, String> userNameMap = new HashMap<>();
+        for (Long aLong : longSet) {
+            SysUser sysUser = sysUserMapper.selectById(aLong);
+            if (sysUser == null) {
+                throw new RuntimeException("用户不存在");
+            }
+            userNameMap.put(aLong, sysUser.getUserName());
         }
         BizCompetitionTeamUserVo teamUserVo = bizCompetitionTeamUserMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId)
-            .eq(BizCompetitionTeamUser::getUserId, userId));
+            .in(BizCompetitionTeamUser::getUserId, longSet));
         if (teamUserVo != null) {
-            throw new RuntimeException("用户已加入该队伍");
+            throw new RuntimeException("存在用户已加入该队伍，无需再次邀请加入");
         }
 
-        BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
-        teamUser.setTeamId(teamId);
-        teamUser.setUserId(userId);
-        teamUser.setUserName(sysUser.getUserName());
-        teamUser.setCreateBy(LoginHelper.getUsername());
-        teamUser.setCreateTime(new Date());
-        teamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        teamUser.setLeader(CommonYesOrNoEnum.NO.getCode());
-        bizCompetitionTeamUserMapper.insert(teamUser);
+        for (Long aLong : longSet) {
+            BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
+            teamUser.setTeamId(teamId);
+            teamUser.setUserId(aLong);
+            teamUser.setUserName(userNameMap.get(aLong));
+            teamUser.setCreateBy(LoginHelper.getUsername());
+            teamUser.setCreateTime(new Date());
+            teamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
+            teamUser.setLeader(CommonYesOrNoEnum.NO.getCode());
+            bizCompetitionTeamUserMapper.insert(teamUser);
+        }
 
         BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
         bizCompetitionTeam.setId(teamId);
-        bizCompetitionTeam.setTeamNum(bizCompetitionTeamVo.getTeamNum() + 1);
+        bizCompetitionTeam.setTeamNum(bizCompetitionTeamVo.getTeamNum() + longSet.size());
         boolean result = baseMapper.updateById(bizCompetitionTeam)>0;
 
         if(result) {
-            String messageContent = "%s邀请你加入%s队伍";
-            messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
-            remindMessageService.addRemind(CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队伍邀请通知", messageContent, userId);
+            for (Long aLong : longSet) {
+                String messageContent = "%s邀请你加入%s队伍";
+                messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
+                remindMessageService.addRemind(CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队伍邀请通知", messageContent, aLong);
+            }
         }
 
         return result;

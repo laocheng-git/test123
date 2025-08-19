@@ -134,7 +134,7 @@ public class ApiTeamReqBo {
          */
         @NotNull(message = "队伍ID不能为空")
         private Long teamId;
-        @NotNull(message = "用户ID不能为空")
-        private Long userId;
+        @NotNull(message = "用户ID拼接不能为空")
+        private String userIds;
     }
 }
