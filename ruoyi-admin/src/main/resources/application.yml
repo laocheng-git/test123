@@ -146,7 +146,7 @@ security:
     # 评论
     - /api/comment/treeList
     # 字典控制
-    - /system/dict/data/type
+    - /system/dict/data/type/**
 # MyBatisPlus配置
 # https://baomidou.com/config/
 mybatis-plus:
