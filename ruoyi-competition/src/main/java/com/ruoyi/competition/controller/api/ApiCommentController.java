@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/competition")
+@RequestMapping("/api/comment")
 public class ApiCommentController extends BaseController {
 
     private final IBizEcoCommunityService ecoCommunityService;

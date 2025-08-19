@@ -23,6 +23,11 @@ public class ApiCommunityTreeVo {
     private Long commentUserId;
 
     /**
+     * 评论人名称
+     */
+    private String commentUserName;
+
+    /**
      * 评论时间
      */
     private Date commentTime;
@@ -58,4 +63,19 @@ public class ApiCommunityTreeVo {
      */
     private Boolean isLike = false;
     private Long likeId;
+
+    /**
+     * 头像URL
+     */
+    private String avatarUrl;
+
+    /**
+     * 子评论条数
+     */
+    private Long childCommentNum;
+
+    /**
+     * 收藏人数
+     */
+    private Long collectNum;
 }
