@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 
 import java.util.List;
@@ -216,5 +217,5 @@ public interface ISysUserService {
      */
     Map<String, Object> getUserData(Long userId);
 
-    SysUser getUserByAccount(String account);
+    BizSysUserVo getUserByAccount(String account);
 }

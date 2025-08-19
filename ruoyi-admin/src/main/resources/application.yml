@@ -139,10 +139,10 @@ security:
     - /swagger-ui/
     # 竞赛新闻
     - /api/news/list
-    - /api/news/detail
+    - /api/news/detail/**
     # 公共赛事
     - /api/competition/list
-    - /api/competition/detail
+    - /api/competition/detail/**
     # 评论
     - /api/comment/treeList
     # 字典控制

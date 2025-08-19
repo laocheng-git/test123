@@ -37,8 +37,8 @@ public class ApiCommentController extends BaseController {
      * @return
      */
     @PostMapping("/addComment")
-    public R<Void> addComment(@RequestBody @Validated ApiCommentReqBo.AddCommentBo bo) {
-        return toAjax(ecoCommunityService.addComment(bo));
+    public R<Void> addComment(@RequestBody @Validated ApiCommentReqBo.AddCompetitionCommentBo bo) {
+        return toAjax(ecoCommunityService.addCompetitionComment(bo));
     }
 
     /**
@@ -57,7 +57,7 @@ public class ApiCommentController extends BaseController {
      * @return
      */
     @PostMapping("/cancelCollectComment")
-    public R<Void> cancelCollectComment(@RequestBody @Validated ApiCommentReqBo.CollectCommentBo bo) {
+    public R<Void> cancelCollectComment(@RequestBody @Validated ApiCommentReqBo.CancelCollectCommentBo bo) {
         return toAjax(ecoCommunityService.cancelCollectComment(bo));
     }
 
@@ -77,7 +77,7 @@ public class ApiCommentController extends BaseController {
      * @return
      */
     @PostMapping("/cancelLikeComment")
-    public R<Void> cancelLikeComment(@RequestBody @Validated ApiCommentReqBo.LikeCommentBo bo) {
+    public R<Void> cancelLikeComment(@RequestBody @Validated ApiCommentReqBo.CancelLikeCommentBo bo) {
         return toAjax(ecoCommunityService.cancelLikeComment(bo));
     }
 }

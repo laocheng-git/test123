@@ -53,12 +53,13 @@ public interface IBizEcoCommunityService {
     TableDataInfo<ApiCommunityTreeVo> demandTreeList(Long demandId);
 
     Boolean addComment(ApiCommentReqBo.AddCommentBo bo);
+    Boolean addCompetitionComment(ApiCommentReqBo.AddCompetitionCommentBo bo);
 
     Boolean collectComment(ApiCommentReqBo.CollectCommentBo bo);
 
     Boolean likeComment(ApiCommentReqBo.LikeCommentBo bo);
 
-    Boolean cancelCollectComment(ApiCommentReqBo.CollectCommentBo bo);
+    Boolean cancelCollectComment(ApiCommentReqBo.CancelCollectCommentBo bo);
 
-    Boolean cancelLikeComment(ApiCommentReqBo.LikeCommentBo bo);
+    Boolean cancelLikeComment(ApiCommentReqBo.CancelLikeCommentBo bo);
 }

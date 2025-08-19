@@ -4,6 +4,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
@@ -55,9 +56,10 @@ public class ApiUserController extends BaseController {
      * 通过账户查找用户信息
      */
     @GetMapping("/getUserByAccount")
-    public R<SysUser> getUserByAccount(@RequestParam String account) {
+    public R<BizSysUserVo> getUserByAccount(@RequestParam String account) {
         return R.ok(userService.getUserByAccount(account));
     }
+
 
     /**
      * 用户信息编辑
