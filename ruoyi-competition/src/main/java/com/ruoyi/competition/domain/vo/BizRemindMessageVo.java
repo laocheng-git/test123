@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 消息提醒视图对象 biz_remind_message
@@ -73,5 +74,8 @@ public class BizRemindMessageVo implements Serializable {
     @ExcelProperty(value = "消息标题")
     private String title;
 
-
+    /**
+     * 创建时间
+     */
+    private Date createTime;
 }

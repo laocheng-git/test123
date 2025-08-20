@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
@@ -50,7 +51,38 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
      */
     @Override
     public BizCompetitionTeamVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(id);
+        return bizCompetitionTeamVo;
+    }
+
+    /**
+     * 查询参赛队伍
+     */
+    @Override
+    public BizCompetitionTeamVo queryApiById(Long id){
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(id);
+        if (bizCompetitionTeamVo == null) {
+            throw new RuntimeException("队伍不存在");
+        }
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
+            .eq(BizCompetitionTeamUser::getLeader, 0L)
+            .eq(BizCompetitionTeamUser::getTeamId, id));
+        if (CollectionUtil.isEmpty(bizCompetitionTeamUserVoList)) {
+            return bizCompetitionTeamVo;
+        }
+        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+        List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
+        this.addTeamUserId(sysUserVos,  bizCompetitionTeamUserVoList);
+        bizCompetitionTeamVo.setTeamMemberList(sysUserVos);
+        return bizCompetitionTeamVo;
+    }
+
+    private void addTeamUserId(List<BizSysUserVo> sysUserVos, List<BizCompetitionTeamUserVo> list) {
+        for (BizSysUserVo sysUserVo : sysUserVos) {
+            BizCompetitionTeamUserVo bizCompetitionTeamUserVo = list.stream().filter(item -> item.getUserId().equals(sysUserVo.getUserId())).findFirst().orElse(null);
+            sysUserVo.setTeamUserId(bizCompetitionTeamUserVo!=null?bizCompetitionTeamUserVo.getId():null);
+        }
     }
 
     /**
@@ -127,20 +159,24 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     public Boolean createTeam(ApiTeamReqBo.CreateBo createBo) {
         Long inviteNum = 0L;
         String userIds = createBo.getUserIds();
-        Set<Long> longSet = Arrays.stream(userIds.split(","))
-            .filter(Objects::nonNull)                // 过滤 null
-            .filter(s -> s.matches("\\d+"))          // 只保留纯数字
-            .map(Long::valueOf)
-            .collect(Collectors.toSet());
-        if (longSet != null && !longSet.isEmpty()) {
-            for (Long userId : longSet) {
-                SysUser sysUser = sysUserMapper.selectUserById(userId);
-                if (sysUser==null) {
-                    throw new RuntimeException("用户【"+userId+"】不存在");
+        Set<Long> longSet = new HashSet<Long>();
+        if (StringUtils.isNotBlank(userIds)) {
+            longSet = Arrays.stream(userIds.split(","))
+                .filter(Objects::nonNull)                // 过滤 null
+                .filter(s -> s.matches("\\d+"))          // 只保留纯数字
+                .map(Long::valueOf)
+                .collect(Collectors.toSet());
+            if (longSet != null && !longSet.isEmpty()) {
+                for (Long userId : longSet) {
+                    SysUser sysUser = sysUserMapper.selectUserById(userId);
+                    if (sysUser==null) {
+                        throw new RuntimeException("用户【"+userId+"】不存在");
+                    }
+                    inviteNum++;
                 }
-                inviteNum++;
             }
         }
+
         Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
                             .eq(BizCompetitionTeam::getTeamName, createBo.getName()));
         if (count>0) {
@@ -166,6 +202,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                 SysUser sysUser = sysUserMapper.selectUserById(userId);
                 BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
                 teamUser.setTeamId(teamId);
+                teamUser.setTeamName(addBo.getTeamName());
                 teamUser.setUserId(userId);
                 teamUser.setUserName(sysUser.getUserName());
                 teamUser.setCreateBy(LoginHelper.getUsername());
@@ -526,6 +563,14 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         List<Long> teamMemberIdList = Arrays.stream(teamMember.split(",")).map(Long::parseLong).collect(Collectors.toList());
         detailVo.setTeamMembers(sysUserMapper.selectVoList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, teamMemberIdList)));
         return detailVo;
+    }
+
+    @Override
+    public List<BizCompetitionTeamVo> myLeaderTeamList() {
+        List<BizCompetitionTeamVo> bizCompetitionTeamVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeam>()
+            .eq(BizCompetitionTeam::getLeaderUserId, LoginHelper.getUserId())
+            .orderByDesc(BizCompetitionTeam::getCreateTime));
+        return bizCompetitionTeamVos;
     }
 
     /**

@@ -51,4 +51,6 @@ public interface IBizRemindMessageService {
     TableDataInfo<BizRemindMessageVo> myMessageList(Long readFlag, PageQuery pageQuery);
 
     Boolean readMsg(Long id);
+
+    Boolean readAllMsg();
 }

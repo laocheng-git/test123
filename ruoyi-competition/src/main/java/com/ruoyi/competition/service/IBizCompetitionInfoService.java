@@ -92,4 +92,6 @@ public interface IBizCompetitionInfoService {
     BizCompetitionInfoVo queryApiDetailById(Long id);
 
     List<BizCompetitionInfo> getBatchCompetitionIdList();
+
+    TableDataInfo<BizCompetitionInfoVo> relatedApiCompetitionPage(PageQuery pageQuery);
 }

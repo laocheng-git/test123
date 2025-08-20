@@ -22,6 +22,7 @@ public interface IBizCompetitionTeamService {
      * 查询参赛队伍
      */
     BizCompetitionTeamVo queryById(Long id);
+    BizCompetitionTeamVo queryApiById(Long id);
 
     /**
      * 查询参赛队伍列表
@@ -79,4 +80,6 @@ public interface IBizCompetitionTeamService {
     Boolean inviteUser(ApiTeamReqBo.InviteUserBo bo);
 
     CompetitionTeamDetailVo getApiDetailInfo(Long competitionId, Long teamId);
+
+    List<BizCompetitionTeamVo> myLeaderTeamList();
 }

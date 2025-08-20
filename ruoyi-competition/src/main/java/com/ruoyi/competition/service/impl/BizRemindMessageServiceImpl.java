@@ -142,8 +142,12 @@ public class BizRemindMessageServiceImpl implements IBizRemindMessageService {
 
     @Override
     public TableDataInfo<BizRemindMessageVo> myMessageList(Long readFlag, PageQuery pageQuery) {
+        Long userId = LoginHelper.getUserId();
+        if (userId == null) {
+            return TableDataInfo.build();
+        }
         BizRemindMessageBo bo = new BizRemindMessageBo();
-        bo.setUserId(LoginHelper.getUserId());
+        bo.setUserId(userId);
         bo.setReadFlag(readFlag);
         LambdaQueryWrapper<BizRemindMessage> lqw = buildQueryWrapper(bo);
         lqw.orderByDesc(BizRemindMessage::getCreateTime);
@@ -165,5 +169,13 @@ public class BizRemindMessageServiceImpl implements IBizRemindMessageService {
         return baseMapper.update(null, new LambdaUpdateWrapper<BizRemindMessage>()
             .set(BizRemindMessage::getReadFlag, CommonYesOrNoEnum.YES.getCode())
             .eq(BizRemindMessage::getId, id))>0;
+    }
+
+    @Override
+    public Boolean readAllMsg() {
+        return baseMapper.update(null, new LambdaUpdateWrapper<BizRemindMessage>()
+            .set(BizRemindMessage::getReadFlag, CommonYesOrNoEnum.YES.getCode())
+            .eq(BizRemindMessage::getUserId, LoginHelper.getUserId())
+            .eq(BizRemindMessage::getReadFlag, CommonYesOrNoEnum.NO.getCode()))>0;
     }
 }

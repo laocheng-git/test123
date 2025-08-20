@@ -11,9 +11,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
+/**
+ * @author zhangyd
+ */
 @Tag(name = "用户端接口————队伍Controller", description = "用户端接口————队伍")
 @Validated
 @RequiredArgsConstructor
@@ -33,15 +35,24 @@ public class ApiTeamController extends BaseController {
         return R.ok(teamService.myTeamList());
     }
 
+    /**
+     * 队长是本人的列表
+     * @return
+     */
+    @PostMapping("/myLeaderTeamList")
+    public R<List<BizCompetitionTeamVo>> myLeaderTeamList() {
+        return R.ok(teamService.myLeaderTeamList());
+    }
+
 
     /**
      * 队伍详情
      * @return
      */
     @GetMapping("/teamDetail/{teamId}")
-    public R<BizCompetitionTeamVo> teamDetail(@PathVariable Long id) {
+    public R<BizCompetitionTeamVo> teamDetail(@PathVariable Long teamId) {
 
-        return R.ok(teamService.queryById(id));
+        return R.ok(teamService.queryApiById(teamId));
     }
 
 
@@ -51,7 +62,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/create")
-    public R<Void> create(@RequestBody ApiTeamReqBo.CreateBo createBo) {
+    public R<Void> create(@Validated @RequestBody ApiTeamReqBo.CreateBo createBo) {
 
         return toAjax(teamService.createTeam(createBo));
     }
@@ -62,7 +73,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/join")
-    public R<Void> join(@RequestBody ApiTeamReqBo.JoinBo joinBo) {
+    public R<Void> join(@Validated @RequestBody ApiTeamReqBo.JoinBo joinBo) {
 
         return toAjax(teamService.join(joinBo));
     }
@@ -73,7 +84,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/dismiss")
-    public R<Void> dismiss(@RequestBody ApiTeamReqBo.DismissBo dismissBo) {
+    public R<Void> dismiss(@Validated @RequestBody ApiTeamReqBo.DismissBo dismissBo) {
         return toAjax(teamService.dismiss(dismissBo));
     }
 
@@ -81,7 +92,7 @@ public class ApiTeamController extends BaseController {
      * 退出队伍
      */
     @PostMapping("/quit")
-    public R<Void> quit(@RequestBody ApiTeamReqBo.QuitBo quitBo) {
+    public R<Void> quit(@Validated  @RequestBody ApiTeamReqBo.QuitBo quitBo) {
         return toAjax(teamService.quit(quitBo));
     }
 
@@ -101,7 +112,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/applyPass")
-    public R<Void> applyPass(@RequestBody ApiTeamReqBo.ApplyPassBo bo) {
+    public R<Void> applyPass(@Validated  @RequestBody ApiTeamReqBo.ApplyPassBo bo) {
         return toAjax(applyService.applyPass(bo));
     }
 
@@ -111,7 +122,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/applyRefuse")
-    public R<Void> applyRefuse(@RequestBody ApiTeamReqBo.ApplyRefuseBo bo) {
+    public R<Void> applyRefuse(@Validated @RequestBody ApiTeamReqBo.ApplyRefuseBo bo) {
         return toAjax(applyService.applyRefuse(bo));
     }
 
@@ -121,7 +132,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/removeUser")
-    public R<Void> removeUser(@RequestBody ApiTeamReqBo.RemoveUserBo bo) {
+    public R<Void> removeUser(@Validated @RequestBody ApiTeamReqBo.RemoveUserBo bo) {
         return toAjax(teamService.removeUser(bo));
     }
 
@@ -131,7 +142,7 @@ public class ApiTeamController extends BaseController {
      * @return
      */
     @PostMapping("/transferLeader")
-    public R<Void> transferLeader(@RequestBody ApiTeamReqBo.TransferLeaderBo bo) {
+    public R<Void> transferLeader(@Validated @RequestBody ApiTeamReqBo.TransferLeaderBo bo) {
         return toAjax(teamService.transferLeader(bo));
     }
 
@@ -139,7 +150,7 @@ public class ApiTeamController extends BaseController {
      * 邀请队员
      */
     @PostMapping("/inviteUser")
-    public R<Void> inviteUser(@RequestBody ApiTeamReqBo.InviteUserBo bo) {
+    public R<Void> inviteUser(@Validated @RequestBody ApiTeamReqBo.InviteUserBo bo) {
         return toAjax(teamService.inviteUser(bo));
     }
 }

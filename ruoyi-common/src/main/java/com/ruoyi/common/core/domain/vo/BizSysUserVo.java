@@ -67,4 +67,9 @@ public class BizSysUserVo {
      * 账号
      */
     private String account;
+
+    /**
+     * 队伍ID
+     */
+    private Long teamUserId;
 }

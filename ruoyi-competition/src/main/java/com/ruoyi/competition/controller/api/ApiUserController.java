@@ -8,10 +8,7 @@ import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
-import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
-import com.ruoyi.competition.domain.vo.BizRemindMessageVo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
@@ -160,5 +157,13 @@ public class ApiUserController extends BaseController {
     @PostMapping("/messageList/read")
     public R<Void> readMsg(@RequestParam Long id) {
         return toAjax(bizRemindMessageService.readMsg(id));
+    }
+
+    /**
+     * 全部已读
+     */
+    @PostMapping("/readAllMsg")
+    public R<Void> readAllMsg() {
+        return toAjax(bizRemindMessageService.readAllMsg());
     }
 }

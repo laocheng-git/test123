@@ -42,7 +42,7 @@ public class ApiCompetiontionReqBo {
         @NotNull(message = "赛事ID不能为空")
         private Long competitionId;
 
-        @NotNull(message = "参赛资料ID")
+//        @NotNull(message = "参赛资料ID")
         private Long applyFileId;
 
         @NotNull(message = "团队ID不能为空")
@@ -54,7 +54,7 @@ public class ApiCompetiontionReqBo {
         @NotNull(message = "赛事ID不能为空")
         private Long competitionId;
 
-        @NotNull(message = "参赛资料")
+//        @NotNull(message = "参赛资料")
         private Long applyFileId;
     }
 

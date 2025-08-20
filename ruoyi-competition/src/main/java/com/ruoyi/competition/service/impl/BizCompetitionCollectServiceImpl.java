@@ -124,12 +124,14 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
 
     @Override
     public List<BizCompetitionInfoVo> myCollectCompetitionList(Long bizType) {
-        List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
+        List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>()
+            .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMPETITION.getCode())
+            .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
         if (CollectionUtil.isEmpty(bizCompetitionCollectVos)) {
             log.info("用户没有收藏赛事");
             return Collections.emptyList();
         }
-        List<Long> collect = bizCompetitionCollectVos.stream().filter(item-> CollectTypeEnum.COMPETITION.getCode().equals(item.getBizType())).map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
+        List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
         return bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
             .in(BizCompetitionInfo::getId, collect)
             .orderByDesc(BizCompetitionInfo::getCreateTime)
@@ -138,12 +140,14 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
 
     @Override
     public List<BizEcoCommunityVo> myCollectCommentList(Long bizType) {
-        List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
+        List<BizCompetitionCollectVo> bizCompetitionCollectVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionCollect>()
+            .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode())
+            .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId()));
         if (CollectionUtil.isEmpty(bizCompetitionCollectVos)) {
             log.info("用户没有收藏评论");
             return Collections.emptyList();
         }
-        List<Long> collect = bizCompetitionCollectVos.stream().filter(item-> CollectTypeEnum.COMMENT.getCode().equals(item.getBizType())).map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
+        List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
         return bizEcoCommunityMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
             .in(BizEcoCommunity::getId, collect)
             .orderByDesc(BizEcoCommunity::getCreateTime)

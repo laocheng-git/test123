@@ -26,6 +26,7 @@ import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.system.domain.SysOss;
 import com.ruoyi.system.domain.vo.SysOssVo;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.mapper.SysOssMapper;
@@ -178,6 +179,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             ).select(BizCompetitionInfo::getId, BizCompetitionInfo::getCompetitionName, BizCompetitionInfo::getCreateTime);
         lqw.orderByDesc(BizCompetitionInfo::getCreateTime);
         return baseMapper.selectList(lqw);
+    }
+
+    @Override
+    public TableDataInfo<BizCompetitionInfoVo> relatedApiCompetitionPage(PageQuery pageQuery) {
+        return null;
     }
 
     /**
@@ -606,12 +612,13 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BeanUtil.copyProperties(bo, query);
         LambdaQueryWrapper<BizCompetitionInfo> lqw = buildQueryWrapper(query);
         Long userId = LoginHelper.getUserId();
+        SysUser sysUser = null;
         // 未登录状态
         if (userId == null) {
             // 只能查询M级低于等于用户的M级的赛事
             lqw.eq(BizCompetitionInfo::getPublishScopeId, PublishScopeEnum.GK.getCode());
         } else {
-            SysUser sysUser = sysUserMapper.selectById(userId);
+            sysUser = sysUserMapper.selectById(userId);
             Long secretLevel = sysUser.getSecretLevel();
             // 只能查询M级低于等于用户的M级的赛事
             lqw.le(BizCompetitionInfo::getPublishScopeId, secretLevel);
@@ -624,6 +631,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
         }
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        SysUser finalSysUser = sysUser;
         result.getRecords().forEach(record -> {
             record.setTypeName(this.getDictLabel("dict_competition_type", record.getTypeId()+""));
             record.setPublishScopeName(this.getDictLabel("publish_scope", record.getPublishScopeId()+""));
@@ -643,6 +651,18 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 if (bizCompetitionCollect != null) {
                     record.setIsCollect(true);
                     record.setCollectId(bizCompetitionCollect.getId());
+                }
+
+                Long showApplyButton = record.getShowApplyButton();
+                if (CommonYesOrNoEnum.YES.getCode().equals(showApplyButton)) {
+                    if (finalSysUser ==null || finalSysUser.getSecretLevel()<record.getPublishScopeId()) {
+                        record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                    } else {
+                        Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>().eq(BizCompetitionApply::getCompetitionId, record.getId()).eq(BizCompetitionApply::getApplyUserId, userId));
+                        if (aLong > 0) {
+                            record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                        }
+                    }
                 }
             }
         });
@@ -693,7 +713,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     @Override
     public Boolean teamApply(ApiCompetiontionReqBo.TeamApplyBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = this.queryById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -712,11 +732,27 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("非赛事报名时间");
         }
 
+        if (bo.getApplyFileId() == null || bizCompetitionInfoVo.getSubmitCompetitionInformation()==1L) {
+            throw new RuntimeException("请上传参赛资料");
+        }
+
         this.checkTeamSecretLevel(bizCompetitionInfoVo.getPublishScopeId(), bo.getTeamId());
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
         int size = bizCompetitionTeamUserVoList.size();
         if (size < bizCompetitionInfoVo.getTeamNum()) {
             throw new RuntimeException("团队人数不足,达不到赛事要求");
+        }
+
+        String applyFileName = null;
+        String applyFileUrl = null;
+        Long applyFileId = bo.getApplyFileId();
+        if (applyFileId != null) {
+            SysOss sysOss = sysOssMapper.selectById(applyFileId);
+            if (sysOss == null) {
+                throw new RuntimeException("报名资料不存在");
+            }
+            applyFileName = sysOss.getOriginalName();
+            applyFileUrl = sysOss.getUrl();
         }
 
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
@@ -727,12 +763,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
+        apply.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
+        apply.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         apply.setBizType(CompetitionModelTypeEnum.TEAM.getCode());
         apply.setBizId(bo.getTeamId());
         apply.setBizName(bizCompetitionTeamVo.getTeamName());
         apply.setCreateBy(LoginHelper.getUsername());
         apply.setCreateTime(new Date());
         apply.setApplyTime(new Date());
+        apply.setApplyFileId(applyFileId);
+        apply.setApplyFileName(applyFileName);
+        apply.setApplyFileUrl(applyFileUrl);
         apply.setApprovalUserId(LoginHelper.getUserId());
         apply.setApprovalStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
         apply.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
@@ -744,6 +785,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         apply.setApplyMemberJson(JsonUtils.toJsonString(teamInfoVO));
         apply.setCompetitionCreateId(bizCompetitionInfoVo.getApplyUserId());
         apply.setApplyUserId(LoginHelper.getUserId());
+        apply.setDelFlag(DelFlagEnum.NORMAL.getCode());
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
@@ -783,7 +825,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     @Override
     public Boolean personalApply(ApiCompetiontionReqBo.PersonalApplyBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = this.queryById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -799,16 +841,37 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("非赛事报名时间");
         }
 
+        if (bo.getApplyFileId() == null || bizCompetitionInfoVo.getSubmitCompetitionInformation()==1L) {
+            throw new RuntimeException("请上传参赛资料");
+        }
+
+        String applyFileName = null;
+        String applyFileUrl = null;
+        Long applyFileId = bo.getApplyFileId();
+        if (applyFileId != null) {
+            SysOss sysOss = sysOssMapper.selectById(applyFileId);
+            if (sysOss == null) {
+                throw new RuntimeException("报名资料不存在");
+            }
+            applyFileName = sysOss.getOriginalName();
+            applyFileUrl = sysOss.getUrl();
+        }
+
         SysUser sysUser = sysUserMapper.selectById(LoginHelper.getUserId());
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
+        apply.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
+        apply.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         apply.setBizType(CompetitionModelTypeEnum.PERSONAL.getCode());
         apply.setBizId(LoginHelper.getUserId());
         apply.setBizName(LoginHelper.getUsername());
         apply.setApplyTime(new Date());
         apply.setCreateBy(LoginHelper.getUsername());
         apply.setCreateTime(new Date());
+        apply.setApplyFileId(applyFileId);
+        apply.setApplyFileName(applyFileName);
+        apply.setApplyFileUrl(applyFileUrl);
         apply.setDelFlag(DelFlagEnum.NORMAL.getCode());
         apply.setApprovalUserId(LoginHelper.getUserId());
         apply.setApprovalStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());

@@ -7,11 +7,13 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
+import com.ruoyi.common.core.domain.vo.SysUserAvatarVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
+import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionApplyBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionApplyVo;
@@ -19,15 +21,19 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.TeamInfoVO;
 import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.CompetitionBizTypeEnum;
+import com.ruoyi.competition.enums.CompetitionModelTypeEnum;
 import com.ruoyi.competition.enums.CompetitionRemindModuleEnum;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
+import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
 import com.ruoyi.competition.service.IBizRemindMessageService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.concurrent.ForkJoinPool;
 
 /**
  * 参赛报名Service业务层处理
@@ -40,6 +46,8 @@ import java.util.*;
 public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyService {
 
     private final BizCompetitionApplyMapper baseMapper;
+    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final SysUserMapper sysUserMapper;
     private final IBizRemindMessageService remindMessageService;
 
     /**
@@ -73,7 +81,6 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
      */
     @Override
     public TableDataInfo<BizCompetitionApplyVo> queryPageList(BizCompetitionApplyBo bo, PageQuery pageQuery) {
-        Long userId = LoginHelper.getUserId();
         LambdaQueryWrapper<BizCompetitionApply> lqw = buildQueryWrapper(bo);
         Page<BizCompetitionApplyVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         if (result!= null && result.getTotal()>0) {
@@ -185,6 +192,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
             update.setApprovalTime(new Date());
             update.setApprovalUserId(LoginHelper.getUserId());
+            update.setApprovalUserName(LoginHelper.getUsername());
             update.setApprovalOpinion(bo.getOpinion());
             update.setApplyTime(new Date());
             update.setUpdateBy(LoginHelper.getUsername());
@@ -192,6 +200,9 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             updateList.add(update);
         }
         boolean result = baseMapper.updateBatchById(updateList);
+
+        this.increApplyNum(updateList);
+
         if (result && CollectionUtil.isNotEmpty(list)) {
             for (BizCompetitionApplyVo applyVo : list) {
                 String content = "%s赛事报名审核通过";
@@ -200,7 +211,52 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             }
         }
 
+        // todo: 报名通过后修改赛事报名人数
+
         return result;
+    }
+
+    private void increApplyNum(List<BizCompetitionApply> updateList) {
+        ForkJoinPool.commonPool().execute(()->{
+            for (BizCompetitionApply bizCompetitionApply : updateList) {
+                BizCompetitionInfo competitionInfo = bizCompetitionInfoMapper.selectById(bizCompetitionApply.getCompetitionId());
+                String applyPassMemberAvatar = competitionInfo.getApplyPassMemberAvatar();
+                List<SysUserAvatarVo> sysUserAvatarVos = new ArrayList<>();
+                if (StringUtils.isNotBlank(applyPassMemberAvatar)) {
+                    sysUserAvatarVos = JsonUtils.parseArray(applyPassMemberAvatar, SysUserAvatarVo.class);
+                }
+
+                String applyMemberJson = bizCompetitionApply.getApplyMemberJson();
+                BizCompetitionInfo comUpdate = new BizCompetitionInfo();
+                comUpdate.setId(competitionInfo.getId());
+
+                Long modelTypeId = competitionInfo.getModelTypeId();
+                // 个人
+                if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(modelTypeId)) {
+                    comUpdate.setApplyPassMemberNum(comUpdate.getApplyPassMemberNum()==null?1:comUpdate.getApplyPassMemberNum()+1L);
+                    BizSysUserVo sysUserVo = JsonUtils.parseObject(applyMemberJson, BizSysUserVo.class);
+                    SysUserAvatarVo sysUserAvatarVo = BeanUtil.copyProperties(sysUserVo, SysUserAvatarVo.class);
+                    if (CollectionUtil.isNotEmpty(sysUserAvatarVos) && sysUserAvatarVos.size()<5) {
+                        sysUserAvatarVos.add(sysUserAvatarVo);
+                        comUpdate.setApplyPassMemberAvatar(JsonUtils.toJsonString(sysUserAvatarVos));
+                    }
+                }
+                // 队伍
+                else if(CompetitionModelTypeEnum.TEAM.getCode().equals(modelTypeId)) {
+                    comUpdate.setApplyPassMemberNum(comUpdate.getApplyPassTeamNum()==null?1:comUpdate.getApplyPassTeamNum()+1L);
+                    List<BizSysUserVo> sysUserVos = JsonUtils.parseArray(applyMemberJson, BizSysUserVo.class);
+                    comUpdate.setApplyPassMemberNum(comUpdate.getApplyPassTeamNum()==null?sysUserVos.size():comUpdate.getApplyPassTeamNum()+sysUserVos.size());
+                    List<SysUserAvatarVo> sysUserAvatarList = BeanUtil.copyToList(sysUserVos, SysUserAvatarVo.class);
+                    if (CollectionUtil.isNotEmpty(sysUserAvatarVos) && sysUserAvatarVos.size()<5) {
+                        int remainNum = 5-sysUserAvatarVos.size();
+                        List<SysUserAvatarVo> avatarVoList = sysUserAvatarList.subList(0, remainNum);
+                        sysUserAvatarVos.addAll(avatarVoList);
+                        comUpdate.setApplyPassMemberAvatar(JsonUtils.toJsonString(sysUserAvatarVos));
+                    }
+                }
+                bizCompetitionInfoMapper.updateById(comUpdate);
+            }
+        });
     }
 
     @Override
@@ -222,6 +278,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             update.setId(Long.valueOf(id));
             update.setApprovalStatus(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode());
             update.setApprovalUserId(LoginHelper.getUserId());
+            update.setApprovalUserName(LoginHelper.getUsername());
             update.setApprovalOpinion(bo.getOpinion());
             update.setApprovalTime(new Date());
             update.setUpdateBy(LoginHelper.getUsername());

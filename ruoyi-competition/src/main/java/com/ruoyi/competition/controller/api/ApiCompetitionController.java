@@ -53,7 +53,9 @@ public class ApiCompetitionController extends BaseController {
     @GetMapping("/detail/{id}")
     public R<BizCompetitionInfoVo> detail(@PathVariable Long id) {
         competitionSynStatusService.synStatusById(id);
-        return R.ok(bizCompetitionInfoService.queryApiDetailById(id));
+        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoService.queryApiDetailById(id);
+        bizCompetitionInfoService.view(id);
+        return R.ok(bizCompetitionInfoVo);
     }
 
 

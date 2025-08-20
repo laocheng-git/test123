@@ -2,8 +2,11 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
+
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 参赛队伍视图对象 biz_competition_team
@@ -55,5 +58,10 @@ public class BizCompetitionTeamVo implements Serializable {
 
 
     private Long isLeader = 0L;
+
+    /**
+     * 队员信息
+     */
+    private List<BizSysUserVo> teamMemberList;
 
 }

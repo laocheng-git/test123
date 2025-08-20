@@ -165,12 +165,12 @@ public class BizNewsServiceImpl implements IBizNewsService {
     @Override
     public List<BizNewsVo> queryApiList(BizNewsBo bizNewsBo) {
         LambdaQueryWrapper<BizNews> lqw = buildQueryWrapper(bizNewsBo);
-        LoginUser loginUser = LoginHelper.getLoginUser();
+        Long userId = LoginHelper.getUserId();
         // 未登录状态
-        if (loginUser==null) {
+        if (userId==null) {
             lqw.eq(BizNews::getCompetitionScopeId, PublishScopeEnum.GK.getCode());
         } else {
-            SysUser sysUser = sysUserMapper.selectById(loginUser.getUserId());
+            SysUser sysUser = sysUserMapper.selectById(userId);
             lqw.le(BizNews::getCompetitionScopeId, sysUser.getSecretLevel());
         }
         return baseMapper.selectVoList(lqw);
