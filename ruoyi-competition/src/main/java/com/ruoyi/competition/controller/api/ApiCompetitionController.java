@@ -83,7 +83,7 @@ public class ApiCompetitionController extends BaseController {
     }
 
     /**
-     * 收藏消息
+     * 收藏赛事
      * @param bo
      * @return
      */
@@ -93,7 +93,7 @@ public class ApiCompetitionController extends BaseController {
     }
 
     /**
-     * 取消收藏消息
+     * 取消收藏赛事
      * @param bo
      * @return
      */

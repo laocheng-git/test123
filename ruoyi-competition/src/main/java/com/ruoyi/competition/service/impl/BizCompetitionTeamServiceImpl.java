@@ -172,6 +172,10 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                     if (sysUser==null) {
                         throw new RuntimeException("用户【"+userId+"】不存在");
                     }
+
+                    if (userId.equals(LoginHelper.getUserId())) {
+                        throw new RuntimeException("不能邀请自己加入");
+                    }
                     inviteNum++;
                 }
             }

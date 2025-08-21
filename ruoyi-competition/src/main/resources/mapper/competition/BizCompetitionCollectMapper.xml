@@ -14,6 +14,7 @@
         <result property="delFlag" column="del_flag"/>
         <result property="userId" column="user_id"/>
         <result property="bizType" column="biz_type"/>
+        <result property="bizContentJson" column="biz_content_json"/>
     </resultMap>
 
 

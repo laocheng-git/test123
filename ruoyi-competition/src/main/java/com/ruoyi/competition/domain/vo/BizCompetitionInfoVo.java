@@ -297,6 +297,8 @@ public class BizCompetitionInfoVo implements Serializable {
      * 是否展示报名按钮
      */
     public Long showApplyButton = 0L;
+
+
     /**
      * 审核人员ID
      */
@@ -363,5 +365,28 @@ public class BizCompetitionInfoVo implements Serializable {
     private Boolean isCollect = false;
     private Long collectId;
 
+    /**
+     * 是否展示下载资料按钮 报名成功
+     */
+    public Boolean showDownDataFileButton = false;
 
+    /**
+     * 是否展示下载数据集
+     */
+    public Boolean showDataSetButton = false;
+
+    /**
+     * 是否展示在线开发按钮
+     */
+    public Boolean showSubmitOnlineButton = false;
+
+    /**
+     * 是否展示提交模型按钮 限制队长
+     */
+    public Boolean showSubmitModelButton = false;
+
+    /**
+     * 是否展示模型成绩
+     */
+    public Boolean showModelScoreButton = false;
 }

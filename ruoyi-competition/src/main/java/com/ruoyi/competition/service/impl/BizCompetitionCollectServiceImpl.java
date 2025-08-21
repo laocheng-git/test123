@@ -8,8 +8,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.competition.domain.BizCompetitionCollect;
-import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
@@ -131,11 +131,15 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
             log.info("用户没有收藏赛事");
             return Collections.emptyList();
         }
-        List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
+       /* List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
         return bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
             .in(BizCompetitionInfo::getId, collect)
             .orderByDesc(BizCompetitionInfo::getCreateTime)
-        );
+        );*/
+        return bizCompetitionCollectVos.stream().map(item-> {
+            String bizContentJson = item.getBizContentJson();
+            return JsonUtils.parseObject(bizContentJson, BizCompetitionInfoVo.class);
+        }).collect(Collectors.toList());
     }
 
     @Override

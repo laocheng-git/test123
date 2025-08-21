@@ -1,6 +1,10 @@
 package com.ruoyi.common.core.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.util.Date;
 
 /**
  * 用户信息
@@ -72,4 +76,11 @@ public class BizSysUserVo {
      * 队伍ID
      */
     private Long teamUserId;
+
+    /**
+     * 出生日期
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date birthDate;
 }

@@ -168,7 +168,9 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             }
 
             BizCommentLike competitionLike = bizCommentLikeMapper.selectOne(new LambdaQueryWrapper<BizCommentLike>().eq(BizCommentLike::getUserId, LoginHelper.getUserId())
-                        .eq(BizCommentLike::getBizId, id).eq(BizCommentLike::getBizType, EcoBizTypeEnum.COMPETITION.getCode()).last("limit 1")
+                        .eq(BizCommentLike::getBizId, competitionId)
+                        .eq(BizCommentLike::getCommentId, id)
+                .eq(BizCommentLike::getBizType, EcoBizTypeEnum.COMPETITION.getCode()).last("limit 1")
             );
             if (competitionLike != null) {
                 treeVo.setIsLike(true);

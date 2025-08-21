@@ -125,7 +125,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
      */
     @Override
     public BizCompetitionInfoVo queryApiDetailById(Long id){
-        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(id);
+        BizCompetitionInfoVo bizCompetitionInfoVo = queryById(id);
 
         if (bizCompetitionInfoVo == null) {
             log.error("赛事信息不存在");
@@ -161,10 +161,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
         }
 
-
-        bizCompetitionInfoVo.setTypeName(competitionTypeMap.get(bizCompetitionInfoVo.getTypeId()+""));
-        bizCompetitionInfoVo.setPublishScopeName(publishScopeMap.get(bizCompetitionInfoVo.getPublishScopeId()+""));
-        bizCompetitionInfoVo.setModelTypeName(competitionModeMap.get(bizCompetitionInfoVo.getModelTypeId()+""));
         return bizCompetitionInfoVo;
     }
 
@@ -202,24 +198,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
         }
         return TableDataInfo.build(result);
-    }
-
-    /**
-     * 处理缓存取值问题
-     * @param dictDataType
-     * @param val
-     * @return
-     */
-    private String getDictLabel(String dictDataType, String val) {
-        List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
-        if (CollectionUtil.isNotEmpty(dictDataList)) {
-            SysDictData dictData = dictDataList.stream().filter(item -> item.getDictValue().equals(val)).findFirst().orElse(null);
-            return dictData != null ? dictData.getDictLabel() : null;
-        }
-        dictDataList = sysDictDataMapper.selectDictDataByType(dictDataType);
-        CacheUtils.put(CacheNames.SYS_DICT, dictDataType, dictDataList);
-        SysDictData dictData = dictDataList.stream().filter(item -> item.getDictValue().equals(val)).findFirst().orElse(null);
-        return dictData != null ? dictData.getDictLabel() : null;
     }
 
     /**
@@ -327,7 +305,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
 
         // 变更需求状态为 “开发中”
-        if (needVo.getDemandCheckState().equals(NeedStatusEnum.WAIT_ISSUE.getCode())) {
+        if (needId !=null && needVo.getDemandCheckState().equals(NeedStatusEnum.WAIT_ISSUE.getCode())) {
             NeeProcedureInfo update = new NeeProcedureInfo();
             update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode());
             neeProcedureInfoMapper.update(update, new LambdaUpdateWrapper<NeeProcedureInfo>()
@@ -628,14 +606,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         if (ApiCompetitionOrderTypeEnum.PUBLISH_TIME.getCode().equals(orderType)) {
             lqw.orderByDesc(BizCompetitionInfo::getCreateTime);
         } else if (ApiCompetitionOrderTypeEnum.HOT.getCode().equals(orderType)) {
-            lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
+//            lqw.orderByDesc(BizCompetitionInfo::getCollectNum);
+            lqw.last(" order by (collect_num+ view_num + like_num + comment_num) desc ");
+        } else {
+            lqw.orderByDesc(BizCompetitionInfo::getCreateTime);
         }
         Page<BizCompetitionInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         SysUser finalSysUser = sysUser;
         result.getRecords().forEach(record -> {
-            record.setTypeName(this.getDictLabel("dict_competition_type", record.getTypeId()+""));
-            record.setPublishScopeName(this.getDictLabel("publish_scope", record.getPublishScopeId()+""));
-            record.setModelTypeName(this.getDictLabel("competition_mode", record.getModelTypeId()+""));
+            record.setTypeName(competitionTypeMap.get(record.getTypeId()+""));
+            record.setPublishScopeName(publishScopeMap.get(record.getPublishScopeId()+""));
+            record.setModelTypeName(competitionModeMap.get(record.getModelTypeId()+""));
 
             String applyPassMemberAvatar = record.getApplyPassMemberAvatar();
             if (StringUtils.isNotBlank(applyPassMemberAvatar)) {
@@ -644,7 +625,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
 
             if (userId != null) {
-                BizCompetitionCollect bizCompetitionCollect =bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, userId)
+                BizCompetitionCollect bizCompetitionCollect =bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>()
+                    .eq(BizCompetitionCollect::getUserId, userId)
                     .eq(BizCompetitionCollect::getBizId, record.getId())
                     .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMPETITION.getCode()).last("limit 1")
                 );
@@ -653,17 +635,21 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                     record.setCollectId(bizCompetitionCollect.getId());
                 }
 
-                Long showApplyButton = record.getShowApplyButton();
-                if (CommonYesOrNoEnum.YES.getCode().equals(showApplyButton)) {
+                if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(record.getStatus())) {
+                    record.setShowApplyButton(CommonYesOrNoEnum.YES.getCode());
                     if (finalSysUser ==null || finalSysUser.getSecretLevel()<record.getPublishScopeId()) {
                         record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                     } else {
-                        Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>().eq(BizCompetitionApply::getCompetitionId, record.getId()).eq(BizCompetitionApply::getApplyUserId, userId));
+                        Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>()
+                            .eq(BizCompetitionApply::getCompetitionId, record.getId())
+                            .eq(BizCompetitionApply::getApplyUserId, userId));
                         if (aLong > 0) {
                             record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                         }
                     }
                 }
+
+
             }
         });
         return TableDataInfo.build(result);
@@ -677,6 +663,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         // 查询个人参与的竞赛
         List<BizCompetitionApply> personalApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
             .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.PERSONAL.getCode())
+            .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
             .eq(BizCompetitionApply::getBizId, userId)
         );
         competitionIds.addAll(personalApplies.stream()
@@ -694,6 +681,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
             List<BizCompetitionApply> teamApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
                 .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.TEAM.getCode())
+                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
                 .in(BizCompetitionApply::getBizId, teamIds)
             );
             competitionIds.addAll(teamApplies.stream()
@@ -706,9 +694,53 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             return Collections.emptyList();
         }
 
-        return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
+        List<BizCompetitionInfoVo> bizCompetitionInfoVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
             .in(BizCompetitionInfo::getId, competitionIds)
-            .eq(BizCompetitionInfo::getDelFlag, DelFlagEnum.NORMAL.getCode()));
+            .eq(BizCompetitionInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+            .orderByDesc(BizCompetitionInfo::getCreateTime)
+        );
+
+        if (CollectionUtil.isEmpty(bizCompetitionInfoVos)) {
+            return Collections.emptyList();
+        }
+
+        List<BizCompetitionInfoVo> reesultList = new ArrayList<>();
+        for (BizCompetitionInfoVo item : bizCompetitionInfoVos) {
+
+            BizCompetitionInfoVo record = queryById(item.getId());
+            // 报名成功后开发下载资料赛事
+            BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+                .eq(BizCompetitionApply::getCompetitionId, record.getId())
+                .like(BizCompetitionApply::getApplyMemberJson, userId)
+                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+                .last("limit 1")
+            );
+
+            // 报名结束后 是否展示下载资料
+            if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(record.getStatus()) && bizCompetitionApply !=null) {
+                Long dataOssId = record.getDataOssId();
+                if (dataOssId != null) {
+                    record.setShowDownDataFileButton(true);
+                }
+                record.setShowSubmitOnlineButton(true);
+                record.setShowDataSetButton(true);
+            }
+
+            // 是否展示提交模型按钮
+            Long status = record.getStatus();
+            if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(status) && record.getSubmitStartTime().getTime() < System.currentTimeMillis()) {
+                if (bizCompetitionApply !=null) {
+                    record.setShowModelScoreButton(true);
+                    if (bizCompetitionApply.getApplyUserId().equals(userId)) {
+                        record.setShowSubmitModelButton(true);
+                    }
+                }
+            }
+            reesultList.add(record);
+        }
+        return reesultList;
+
+
     }
 
     @Override
@@ -743,6 +775,31 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("团队人数不足,达不到赛事要求");
         }
 
+        BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.TEAM.getCode())
+            .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
+            .eq(BizCompetitionApply::getBizId, bo.getTeamId()).last("limit 1"));
+
+        if (bizCompetitionApply != null && !bizCompetitionApply.getApprovalStatus().equals(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode())) {
+            throw new RuntimeException("已报名");
+        }
+
+        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+        for (Long aLong : userIdList) {
+            BizCompetitionApply memberApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+                .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.TEAM.getCode())
+                .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
+                .ne(BizCompetitionApply::getBizId, bo.getTeamId())
+                .in(BizCompetitionApply::getApprovalStatus, Arrays.asList(CompetitionApplyApprovalStatusEnum.WAIT.getCode(), CompetitionApplyApprovalStatusEnum.PASS.getCode()))
+                .like(BizCompetitionApply::getApplyMemberJson, aLong).last("limit 1")
+            );
+            if (memberApply!=null) {
+                SysUser sysUser = sysUserMapper.selectById(aLong);
+                throw new RuntimeException("团队成员"+sysUser.getAccount() + " : "+sysUser.getUserName()+"在队伍【"+memberApply.getBizName()+"】已报名此赛事");
+            }
+        }
+
+
         String applyFileName = null;
         String applyFileUrl = null;
         Long applyFileId = bo.getApplyFileId();
@@ -754,13 +811,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             applyFileName = sysOss.getOriginalName();
             applyFileUrl = sysOss.getUrl();
         }
-
-        List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
         String userIdStr = userIdList.stream()
             .map(String::valueOf)
             .collect(Collectors.joining(","));
         List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
         List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
+
+        // todo：删除旧的报名信息
+      /* if (bizCompetitionApply != null) {
+           bizCompetitionApplyMapper.deleteById(bizCompetitionApply.getId());
+       }*/
+
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
         apply.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
@@ -841,8 +902,17 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("非赛事报名时间");
         }
 
-        if (bo.getApplyFileId() == null || bizCompetitionInfoVo.getSubmitCompetitionInformation()==1L) {
+        if (bo.getApplyFileId() == null && bizCompetitionInfoVo.getSubmitCompetitionInformation()==1L) {
             throw new RuntimeException("请上传参赛资料");
+        }
+
+        BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.PERSONAL.getCode())
+            .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
+            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId()).last("limit 1"));
+
+        if (bizCompetitionApply != null && !bizCompetitionApply.getApprovalStatus().equals(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode())) {
+            throw new RuntimeException("已报名");
         }
 
         String applyFileName = null;
@@ -884,7 +954,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     @Override
     public Boolean collect(ApiCompetiontionReqBo.CollectBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = baseMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = this.queryById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -896,6 +966,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         add.setCreateTime(new Date());
         add.setBizType(CollectTypeEnum.COMPETITION.getCode());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        add.setBizContentJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
         return bizCompetitionCollectMapper.insert(add)>0;
     }
 

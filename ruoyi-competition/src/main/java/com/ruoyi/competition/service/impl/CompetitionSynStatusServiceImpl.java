@@ -146,9 +146,11 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
 
                     // 完成后更新需求状态更新为已完成
                     Long needId = bizCompetitionInfo.getNeedId();
-                    neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
-                    //同步状态追踪数据
-                    this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());//已完成
+                    if (needId != null) {
+                        neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
+                        //同步状态追踪数据
+                        this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());//已完成
+                    }
                 }
             }
         }

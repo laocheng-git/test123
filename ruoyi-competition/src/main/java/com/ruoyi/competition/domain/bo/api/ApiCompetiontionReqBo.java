@@ -31,9 +31,9 @@ public class ApiCompetiontionReqBo {
         private Long publishScopeId;
 
         /**
-         * 排序 0 热门  1发布时间
+         * 排序 0 发布时间  1 热门
          */
-        private Long orderType=1L;
+        private Long orderType=0L;
 
     }
 

@@ -175,6 +175,11 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
         return baseMapper.selectUserById(userId);
     }
 
+    @Override
+    public SysUser selectUserDetailById(Long userId) {
+        return baseMapper.selectById(userId);
+    }
+
     /**
      * 查询用户所属角色组
      *
@@ -555,8 +560,15 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     @Override
-    public BizSysUserVo getUserByAccount(String account) {
+    public BizSysUserVo getUserByAccount(String account, boolean containSelfFlag) {
         SysUser sysUser = baseMapper.selectOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getAccount, account).last("limit 1"));
+        if (ObjectUtil.isNull(sysUser)) {
+            return null;
+        }
+        Long userId = LoginHelper.getUserId();
+        if (sysUser.getUserId().equals(userId) && !containSelfFlag) {
+            return null;
+        }
         return BeanUtil.toBean(sysUser, BizSysUserVo.class);
     }
 }

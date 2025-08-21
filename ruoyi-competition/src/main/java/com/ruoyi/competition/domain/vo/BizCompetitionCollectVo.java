@@ -43,4 +43,12 @@ public class BizCompetitionCollectVo implements Serializable {
     private Long bizType;
 
 
+
+    /**
+     * 内容JSON
+     */
+    @ExcelProperty(value = "内容JSON")
+    private String bizContentJson;
+
+
 }

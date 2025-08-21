@@ -65,6 +65,7 @@ public interface ISysUserService {
      * @return 用户对象信息
      */
     SysUser selectUserById(Long userId);
+    SysUser selectUserDetailById(Long userId);
 
     /**
      * 根据用户ID查询用户所属角色组
@@ -217,5 +218,5 @@ public interface ISysUserService {
      */
     Map<String, Object> getUserData(Long userId);
 
-    BizSysUserVo getUserByAccount(String account);
+    BizSysUserVo getUserByAccount(String account, boolean containSelfFlag);
 }

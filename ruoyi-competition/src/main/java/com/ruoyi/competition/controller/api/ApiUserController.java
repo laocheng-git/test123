@@ -1,5 +1,6 @@
 package com.ruoyi.competition.controller.api;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
@@ -19,7 +20,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 /**
@@ -45,8 +45,13 @@ public class ApiUserController extends BaseController {
      * @return
      */
     @GetMapping("/{userId}")
-    public R<SysUser> getUserInfo(@PathVariable Long userId) {
-        return R.ok(userService.selectUserById(userId));
+    public R<BizSysUserVo> getUserInfo(@PathVariable Long userId) {
+        SysUser sysUser = userService.selectUserDetailById(userId);
+        if (sysUser == null) {
+            return R.fail("用户不存在");
+        }
+        BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
+        return R.ok(sysUserVo);
     }
 
     /**
@@ -54,7 +59,9 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/getUserByAccount")
     public R<BizSysUserVo> getUserByAccount(@RequestParam String account) {
-        return R.ok(userService.getUserByAccount(account));
+        // 包含自己
+        boolean containSelfFlag = false;
+        return R.ok(userService.getUserByAccount(account, containSelfFlag));
     }
 
 
@@ -110,7 +117,7 @@ public class ApiUserController extends BaseController {
      * @param bo
      * @return
      */
-    @GetMapping("/queryScoreList")
+    @PostMapping("/queryScoreList")
     public TableDataInfo<BizCompetitionModelVo> queryPageList(@RequestBody ApiUserReqBo.ScoreBo bo, PageQuery pageQuery) {
         BizCompetitionModelBo modelBo = new BizCompetitionModelBo();
         modelBo.setCompetitionId(bo.getCompetitionId());
@@ -149,6 +156,16 @@ public class ApiUserController extends BaseController {
     @GetMapping("/messageList/{readFlag}")
     public R<TableDataInfo<BizRemindMessageVo>> messageList(@PathVariable Long readFlag, PageQuery pageQuery) {
         return R.ok(bizRemindMessageService.myMessageList(readFlag, pageQuery));
+    }
+
+    /**
+     * 获取我的所有消息
+     * @param pageQuery
+     * @return
+     */
+    @GetMapping("/myMessage")
+    public TableDataInfo<BizRemindMessageVo> myMessageList(PageQuery pageQuery) {
+        return bizRemindMessageService.myMessageList(null, pageQuery);
     }
 
     /**

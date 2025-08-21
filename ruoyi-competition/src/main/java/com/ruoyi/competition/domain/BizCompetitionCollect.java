@@ -44,4 +44,9 @@ public class BizCompetitionCollect extends BaseEntity {
      */
     private Long bizType;
 
+    /**
+     * 内容JSON
+     */
+    private String bizContentJson;
+
 }

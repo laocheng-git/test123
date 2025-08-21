@@ -43,5 +43,10 @@ public class BizCompetitionCollectBo extends BaseEntity {
     @NotNull(message = "数据类型 0赛事收藏 1评论收藏不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long bizType;
 
+    /**
+     * 内容JSON
+     */
+    private String bizContentJson;
+
 
 }

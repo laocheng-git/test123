@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
+import java.util.stream.Collectors;
 
 /**
  * 参赛报名Service业务层处理
@@ -201,7 +202,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         }
         boolean result = baseMapper.updateBatchById(updateList);
 
-        this.increApplyNum(updateList);
+        this.increApplyNum(list);
 
         if (result && CollectionUtil.isNotEmpty(list)) {
             for (BizCompetitionApplyVo applyVo : list) {
@@ -216,46 +217,54 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         return result;
     }
 
-    private void increApplyNum(List<BizCompetitionApply> updateList) {
+    private void increApplyNum(List<BizCompetitionApplyVo> list) {
         ForkJoinPool.commonPool().execute(()->{
-            for (BizCompetitionApply bizCompetitionApply : updateList) {
-                BizCompetitionInfo competitionInfo = bizCompetitionInfoMapper.selectById(bizCompetitionApply.getCompetitionId());
+            Map<Long, List<BizCompetitionApplyVo>> map = list.stream().collect(Collectors.groupingBy(BizCompetitionApplyVo::getCompetitionId));
+
+            for (Map.Entry<Long, List<BizCompetitionApplyVo>> entry : map.entrySet()) {
+                Long key = entry.getKey();
+                BizCompetitionInfo competitionInfo = bizCompetitionInfoMapper.selectById(key);
+                Long modelTypeId = competitionInfo.getModelTypeId();
                 String applyPassMemberAvatar = competitionInfo.getApplyPassMemberAvatar();
                 List<SysUserAvatarVo> sysUserAvatarVos = new ArrayList<>();
                 if (StringUtils.isNotBlank(applyPassMemberAvatar)) {
                     sysUserAvatarVos = JsonUtils.parseArray(applyPassMemberAvatar, SysUserAvatarVo.class);
                 }
-
-                String applyMemberJson = bizCompetitionApply.getApplyMemberJson();
+                Long incTeamNum = 0L;
+                Long incMemberNum = 0L;
                 BizCompetitionInfo comUpdate = new BizCompetitionInfo();
                 comUpdate.setId(competitionInfo.getId());
+                List<BizCompetitionApplyVo> applyList = entry.getValue();
+                for (BizCompetitionApplyVo bizCompetitionApply : applyList) {
+                    String applyMemberJson = bizCompetitionApply.getApplyMemberJson();
+                    // 个人
+                    if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(modelTypeId)) {
+                        incMemberNum += 1L;
+                        if (CollectionUtil.isNotEmpty(sysUserAvatarVos) && sysUserAvatarVos.size()<5) {
+                            BizSysUserVo sysUserVo = JsonUtils.parseObject(applyMemberJson, BizSysUserVo.class);
+                            SysUserAvatarVo sysUserAvatarVo = BeanUtil.copyProperties(sysUserVo, SysUserAvatarVo.class);
+                            sysUserAvatarVos.add(sysUserAvatarVo);
 
-                Long modelTypeId = competitionInfo.getModelTypeId();
-                // 个人
-                if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(modelTypeId)) {
-                    comUpdate.setApplyPassMemberNum(comUpdate.getApplyPassMemberNum()==null?1:comUpdate.getApplyPassMemberNum()+1L);
-                    BizSysUserVo sysUserVo = JsonUtils.parseObject(applyMemberJson, BizSysUserVo.class);
-                    SysUserAvatarVo sysUserAvatarVo = BeanUtil.copyProperties(sysUserVo, SysUserAvatarVo.class);
-                    if (CollectionUtil.isNotEmpty(sysUserAvatarVos) && sysUserAvatarVos.size()<5) {
-                        sysUserAvatarVos.add(sysUserAvatarVo);
-                        comUpdate.setApplyPassMemberAvatar(JsonUtils.toJsonString(sysUserAvatarVos));
+                        }
+                    } // 队伍
+                    else if(CompetitionModelTypeEnum.TEAM.getCode().equals(modelTypeId)) {
+                        incTeamNum += 1L;
+                        List<BizSysUserVo> sysUserVos = JsonUtils.parseArray(applyMemberJson, BizSysUserVo.class);
+                        incMemberNum += sysUserVos.size();
+                        List<SysUserAvatarVo> sysUserAvatarList = BeanUtil.copyToList(sysUserVos, SysUserAvatarVo.class);
+                        if (CollectionUtil.isNotEmpty(sysUserAvatarVos) && sysUserAvatarVos.size()<5) {
+                            int remainNum = 5-sysUserAvatarVos.size();
+                            List<SysUserAvatarVo> avatarVoList = sysUserAvatarList.subList(0, remainNum);
+                            sysUserAvatarVos.addAll(avatarVoList);
+                        }
                     }
                 }
-                // 队伍
-                else if(CompetitionModelTypeEnum.TEAM.getCode().equals(modelTypeId)) {
-                    comUpdate.setApplyPassMemberNum(comUpdate.getApplyPassTeamNum()==null?1:comUpdate.getApplyPassTeamNum()+1L);
-                    List<BizSysUserVo> sysUserVos = JsonUtils.parseArray(applyMemberJson, BizSysUserVo.class);
-                    comUpdate.setApplyPassMemberNum(comUpdate.getApplyPassTeamNum()==null?sysUserVos.size():comUpdate.getApplyPassTeamNum()+sysUserVos.size());
-                    List<SysUserAvatarVo> sysUserAvatarList = BeanUtil.copyToList(sysUserVos, SysUserAvatarVo.class);
-                    if (CollectionUtil.isNotEmpty(sysUserAvatarVos) && sysUserAvatarVos.size()<5) {
-                        int remainNum = 5-sysUserAvatarVos.size();
-                        List<SysUserAvatarVo> avatarVoList = sysUserAvatarList.subList(0, remainNum);
-                        sysUserAvatarVos.addAll(avatarVoList);
-                        comUpdate.setApplyPassMemberAvatar(JsonUtils.toJsonString(sysUserAvatarVos));
-                    }
-                }
+                comUpdate.setApplyPassMemberAvatar(JsonUtils.toJsonString(sysUserAvatarVos));
+                comUpdate.setApplyTeamNum(competitionInfo.getApplyTeamNum() == null ? incTeamNum : competitionInfo.getApplyTeamNum() + incTeamNum);
+                comUpdate.setApplyPassMemberNum(competitionInfo.getApplyPassMemberNum() == null ? incMemberNum : competitionInfo.getApplyPassMemberNum() + incMemberNum);
                 bizCompetitionInfoMapper.updateById(comUpdate);
             }
+
         });
     }
 

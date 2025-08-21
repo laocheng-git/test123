@@ -11,8 +11,8 @@ import lombok.Getter;
 @Getter
 public enum ApiCompetitionOrderTypeEnum {
 
-    PUBLISH_TIME(1L, "发布时间"),
-    HOT(2L, "热门");
+    PUBLISH_TIME(0L, "发布时间"),
+    HOT(1L, "热门");
 
     private final Long code;
     private final String desc;
