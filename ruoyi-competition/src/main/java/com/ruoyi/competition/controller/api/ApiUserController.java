@@ -98,7 +98,7 @@ public class ApiUserController extends BaseController {
      * @return
      */
     @PostMapping("/submitTeamModel")
-    public R<Void> submitTeamModel(@RequestBody ApiUserReqBo.SubmitTeamModelBo bo) {
+    public R<Void> submitTeamModel(@Validated @RequestBody ApiUserReqBo.SubmitTeamModelBo bo) {
         return toAjax(bizCompetitionModelService.submitTeamModel(bo));
     }
 
@@ -108,7 +108,7 @@ public class ApiUserController extends BaseController {
      * @return
      */
     @PostMapping("/submitPersonalModel")
-    public R<Void> submitPersonalModel(@RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) {
+    public R<Void> submitPersonalModel(@Validated @RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) {
         return toAjax(bizCompetitionModelService.submitPersonalModel(bo));
     }
 

@@ -9,15 +9,15 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.competition.mapper.BizCompetitionResultMapper;
 import com.ruoyi.competition.domain.BizCompetitionResult;
+import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionResultBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionResultVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CompetitionModelTypeEnum;
+import com.ruoyi.competition.mapper.BizCompetitionResultMapper;
+import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionResultService;
+import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import com.ruoyi.competition.service.IProxyCompetitionApi;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +41,8 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
     private final BizCompetitionResultMapper baseMapper;
     private final SysUserMapper sysUserMapper;
     private final IProxyCompetitionApi proxyCompetitionApi;
+    private final IBizCompetitionTeamService bizCompetitionTeamService;
+    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
 
     /**
      * 查询赛事公布结果
@@ -141,7 +143,17 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
         }
         List<BizCompetitionResultVo> bizCompetitionResultVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId));
         List<BizCompetitionTeamResultVo> resultVoList = bizCompetitionResultVos.stream().map(item -> {
+            // todo: 需要存库 取json串数据
             BizCompetitionTeamResultVo resultVo = BeanUtil.copyProperties(item, BizCompetitionTeamResultVo.class);
+            Long bizId = item.getBizId();
+            BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bizId);
+            resultVo.setTeamVo(bizCompetitionTeamVo);
+
+            List<BizCompetitionTeamUser> bizCompetitionTeamUsers = bizCompetitionTeamUserMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bizId));
+            List<Long> userIdList = bizCompetitionTeamUsers.stream().map(BizCompetitionTeamUser::getUserId).collect(Collectors.toList());
+            List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+            List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
+            resultVo.setMemberList(sysUserVos);
             resultVo.setTeamId(item.getBizId());
             resultVo.setTeamName(item.getBizName());
             return resultVo;
