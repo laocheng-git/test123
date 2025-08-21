@@ -26,7 +26,7 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 主键
      */
-    @NotNull(message = "主键不能为空", groups = { EditGroup.class })
+//    @NotNull(message = "主键不能为空", groups = { EditGroup.class })
     private Long id;
 
     /**
@@ -44,61 +44,61 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 需求模板id
      */
-    @NotNull(message = "需求模板id不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "需求模板id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long demandIterateId;
 
     /**
      * 需求类型
      */
-    @NotBlank(message = "需求类型不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "需求类型不能为空", groups = { AddGroup.class, EditGroup.class })
     private String demandType;
 
     /**
      * 所属领域  H、L、K、HJJ
      */
-    @NotBlank(message = "所属领域  H、L、K、HJJ不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "所属领域  H、L、K、HJJ不能为空", groups = { AddGroup.class, EditGroup.class })
     private String belongingField;
 
     /**
      * 任务场景
      */
-    @NotBlank(message = "任务场景不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "任务场景不能为空", groups = { AddGroup.class, EditGroup.class })
     private String taskScene;
 
     /**
      * 任务方向
      */
-    @NotBlank(message = "任务方向不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "任务方向不能为空", groups = { AddGroup.class, EditGroup.class })
     private String taskDirection;
 
     /**
      * 需求名称
      */
-    @NotBlank(message = "需求名称不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "需求名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String demandName;
 
     /**
      * 技术分类  java\python\c\c++
      */
-    @NotBlank(message = "技术分类  java python c c++不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "技术分类  java python c c++不能为空", groups = { AddGroup.class, EditGroup.class })
     private String techniqueClass;
 
     /**
      * 发布范围
      */
-    @NotBlank(message = "发布范围不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "发布范围不能为空", groups = { AddGroup.class, EditGroup.class })
     private String releaseScope;
 
     /**
      * 关键词
      */
-    @NotBlank(message = "关键词不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "关键词不能为空", groups = { AddGroup.class, EditGroup.class })
     private String keyWords;
 
     /**
      * 截止时间
      */
-    @NotNull(message = "截止时间不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "截止时间不能为空", groups = { AddGroup.class, EditGroup.class })
     private Date deadline;
 
     /**
@@ -153,7 +153,7 @@ public class NeeProcedureInfoBo extends BaseEntity {
      * 需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13
      */
 //    @NotNull(message = "需求审核状态  待反馈01   待核对02   待确认03   待审批04   待下发05   开发中06   已完成10  撤销需求11  管理驳回12   审核驳回13不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long demandCheckState;
+    private List<Long> demandCheckState;
 
     /**
      * 创建时间

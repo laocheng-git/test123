@@ -180,6 +180,16 @@ public class NeeProcedureInfoVo implements Serializable {
     private Long demandCheckState;
 
     /**
+     * 关联原始需求id
+     */
+    private String integreteDemandId;
+
+    /**
+     * 评论数量
+     */
+    private Long commentNum;
+
+    /**
      * 需求状态追踪
      * */
     private List<NeeStateTracing> listStateTracing;
@@ -200,8 +210,10 @@ public class NeeProcedureInfoVo implements Serializable {
     List<BizCompetitionModelVo> listBizCompetitionModel;
 
     /**
-     * 评论数量
+     * 关联原始需求数据
      */
-    private Long commentNum;
+    List<NeeProcedureInfoVo> neeProcedureInfoVoList;
+
+
 
 }

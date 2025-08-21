@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 需求流程审批Service业务层处理
@@ -43,7 +44,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final BizCompetitionModelMapper bizCompetitionModelMapper;
 
     /**
-     * 查询需求流程审批
+     * 查询需求流程审批详情
      */
     @Override
     public NeeProcedureInfoVo queryById(Long id){
@@ -87,6 +88,22 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         if(treeList != null){
             neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
         }
+        //当前登陆人关联的原始需求数据
+        String integreteDemandId = neeProcedureInfoVo.getIntegreteDemandId();
+        if(StringUtils.isNotBlank(integreteDemandId)){//原始需求id集合
+            List<Long> result = Arrays.stream(integreteDemandId.split(","))
+                .map(Long::parseLong)  // 将每个字符串转换为 Long
+                .collect(Collectors.toList());
+            result.forEach(item ->{
+                List<NeeProcedureInfoVo> neeProcedureInfoVoList =  baseMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
+                    .eq(NeeProcedureInfo::getId, item)
+                    .eq(NeeProcedureInfo::getUserId, LoginHelper.getUserId())
+                );
+                if(!neeProcedureInfoVoList.isEmpty()){
+                    neeProcedureInfoVo.setNeeProcedureInfoVoList(neeProcedureInfoVoList);
+                }
+            });
+        }
         return neeProcedureInfoVo;
     }
 
@@ -128,7 +145,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.eq(bo.getDataSetId() != null, NeeProcedureInfo::getDataSetId, bo.getDataSetId());
         lqw.eq(StringUtils.isNotBlank(bo.getDemandDescribeText()), NeeProcedureInfo::getDemandDescribeText, bo.getDemandDescribeText());
         lqw.eq(StringUtils.isNotBlank(bo.getDemandDescribeMind()), NeeProcedureInfo::getDemandDescribeMind, bo.getDemandDescribeMind());
-        lqw.eq(bo.getDemandCheckState() != null, NeeProcedureInfo::getDemandCheckState, bo.getDemandCheckState());
+        lqw.in(bo.getDemandCheckState() != null, NeeProcedureInfo::getDemandCheckState, bo.getDemandCheckState());
         if(bo.getStartTime() != null && bo.getEntTime() != null){
             lqw.between(NeeProcedureInfo::getCreateTime , bo.getStartTime() , bo.getEntTime());
         }
@@ -162,30 +179,59 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean demandIntegration(NeeProcedureInfoBo bo) {
-        Long demandId = this.insertByBo(bo);
-        if(demandId != null){//新增需求整合后的 新需求
-            //需求整合
-            List<Long> originalDemandIds = bo.getOriginalDemandIds();
-            if(!originalDemandIds.isEmpty()){
-                originalDemandIds.forEach(item ->{
-                    //新需求 关联 原始需求
-                    NeeProcedureInfo update = baseMapper.selectById(item).setIntegreteDemandId(demandId);//需求关联id
-                    baseMapper.updateById(update);
-                    //并将原始需求状态改成“已取消”
-                    NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
-                    BeanUtils.copyProperties(update, neeProcedureInfoBo);
-                    updateByBo(neeProcedureInfoBo , DemandUpdateType.CANCEL_NEED);
-                });
+        boolean flag = true;
+        //需求id
+        Long demandId = null;
+        if(bo.getId() == null){//需求整合
+            //新增整合需求
+            demandId = this.insertByBo(bo);
+            if(demandId != null){//新增需求整合后的 新需求
+                //需求整合
+                List<Long> originalDemandIds = bo.getOriginalDemandIds();
+                String result = originalDemandIds.stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(","));
+                //新需求 关联 原始需求
+                NeeProcedureInfo update = baseMapper.selectById(demandId).setIntegreteDemandId(result);//原始需求id集合
+                baseMapper.updateById(update);
+                if(!originalDemandIds.isEmpty()){
+                    originalDemandIds.forEach(item ->{
+                        //并将原始需求状态改成“已取消”
+                        NeeProcedureInfo npi = baseMapper.selectById(item);
+                        NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
+                        BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+                        updateByBo(neeProcedureInfoBo , DemandUpdateType.CANCEL_NEED);//已取消
+                    });
+                }
+            }else{
+                throw new RuntimeException("新增整合需求异常，请联系管理员。");
             }
-            //模型遴选
-            List<Long> choseModelIds = bo.getChoseModelIds();
-            if(!choseModelIds.isEmpty()) {
-                choseModelIds.forEach(item -> {
-                    //todo 新需求 关联 匹配模型
-                });
-            }
+        }else{//非需求整合
+            //获取原始需求id
+            demandId = bo.getId();
         }
-        return true;
+        //模型遴选
+        List<Long> choseModelIds = bo.getChoseModelIds();
+        if(!choseModelIds.isEmpty()) {//模型反馈
+            choseModelIds.forEach(item -> {
+                //todo 新需求 关联 匹配模型
+
+
+            });
+            NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
+            NeeProcedureInfo npi = baseMapper.selectById(demandId);
+            BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+            neeProcedureInfoBo.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());//通过
+            flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.WAIT_CONFIRM);//模型反馈
+        }else{//需求提审
+            NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
+            NeeProcedureInfo npi = baseMapper.selectById(demandId);
+            BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+            neeProcedureInfoBo.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());//通过
+            flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.WAIT_APPROVE);//需求提审
+        }
+
+        return flag;
     }
 
     /**
@@ -201,7 +247,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CHECK.getCode());//已核对
                 break;
-            case DemandUpdateType.WAIT_CONFIRM://1.退回需求 approvalStatus：2通过   2.模型反馈 approvalStatus：1反馈驳回
+            case DemandUpdateType.WAIT_CONFIRM://1.模型反馈 approvalStatus：2通过   2. 退回需求 approvalStatus：1反馈驳回
                 if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) {
                     update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
                     // 同步状态追踪数据

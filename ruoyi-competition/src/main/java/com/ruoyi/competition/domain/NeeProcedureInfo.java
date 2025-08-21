@@ -134,9 +134,9 @@ public class NeeProcedureInfo extends BaseEntity {
     private Long commentNum;
 
     /**
-     * 整合后的新需求id
+     * 关联原始需求id
      */
-    private Long integreteDemandId;
+    private String integreteDemandId;
 
     /**
      * 删除标识
