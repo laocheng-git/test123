@@ -32,10 +32,20 @@ public class BizCompetitionTeamApplyVo implements Serializable {
     private Long teamId;
 
     /**
+     * 团队名称
+     */
+    private String teamName;
+
+    /**
      * 申请人ID
      */
     @ExcelProperty(value = "申请人ID")
     private Long userId;
+
+    /**
+     * 申请人名称
+     */
+    private String userName;
 
     /**
      * 状态 0待审核 1通过 2驳回

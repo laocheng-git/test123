@@ -276,6 +276,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         BizCompetitionTeamApply addBo = new BizCompetitionTeamApply();
         addBo.setTeamId(teamId);
+        addBo.setTeamName(bizCompetitionTeamVo.getTeamName());
         addBo.setApplyTime(new Date());
         addBo.setUserId(LoginHelper.getUserId());
         addBo.setCreateBy(LoginHelper.getUsername());
@@ -309,12 +310,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             throw new RuntimeException("团队存在关联比赛,不允许解散队伍");
         }
 
-        BizCompetitionTeam updateBo = new BizCompetitionTeam();
-        updateBo.setId(dismissBo.getTeamId());
-        updateBo.setDelFlag(DelFlagEnum.DELETED.getCode());
-        updateBo.setUpdateBy(LoginHelper.getUsername());
-        updateBo.setUpdateTime(new Date());
-        baseMapper.updateById(updateBo);
+        baseMapper.deleteById(dismissBo.getTeamId());
 
 
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, dismissBo.getTeamId()));
@@ -456,27 +452,42 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }
+
+
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
             throw new RuntimeException("没有权限移交队长");
         }
-        if(bo.getUserId().equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("不能移交队长给自己");
+
+        BizCompetitionTeamUser competitionTeamUser = bizCompetitionTeamUserMapper.selectById(bo.getUserId());
+        if (competitionTeamUser == null) {
+            throw new RuntimeException("用户不存在");
+        }
+        if (!competitionTeamUser.getTeamId().equals(bo.getTeamId())) {
+            throw new RuntimeException("用户并不在该队伍");
         }
 
-        Long userId = bo.getUserId();
-        SysUser sysUser = sysUserMapper.selectById(userId);
+
+        if (competitionTeamUser == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        if(competitionTeamUser.getUserId().equals(LoginHelper.getUserId())) {
+            throw new RuntimeException("不能移交队长给自己");
+        }
+        SysUser sysUser = sysUserMapper.selectById(competitionTeamUser.getUserId());
         if (sysUser == null) {
             throw new RuntimeException("用户不存在");
         }
 
-        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVos = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVos = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
+            .eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
         if (CollectionUtil.isEmpty(bizCompetitionTeamUserVos)) {
             throw new RuntimeException("队伍没有队员");
         }
-        List<Long> collect = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
+      /*  List<Long> collect = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
         if (!collect.contains(bo.getUserId())) {
             throw new RuntimeException("该用户不是该队伍的队员");
-        }
+        }*/
 
         boolean checkFlag = this.validateRelateCompetition(bo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(),  true);
         if (!checkFlag) {
@@ -485,14 +496,15 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
         bizCompetitionTeam.setId(bo.getTeamId());
-        bizCompetitionTeam.setLeaderUserId(bo.getUserId());
+        bizCompetitionTeam.setLeaderUserId(competitionTeamUser.getUserId());
         bizCompetitionTeam.setLeaderUserName(sysUser.getUserName());
         bizCompetitionTeam.setUpdateTime(new Date());
         bizCompetitionTeam.setUpdateBy(LoginHelper.getUsername());
         baseMapper.updateById(bizCompetitionTeam);
 
 
-        BizCompetitionTeamUserVo bizCompetitionTeamUserVo = bizCompetitionTeamUserVos.stream().filter(item -> item.getUserId().equals(LoginHelper.getUserId())).findFirst().orElse(null);
+        BizCompetitionTeamUserVo bizCompetitionTeamUserVo = bizCompetitionTeamUserVos.stream()
+            .filter(item -> item.getUserId().equals(LoginHelper.getUserId())).findFirst().orElse(null);
         if (bizCompetitionTeamUserVo != null) {
             BizCompetitionTeamUser bizCompetitionTeamUser = new BizCompetitionTeamUser();
             bizCompetitionTeamUser.setId(bizCompetitionTeamUserVo.getId());
@@ -502,7 +514,8 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             bizCompetitionTeamUserMapper.updateById(bizCompetitionTeamUser);
         }
 
-        BizCompetitionTeamUserVo bizCompetitionTeamUserVo2 = bizCompetitionTeamUserVos.stream().filter(item -> item.getUserId().equals(bo.getUserId())).findFirst().orElse(null);
+        BizCompetitionTeamUserVo bizCompetitionTeamUserVo2 = bizCompetitionTeamUserVos.stream()
+                .filter(item -> item.getId().equals(bo.getUserId())).findFirst().orElse(null);
         if (bizCompetitionTeamUserVo2 != null) {
             BizCompetitionTeamUser bizCompetitionTeamUser = new BizCompetitionTeamUser();
             bizCompetitionTeamUser.setId(bizCompetitionTeamUserVo.getId());
@@ -514,7 +527,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         String messageContent = "%s成为%s队伍的队长";
         messageContent = String.format(messageContent, sysUser.getUserName(), bizCompetitionTeamVo.getTeamName());
-        remindMessageService.addRemind(CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队长移交通知", messageContent, userId);
+        remindMessageService.addRemind(CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队长移交通知", messageContent, competitionTeamUser.getUserId());
 
         return true;
     }

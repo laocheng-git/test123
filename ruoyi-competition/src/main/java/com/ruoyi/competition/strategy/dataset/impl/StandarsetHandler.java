@@ -10,7 +10,7 @@ import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionDatasetInfoMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.strategy.dataset.AbstractDatasetHandler;
 import com.ruoyi.system.domain.vo.SysOssVo;
 import com.ruoyi.system.mapper.SysOssMapper;
@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Arrays;
 import java.util.Date;
 
@@ -26,7 +27,7 @@ import java.util.Date;
 @Component("standarsetHandler")
 public class StandarsetHandler  extends AbstractDatasetHandler {
 
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final CompetitionInfoRepository competitionInfoRepository;
     private final BizCompetitionDatasetInfoMapper baseMapper;
     private final SysOssMapper sysOssMapper;
     @Override
@@ -37,7 +38,7 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
     @Override
     public Boolean insertData(BizCompetitionDatasetInfoBo bo) {
         Long competitionId = bo.getCompetitionId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -101,7 +102,7 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
         }
 
         Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -131,7 +132,7 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
         applyUpdate.setUploadTime(new Date());
         baseMapper.updateById(applyUpdate);
 
-       return bizCompetitionInfoMapper.updateById(new BizCompetitionInfo().setId(bizCompetitionDatasetInfoVo.getCompetitionId())
+       return competitionInfoRepository.updateById(new BizCompetitionInfo().setId(bizCompetitionDatasetInfoVo.getCompetitionId())
                 .setStandardOssVersion(bizCompetitionDatasetInfoVo.getVersion())
             )>0;
     }

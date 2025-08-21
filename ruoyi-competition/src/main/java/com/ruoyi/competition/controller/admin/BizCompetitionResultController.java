@@ -12,7 +12,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizCompetitionResultBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionResultVo;
-import com.ruoyi.competition.controller.service.IBizCompetitionResultService;
+import com.ruoyi.competition.service.IBizCompetitionResultService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

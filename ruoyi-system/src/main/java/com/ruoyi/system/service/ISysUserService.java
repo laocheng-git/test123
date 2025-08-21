@@ -65,6 +65,7 @@ public interface ISysUserService {
      * @return 用户对象信息
      */
     SysUser selectUserById(Long userId);
+    SysUser selectById(Long userId);
     SysUser selectUserDetailById(Long userId);
 
     /**
@@ -219,4 +220,6 @@ public interface ISysUserService {
     Map<String, Object> getUserData(Long userId);
 
     BizSysUserVo getUserByAccount(String account, boolean containSelfFlag);
+
+    List<SysUser> selectUserListByIds(List<Long> userIdList);
 }

@@ -238,10 +238,6 @@ public class BizCompetitionInfoVo implements Serializable {
     private Long collectNum;
 
     /**
-     * 报名参赛团队数
-     */
-    private Long applyTeamNum;
-    /**
      * 评论数量
      */
     private Long commentNum;
@@ -280,10 +276,6 @@ public class BizCompetitionInfoVo implements Serializable {
      * 点赞人数
      */
     private Long likeNum;
-    /**
-     * 报名团队成员数量
-     */
-    private Long applyTeamUserNum;
     /**
      * 数据集版本
      */
@@ -389,4 +381,14 @@ public class BizCompetitionInfoVo implements Serializable {
      * 是否展示模型成绩
      */
     public Boolean showModelScoreButton = false;
+
+    /**
+     * 队伍ID
+     */
+    private Long teamId;
+
+    /**
+     * 队伍名称
+     */
+    private String teamName;
 }

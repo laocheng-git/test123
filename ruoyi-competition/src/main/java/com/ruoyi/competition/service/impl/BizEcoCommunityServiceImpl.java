@@ -21,6 +21,7 @@ import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.EcoBizTypeEnum;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
+import com.ruoyi.competition.service.IProxyCompetitionApi;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,10 +46,10 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
 
     private final BizEcoCommunityMapper baseMapper;
     private final SysUserMapper sysUserMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCommentLikeMapper bizCommentLikeMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
+    private final IProxyCompetitionApi proxyCompetitionApi;
 
     /**
      * 查询生态社区
@@ -78,7 +79,6 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     }
 
     private LambdaQueryWrapper<BizEcoCommunity> buildQueryWrapper(BizEcoCommunityBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizEcoCommunity> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getBizId() != null, BizEcoCommunity::getBizId, bo.getBizId());
         lqw.eq(bo.getBizType() != null, BizEcoCommunity::getBizType, bo.getBizType());
@@ -248,28 +248,26 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
 
         validateCommentData(bo);
         // 异步处理评论添加逻辑
-        ForkJoinPool.commonPool().submit(() -> {
-            try {
+        try {
+            ForkJoinPool.commonPool().submit(() -> {
                 if(bo.getCompetitionId() != null){//赛事
                     ApiCommentReqBo.AddCommentBo add = BeanUtil.copyProperties(bo, ApiCommentReqBo.AddCommentBo.class);
                     doAddComment(add, loginUser);
                 }else{
                     throw new RuntimeException("评论关联ID异常，请联系管理员");
                 }
+            }).get();
+        } catch (Exception e) {
+            log.error("异步添加评论失败, competitionId: {}, parentId: {}", bo.getCompetitionId(), bo.getParentId(), e);
+        }
 
-            } catch (Exception e) {
-                log.error("异步添加评论失败, competitionId: {}, parentId: {}", bo.getCompetitionId(), bo.getParentId(), e);
-            }
-        });
-
-        // 立即返回成功响应
         return true;
     }
 
     private void validateCommentData(ApiCommentReqBo.AddCompetitionCommentBo bo) {
         Long competitionId = bo.getCompetitionId();
         Long parentId = bo.getParentId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -330,7 +328,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     private void doAddComment(ApiCommentReqBo.AddCommentBo bo,LoginUser loginUser) {
         Long competitionId = bo.getCompetitionId();
         Long parentId = bo.getParentId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(competitionId);
         BizEcoCommunityVo parentEcoCommunityVo = new BizEcoCommunityVo();
         List<BizEcoCommunity> childList = new ArrayList<>();
         if (parentId != null) {
@@ -428,7 +426,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
                 BizCompetitionInfo comUpdate = new BizCompetitionInfo();
                 comUpdate.setId(competitionId);
                 comUpdate.setCommentNum(commentNum == null ? 0 : commentNum + 1L);
-                bizCompetitionInfoMapper.updateById(comUpdate);
+                proxyCompetitionApi.updateById(comUpdate);
             } catch (Exception e) {
                 // 记录日志或进行其他错误处理
                 log.error("异步更新评论数失败", e);
@@ -454,7 +452,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     @Override
     public Boolean collectComment(ApiCommentReqBo.CollectCommentBo bo) {
         Long competitionId = bo.getCompetitionId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -501,7 +499,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     @Override
     public Boolean likeComment(ApiCommentReqBo.LikeCommentBo bo) {
         Long competitionId = bo.getCompetitionId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -571,7 +569,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             throw new RuntimeException("只能取消自己的点赞");
         }
 
-        int result = bizCommentLikeMapper.deleteById(bo.getId());
+        bizCommentLikeMapper.deleteById(bo.getId());
 
         BizEcoCommunity bizEcoCommunity = new BizEcoCommunity();
         bizEcoCommunity.setId(bizEcoCommunityVo.getId());
@@ -579,5 +577,10 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
         bizEcoCommunity.setUpdateTime(new Date());
         bizEcoCommunity.setUpdateBy(LoginHelper.getUsername());
         return baseMapper.updateById(bizEcoCommunity)>0;
+    }
+
+    @Override
+    public List<BizEcoCommunityVo> selectVoList(LambdaQueryWrapper<BizEcoCommunity> lqw) {
+        return baseMapper.selectVoList(lqw);
     }
 }

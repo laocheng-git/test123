@@ -21,9 +21,15 @@ import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
-import com.ruoyi.competition.mapper.*;
+import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
+import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
+import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
+import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
-import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.competition.service.IProxyCompetitionApi;
+import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.service.ISysOssService;
+import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -43,11 +49,12 @@ import java.util.stream.Collectors;
 public class BizCompetitionModelServiceImpl implements IBizCompetitionModelService {
 
     private final BizCompetitionModelMapper baseMapper;
-    private final SysUserMapper sysUserMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final ISysOssService sysOssService;
+    private final ISysUserService userService;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
+    private final IProxyCompetitionApi proxyCompetitionApi;
 
     /**
      * 查询模型
@@ -167,7 +174,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         // todo: 提交到第三方
 
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
@@ -176,7 +183,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("赛事未通过审核");
         }
 
-        if (!CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
             throw new RuntimeException("非赛事提交时间段");
         }
 
@@ -201,6 +208,18 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("只有队长可以提交");
         }
 
+        Long runFileUrlId = bo.getRunFileUrlId();
+        SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
+        if (runFileOss == null) {
+            throw new RuntimeException("模型运行文件信息不存在");
+        }
+
+        Long sourceFileUrlId = bo.getSourceFileUrlId();
+        SysOssVo sourceFileOss = sysOssService.getById(sourceFileUrlId);
+        if (sourceFileOss == null) {
+            throw new RuntimeException("模型源代码文件信息不存在");
+        }
+
         TeamInfoVO teamInfoVO = new TeamInfoVO();
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
@@ -208,15 +227,26 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("队伍成员不存在");
         }
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
-        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+        List<SysUser> sysUsers = userService.selectUserListByIds(userIdList);
         List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
         teamInfoVO.setTeamMemberList(sysUserVos);
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
+
         model.setBizId(bo.getTeamId());
-        model.setRunFileUrl(bo.getRunFileUrl());
-        model.setSourceFileUrl(bo.getSourceFileUrl());
+
+        model.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
+        model.setRunFileId(runFileUrlId);
+        model.setRunFileName(runFileOss.getOriginalName());
+        model.setRunFileUrl(runFileOss.getUrl());
+        model.setSourceFileId(sourceFileUrlId);
+        model.setSourceFileName(sourceFileOss.getOriginalName());
+        model.setSourceFileUrl(sourceFileOss.getUrl());
+        model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
+        model.setBizName(bizCompetitionTeamVo.getTeamName());
+
         model.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
+
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -229,7 +259,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Override
     public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
@@ -238,9 +268,11 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("赛事未通过审核");
         }
 
-        if (!CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
             throw new RuntimeException("非赛事提交时间段");
         }
+
+        // todo: 校验报名时间
 
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
             .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
@@ -255,17 +287,39 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         }
 
         Long userId = LoginHelper.getUserId();
-        SysUser sysUser = sysUserMapper.selectById(userId);
+        SysUser sysUser = userService.selectById(userId);
         if (sysUser == null) {
             throw new RuntimeException("用户不存在");
         }
+
+        Long runFileUrlId = bo.getRunFileUrlId();
+        SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
+        if (runFileOss == null) {
+            throw new RuntimeException("模型运行文件信息不存在");
+        }
+
+        Long sourceFileUrlId = bo.getSourceFileUrlId();
+        SysOssVo sourceFileOss = sysOssService.getById(sourceFileUrlId);
+        if (sourceFileOss == null) {
+            throw new RuntimeException("模型源代码文件信息不存在");
+        }
+
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
 
         BizCompetitionModel model = new BizCompetitionModel();
         model.setCompetitionId(bo.getCompetitionId());
         model.setBizId(LoginHelper.getUserId());
-        model.setRunFileUrl(bo.getRunFileUrl());
-        model.setSourceFileUrl(bo.getSourceFileUrl());
+
+        model.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
+        model.setRunFileId(runFileUrlId);
+        model.setRunFileName(runFileOss.getOriginalName());
+        model.setRunFileUrl(runFileOss.getUrl());
+        model.setSourceFileId(sourceFileUrlId);
+        model.setSourceFileName(sourceFileOss.getOriginalName());
+        model.setSourceFileUrl(sourceFileOss.getUrl());
+        model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
+        model.setBizName(LoginHelper.getUsername());
+
         model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
@@ -315,7 +369,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Override
     public List<CompetitionTeamHighScoreModelVo> getTeamHighScoreList(TeamHighScoreModelReqBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }
@@ -356,7 +410,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Override
     public List<CompetitionPersonalHighScoreModelVo> getPersonalHighScoreList(PersonalHighScoreModelReqBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
         }

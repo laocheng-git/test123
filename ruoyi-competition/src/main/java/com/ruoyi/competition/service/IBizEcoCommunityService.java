@@ -1,7 +1,9 @@
 package com.ruoyi.competition.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizEcoCommunityBo;
 import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
 import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
@@ -62,4 +64,6 @@ public interface IBizEcoCommunityService {
     Boolean cancelCollectComment(ApiCommentReqBo.CancelCollectCommentBo bo);
 
     Boolean cancelLikeComment(ApiCommentReqBo.CancelLikeCommentBo bo);
+
+    List<BizEcoCommunityVo> selectVoList(LambdaQueryWrapper<BizEcoCommunity> lqw);
 }

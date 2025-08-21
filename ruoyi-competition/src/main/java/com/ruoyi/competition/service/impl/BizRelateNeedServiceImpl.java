@@ -10,8 +10,8 @@ import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.enums.DemandTypeEnum;
 import com.ruoyi.competition.enums.NeedStatusEnum;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
+import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.IBizRelateNeedService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
 
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final CompetitionInfoRepository competitionInfoRepository;
 
 
     @Override
@@ -46,7 +46,7 @@ public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
         }
 
         List<Long> needIdList = neeProcedureInfoVos.stream().map(NeeProcedureInfoVo::getId).collect(Collectors.toList());
-        List<BizCompetitionInfoVo> bizCompetitionInfoVos = bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>().in(BizCompetitionInfo::getNeedId, needIdList)
+        List<BizCompetitionInfoVo> bizCompetitionInfoVos = competitionInfoRepository.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>().in(BizCompetitionInfo::getNeedId, needIdList)
             .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
                 CompetitionStatusEnum.PASS.getCode(),
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),

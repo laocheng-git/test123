@@ -1,4 +1,4 @@
-package com.ruoyi.competition.controller.service;
+package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;

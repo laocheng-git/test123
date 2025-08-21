@@ -24,10 +24,9 @@ import com.ruoyi.competition.enums.CompetitionBizTypeEnum;
 import com.ruoyi.competition.enums.CompetitionModelTypeEnum;
 import com.ruoyi.competition.enums.CompetitionRemindModuleEnum;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
 import com.ruoyi.competition.service.IBizRemindMessageService;
-import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,8 +46,7 @@ import java.util.stream.Collectors;
 public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyService {
 
     private final BizCompetitionApplyMapper baseMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
-    private final SysUserMapper sysUserMapper;
+    private final CompetitionInfoRepository competitionInfoRepository;
     private final IBizRemindMessageService remindMessageService;
 
     /**
@@ -127,6 +125,8 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         lqw.like(StringUtils.isNotBlank(bo.getBizName()), BizCompetitionApply::getBizName, bo.getBizName());
         lqw.like(StringUtils.isNotBlank(bo.getCompetitionName()), BizCompetitionApply::getCompetitionName, bo.getCompetitionName());
         lqw.eq(bo.getCompetitionTypeId() != null, BizCompetitionApply::getCompetitionTypeId, bo.getCompetitionTypeId());
+
+        lqw.orderByDesc(BizCompetitionApply::getCreateTime);
         return lqw;
     }
 
@@ -223,7 +223,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
 
             for (Map.Entry<Long, List<BizCompetitionApplyVo>> entry : map.entrySet()) {
                 Long key = entry.getKey();
-                BizCompetitionInfo competitionInfo = bizCompetitionInfoMapper.selectById(key);
+                BizCompetitionInfo competitionInfo = competitionInfoRepository.selectById(key);
                 Long modelTypeId = competitionInfo.getModelTypeId();
                 String applyPassMemberAvatar = competitionInfo.getApplyPassMemberAvatar();
                 List<SysUserAvatarVo> sysUserAvatarVos = new ArrayList<>();
@@ -262,7 +262,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
                 comUpdate.setApplyPassMemberAvatar(JsonUtils.toJsonString(sysUserAvatarVos));
                 comUpdate.setApplyTeamNum(competitionInfo.getApplyTeamNum() == null ? incTeamNum : competitionInfo.getApplyTeamNum() + incTeamNum);
                 comUpdate.setApplyPassMemberNum(competitionInfo.getApplyPassMemberNum() == null ? incMemberNum : competitionInfo.getApplyPassMemberNum() + incMemberNum);
-                bizCompetitionInfoMapper.updateById(comUpdate);
+                competitionInfoRepository.updateById(comUpdate);
             }
 
         });

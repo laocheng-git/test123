@@ -18,9 +18,9 @@ import com.ruoyi.competition.domain.vo.BizNewsVo;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.NewsStatusEnum;
 import com.ruoyi.competition.enums.PublishScopeEnum;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
 import com.ruoyi.competition.mapper.BizNewsMapper;
 import com.ruoyi.competition.service.IBizNewsService;
+import com.ruoyi.competition.service.IProxyCompetitionApi;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,7 +42,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
 
     private final BizNewsMapper baseMapper;
     private final SysUserMapper sysUserMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final IProxyCompetitionApi proxyCompetitionApi;
 
 
     /**
@@ -101,7 +101,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
         add.setCreateBy(loginUser.getUsername());
         add.setCreateTime(new Date());
 
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(bo.getBelongCompetitionId());
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getBelongCompetitionId());
         if (bizCompetitionInfoVo==null) {
             throw new RuntimeException("赛事信息不存在");
         }

@@ -176,6 +176,11 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     @Override
+    public SysUser selectById(Long userId) {
+        return baseMapper.selectById(userId);
+    }
+
+    @Override
     public SysUser selectUserDetailById(Long userId) {
         return baseMapper.selectById(userId);
     }
@@ -570,5 +575,10 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
             return null;
         }
         return BeanUtil.toBean(sysUser, BizSysUserVo.class);
+    }
+
+    @Override
+    public List<SysUser> selectUserListByIds(List<Long> userIdList) {
+        return baseMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
     }
 }

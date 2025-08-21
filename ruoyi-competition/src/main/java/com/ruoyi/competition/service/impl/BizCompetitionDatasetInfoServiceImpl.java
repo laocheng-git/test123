@@ -15,7 +15,7 @@ import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
 import com.ruoyi.competition.mapper.BizCompetitionDatasetInfoMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
+import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.IBizCompetitionDatasetInfoService;
 import com.ruoyi.competition.strategy.dataset.DatasetHandler;
 import com.ruoyi.competition.strategy.dataset.DatasetHandlerHolder;
@@ -37,7 +37,7 @@ import java.util.List;
 public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionDatasetInfoService {
 
     private final BizCompetitionDatasetInfoMapper baseMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final CompetitionInfoRepository competitionInfoRepository;
 
     /**
      * 查询赛事数据集维护
@@ -138,7 +138,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         }
 
         Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -159,7 +159,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     @Override
     public Boolean batchInsert(CompetitionDatasetInfoBatchAddBo batchAddBo) {
         Long competitionId = batchAddBo.getCompetitionId();
-        BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoMapper.selectVoById(competitionId);
+        BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }

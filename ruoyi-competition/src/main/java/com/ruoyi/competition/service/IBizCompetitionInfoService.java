@@ -94,4 +94,6 @@ public interface IBizCompetitionInfoService {
     List<BizCompetitionInfo> getBatchCompetitionIdList();
 
     TableDataInfo<BizCompetitionInfoVo> relatedApiCompetitionPage(PageQuery pageQuery);
+
+    Boolean updateById(BizCompetitionInfo update);
 }

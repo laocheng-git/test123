@@ -17,9 +17,8 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
-import com.ruoyi.competition.mapper.BizCompetitionInfoMapper;
-import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
+import com.ruoyi.competition.service.IBizEcoCommunityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,8 +41,7 @@ import java.util.stream.Collectors;
 public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectService {
 
     private final BizCompetitionCollectMapper baseMapper;
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
-    private final BizEcoCommunityMapper bizEcoCommunityMapper;
+    private final IBizEcoCommunityService bizEcoCommunityService;
 
     /**
      * 查询赛事收藏
@@ -131,11 +129,6 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
             log.info("用户没有收藏赛事");
             return Collections.emptyList();
         }
-       /* List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
-        return bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
-            .in(BizCompetitionInfo::getId, collect)
-            .orderByDesc(BizCompetitionInfo::getCreateTime)
-        );*/
         return bizCompetitionCollectVos.stream().map(item-> {
             String bizContentJson = item.getBizContentJson();
             return JsonUtils.parseObject(bizContentJson, BizCompetitionInfoVo.class);
@@ -152,7 +145,7 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
             return Collections.emptyList();
         }
         List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
-        return bizEcoCommunityMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
+        return bizEcoCommunityService.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
             .in(BizEcoCommunity::getId, collect)
             .orderByDesc(BizEcoCommunity::getCreateTime)
         );

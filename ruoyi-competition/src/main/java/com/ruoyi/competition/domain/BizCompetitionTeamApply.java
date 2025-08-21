@@ -59,4 +59,9 @@ public class BizCompetitionTeamApply extends BaseEntity {
      * 用户名
      */
     private String userName;
+
+    /**
+     * 队伍名称
+     */
+    private String teamName;
 }
