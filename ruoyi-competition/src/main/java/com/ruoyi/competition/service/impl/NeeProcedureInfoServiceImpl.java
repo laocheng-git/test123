@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.competition.config.milvus.MilvusClient;
 import com.ruoyi.competition.constant.DemandUpdateType;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
@@ -19,11 +20,14 @@ import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
 
 /**
@@ -33,6 +37,7 @@ import java.util.stream.Collectors;
  * @date 2025-08-11
  */
 @RequiredArgsConstructor
+@Slf4j
 @Service
 public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
 
@@ -42,6 +47,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionModelMapper bizCompetitionModelMapper;
+    @Autowired
+    private MilvusClient milvusClient;
 
     /**
      * 查询需求流程审批详情
@@ -108,7 +115,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     /**
-     * 查询需求流程审批列表
+     * 查询需求列表（分页）
      */
     @Override
     public TableDataInfo<NeeProcedureInfoVo> queryPageList(NeeProcedureInfoBo bo, PageQuery pageQuery) {
@@ -118,12 +125,59 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     /**
-     * 查询需求流程审批列表
+     * 查询需求列表
      */
     @Override
     public List<NeeProcedureInfoVo> queryList(NeeProcedureInfoBo bo) {
         LambdaQueryWrapper<NeeProcedureInfo> lqw = buildQueryWrapper(bo);
         return baseMapper.selectVoList(lqw);
+    }
+
+    /**
+     * 需求整合查询需求列表
+     */
+    @Override
+    public List<NeeProcedureInfoVo> integrateDemandList(NeeProcedureInfoBo bo) {
+        try{
+            LambdaQueryWrapper<NeeProcedureInfo> lqw = buildQueryWrapper(bo);
+            List<NeeProcedureInfoVo> npivList = baseMapper.selectVoList(lqw);
+            if(!npivList.isEmpty()){
+                int topKey = npivList.size();
+                //向量数据集合
+                List<MilvusOptrateVo> moList = milvusClient.search(bo.getDemandDescribeText(), topKey);
+                Map<Long, MilvusOptrateVo> moMap = moList.stream()
+                    .collect(Collectors.toMap(MilvusOptrateVo::getDemand_id, mo -> mo));
+                npivList.forEach(npiv -> {
+                    MilvusOptrateVo mo = moMap.get(npiv.getId()); // 使用 Map 快速查找
+                    if (mo != null && mo.getSimilarity() != null) {
+                        npiv.setSimilarity(String.format("%.2f%%", mo.getSimilarity() * 100));
+                    }
+                });
+                //倒序排列
+                npivList.sort((o1, o2) -> {
+                    float similarity1 = parsePercentage(o1.getSimilarity());
+                    float similarity2 = parsePercentage(o2.getSimilarity());
+                    return Float.compare(similarity2, similarity1);
+                });
+                return npivList;
+            }
+            return npivList;
+        }catch(Exception e){
+            log.error("获取需求列表数据异常，" + e);
+            throw new RuntimeException("获取需求列表数据异常，" + e);
+        }
+    }
+
+    //将百分比字符串转换为 float
+    private static float parsePercentage(String similarity) {
+        if (similarity == null || similarity.isEmpty()) {
+            return 0f;
+        }
+        try {
+            return Float.parseFloat(similarity.replace("%", "")) / 100.0f;
+        } catch (NumberFormatException e) {
+            return 0f;
+        }
     }
 
     private LambdaQueryWrapper<NeeProcedureInfo> buildQueryWrapper(NeeProcedureInfoBo bo) {
@@ -143,8 +197,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.eq(bo.getDeadline() != null, NeeProcedureInfo::getDeadline, bo.getDeadline());
         lqw.eq(bo.getDemandFileId() != null, NeeProcedureInfo::getDemandFileId, bo.getDemandFileId());
         lqw.eq(bo.getDataSetId() != null, NeeProcedureInfo::getDataSetId, bo.getDataSetId());
-        lqw.eq(StringUtils.isNotBlank(bo.getDemandDescribeText()), NeeProcedureInfo::getDemandDescribeText, bo.getDemandDescribeText());
-        lqw.eq(StringUtils.isNotBlank(bo.getDemandDescribeMind()), NeeProcedureInfo::getDemandDescribeMind, bo.getDemandDescribeMind());
         lqw.in(bo.getDemandCheckState() != null, NeeProcedureInfo::getDemandCheckState, bo.getDemandCheckState());
         if(bo.getStartTime() != null && bo.getEntTime() != null){
             lqw.between(NeeProcedureInfo::getCreateTime , bo.getStartTime() , bo.getEntTime());
@@ -167,10 +219,30 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             .setCreateTime(new Date());
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
+            //异步入库描述向量数据
+            this.addMilvusOptrate(add);
             //同步状态追踪数据
             this.syncStateTracing(add, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CREATE.getCode());//已创建
         }
         return flag?add.getId():null;
+    }
+
+    /**
+     * 异步存储描述向量数据
+     */
+    public void addMilvusOptrate(NeeProcedureInfo add) {
+        // 异步处理描述向量数据
+        ForkJoinPool.commonPool().submit(() -> {
+            try {
+                milvusClient.insertMilvus(new MilvusOptrate()
+                    .setDemand_id(add.getId())
+                    .setTitle(add.getDemandName())
+                    .setDescription(add.getDemandDescribeText()));
+
+            } catch (Exception e) {
+                log.error("异步保存描述向量数据失败。", e);
+            }
+        });
     }
 
     /**
