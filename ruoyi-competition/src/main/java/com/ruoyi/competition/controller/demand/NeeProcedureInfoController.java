@@ -39,7 +39,7 @@ public class NeeProcedureInfoController extends BaseController {
     private final INeeProcedureInfoService iNeeProcedureInfoService;
 
     /**
-     * 查询需求流程审批列表
+     * 查询需求列表（分页）
      */
     @SaCheckPermission("demand:procedureInfo:list")
     @GetMapping("/list")
@@ -48,7 +48,7 @@ public class NeeProcedureInfoController extends BaseController {
     }
 
     /**
-     * 导出需求流程审批列表
+     * 导出需求列表
      */
     @SaCheckPermission("demand:procedureInfo:export")
     @Log(title = "需求流程审批", businessType = BusinessType.EXPORT)
@@ -56,6 +56,15 @@ public class NeeProcedureInfoController extends BaseController {
     public void export(NeeProcedureInfoBo bo, HttpServletResponse response) {
         List<NeeProcedureInfoVo> list = iNeeProcedureInfoService.queryList(bo);
         ExcelUtil.exportExcel(list, "需求流程审批", NeeProcedureInfoVo.class, response);
+    }
+
+    /**
+     * 需求整合查询需求列表
+     */
+//    @SaCheckPermission("demand:procedureInfo:list")
+    @GetMapping("/integrateDemandList")
+    public R<List<NeeProcedureInfoVo>> integrateDemandList(NeeProcedureInfoBo bo) {
+        return R.ok(iNeeProcedureInfoService.integrateDemandList(bo));
     }
 
     /**

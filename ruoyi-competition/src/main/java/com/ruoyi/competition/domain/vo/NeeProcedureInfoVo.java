@@ -1,18 +1,12 @@
 package com.ruoyi.competition.domain.vo;
 
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.annotation.ExcelDictFormat;
-import com.ruoyi.common.convert.ExcelDictConvert;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.competition.domain.NeeStateTracing;
 import lombok.Data;
-
-import javax.validation.constraints.NotNull;
-import java.util.Date;
 
 import java.io.Serializable;
 import java.util.List;
@@ -214,6 +208,10 @@ public class NeeProcedureInfoVo implements Serializable {
      */
     List<NeeProcedureInfoVo> neeProcedureInfoVoList;
 
+    /**
+     * 需求相似度
+     */
+    private String similarity;
 
 
 }

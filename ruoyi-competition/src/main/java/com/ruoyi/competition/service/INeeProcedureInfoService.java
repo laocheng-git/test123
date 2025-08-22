@@ -33,6 +33,11 @@ public interface INeeProcedureInfoService {
     List<NeeProcedureInfoVo> queryList(NeeProcedureInfoBo bo);
 
     /**
+     * 需求整合查询需求列表
+     */
+    List<NeeProcedureInfoVo> integrateDemandList(NeeProcedureInfoBo bo);
+
+    /**
      * 新增需求流程审批
      */
     Long insertByBo(NeeProcedureInfoBo bo);
