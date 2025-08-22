@@ -5,11 +5,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.enums.*;
-import com.ruoyi.competition.mapper.*;
-import com.ruoyi.competition.service.IBizRemindMessageService;
+import com.ruoyi.competition.event.LogEvent;
+import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
+import com.ruoyi.competition.mapper.BizCompetitionStatusLogMapper;
+import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
+import com.ruoyi.competition.mapper.NeeStateTracingMapper;
+import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -18,6 +23,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 同步赛事状态
  * @author zhangyd
  */
 @RequiredArgsConstructor
@@ -25,12 +31,12 @@ import java.util.stream.Collectors;
 @Service
 public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusService {
 
-    private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
+    private final CompetitionInfoRepository competitionInfoRepository;
     private final BizCompetitionStatusLogMapper bizCompetitionStatusLogMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
     private final NeeStateTracingMapper stateTracingMapper;
-    private final IBizRemindMessageService remindMessageService;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 同步赛事状态
@@ -56,7 +62,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                 CompetitionStatusEnum.RESULT_PUBLISHED.getCode(),
                 CompetitionStatusEnum.REGISTRATION_ENDED.getCode()
             ));
-        List<BizCompetitionInfo> bizCompetitionInfoList = bizCompetitionInfoMapper.selectList(lqw);
+        List<BizCompetitionInfo> bizCompetitionInfoList = competitionInfoRepository.selectList(lqw);
 
         // 审批通过 ——> 取消
         List<BizCompetitionInfo> passList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.PASS.getCode())).collect(Collectors.toList());
@@ -64,7 +70,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             for (BizCompetitionInfo bizCompetitionInfo : passList) {
                 if (bizCompetitionInfo.getRegistrationStartTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.CANCELED.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    competitionInfoRepository.updateById(bizCompetitionInfo);
                     // 维护赛事状态
                     this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
@@ -81,7 +87,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             for (BizCompetitionInfo bizCompetitionInfo : waitList) {
                 if (bizCompetitionInfo.getRegistrationStartTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    competitionInfoRepository.updateById(bizCompetitionInfo);
 
                     // 维护赛事状态
                     this.addLog(new BizCompetitionStatusLog()
@@ -99,7 +105,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             for (BizCompetitionInfo bizCompetitionInfo : startList) {
                 if (bizCompetitionInfo.getRegistrationEndTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.REGISTRATION_ENDED.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    competitionInfoRepository.updateById(bizCompetitionInfo);
                     // 维护赛事状态
                     this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
@@ -116,7 +122,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             for (BizCompetitionInfo bizCompetitionInfo : registrationEndedList) {
                 if (bizCompetitionInfo.getPublishResultStartTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.RESULT_PUBLISHED.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    competitionInfoRepository.updateById(bizCompetitionInfo);
                     // 维护赛事状态
                     this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
@@ -136,7 +142,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             for (BizCompetitionInfo bizCompetitionInfo : publishList) {
                 if (bizCompetitionInfo.getPublishResultEndTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.FINISH.getCode());
-                    bizCompetitionInfoMapper.updateById(bizCompetitionInfo);
+                    competitionInfoRepository.updateById(bizCompetitionInfo);
                     // 维护赛事状态
                     this.addLog(new BizCompetitionStatusLog()
                         .setCompetitionId(bizCompetitionInfo.getId())
@@ -166,7 +172,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             Long userId = bizCompetitionApply.getApplyUserId();
             String content = "%s赛事结果已公布";
             content = String.format(content, bizCompetitionInfo.getCompetitionName());
-            remindMessageService.addRemind(CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "赛事结果公布",content, userId);
+            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "赛事结果公布",content, userId, LoginHelper.getUsername()));
         }
     }
 

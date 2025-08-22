@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
@@ -91,7 +90,7 @@ public class BizRemindMessageServiceImpl implements IBizRemindMessageService {
     }
 
     @Override
-    public Boolean addRemind(Long moduleId, String title, String messageContent, Long userId) {
+    public Boolean addRemind(Long moduleId, String title, String messageContent, Long userId, String createUserName) {
         try {
             BizRemindMessage remind = new BizRemindMessage()
                 .setModuleId(moduleId)
@@ -102,8 +101,7 @@ public class BizRemindMessageServiceImpl implements IBizRemindMessageService {
                 .setMessageContent(messageContent)
                 .setUserId(userId);
 
-            LoginUser loginUser = LoginHelper.getLoginUser();
-            remind.setCreateBy(loginUser.getUsername());
+            remind.setCreateBy(createUserName);
             remind.setCreateTime(new Date());
             return baseMapper.insert(remind) > 0;
         } catch (Exception e) {

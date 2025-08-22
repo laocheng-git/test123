@@ -9,17 +9,21 @@ import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
-import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
+import com.ruoyi.competition.domain.vo.BizRemindMessageVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
+import com.ruoyi.competition.repository.RemindMessageRepository;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.competition.service.IBizCompetitionModelService;
-import com.ruoyi.competition.service.IBizRemindMessageService;
-import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.repository.SysUserRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**
@@ -32,12 +36,11 @@ import java.util.List;
 @RequestMapping("/api/user")
 public class ApiUserController extends BaseController {
 
-    private final ISysUserService userService;
+    private final SysUserRepository userRepository;
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final IBizCompetitionModelService bizCompetitionModelService;
     private final IBizCompetitionCollectService bizCompetitionCollectService;
-    private final IBizRemindMessageService bizRemindMessageService;
-
+    private final RemindMessageRepository remindMessageRepository;
 
     /**
      * 用户中心详情
@@ -46,7 +49,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/{userId}")
     public R<BizSysUserVo> getUserInfo(@PathVariable Long userId) {
-        SysUser sysUser = userService.selectUserDetailById(userId);
+        SysUser sysUser = userRepository.selectById(userId);
         if (sysUser == null) {
             return R.fail("用户不存在");
         }
@@ -61,7 +64,7 @@ public class ApiUserController extends BaseController {
     public R<BizSysUserVo> getUserByAccount(@RequestParam String account) {
         // 包含自己
         boolean containSelfFlag = false;
-        return R.ok(userService.getUserByAccount(account, containSelfFlag));
+        return R.ok(userRepository.getBizSysUserVoByAccount(account, containSelfFlag));
     }
 
 
@@ -72,14 +75,14 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/editUser")
     public R<Void> editUser(@RequestBody ApiUserReqBo.ApiUserEditBo apiUserEditBo) {
-        SysUser sysUser = userService.selectUserById(apiUserEditBo.getUserId());
+        SysUser sysUser = userRepository.selectById(apiUserEditBo.getUserId());
         if (sysUser == null) {
             return R.fail("用户不存在");
         }
 
         sysUser.setTechnicalAdvantage(apiUserEditBo.getTechnicalAdvantage());
         sysUser.setFieldAdvantage(apiUserEditBo.getFieldAdvantage());
-        return toAjax(userService.updateUser(sysUser));
+        return toAjax(userRepository.updateById(sysUser));
     }
 
 
@@ -155,7 +158,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/messageList/{readFlag}")
     public R<TableDataInfo<BizRemindMessageVo>> messageList(@PathVariable Long readFlag, PageQuery pageQuery) {
-        return R.ok(bizRemindMessageService.myMessageList(readFlag, pageQuery));
+        return R.ok(remindMessageRepository.myMessageList(readFlag, pageQuery));
     }
 
     /**
@@ -165,7 +168,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/myMessage")
     public TableDataInfo<BizRemindMessageVo> myMessageList(PageQuery pageQuery) {
-        return bizRemindMessageService.myMessageList(null, pageQuery);
+        return remindMessageRepository.myMessageList(null, pageQuery);
     }
 
     /**
@@ -173,7 +176,7 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/messageList/read")
     public R<Void> readMsg(@RequestParam Long id) {
-        return toAjax(bizRemindMessageService.readMsg(id));
+        return toAjax(remindMessageRepository.readMsg(id));
     }
 
     /**
@@ -181,6 +184,6 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/readAllMsg")
     public R<Void> readAllMsg() {
-        return toAjax(bizRemindMessageService.readAllMsg());
+        return toAjax(remindMessageRepository.readAllMsg());
     }
 }

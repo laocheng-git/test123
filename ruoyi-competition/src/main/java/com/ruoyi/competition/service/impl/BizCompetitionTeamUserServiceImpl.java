@@ -83,6 +83,11 @@ public class BizCompetitionTeamUserServiceImpl implements IBizCompetitionTeamUse
         return flag;
     }
 
+    @Override
+    public Boolean insert(BizCompetitionTeamUser add) {
+        return  baseMapper.insert(add) > 0;
+    }
+
     /**
      * 修改参赛队伍成员
      */
@@ -109,5 +114,16 @@ public class BizCompetitionTeamUserServiceImpl implements IBizCompetitionTeamUse
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    /**
+     * 根据团队id查询参赛队伍成员列表
+     *
+     * @param teamId
+     * @return
+     */
+    @Override
+    public List<BizCompetitionTeamUserVo> selectVoListByTeamId(Long teamId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId));
     }
 }

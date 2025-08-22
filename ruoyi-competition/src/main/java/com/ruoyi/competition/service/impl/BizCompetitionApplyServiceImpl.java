@@ -23,11 +23,12 @@ import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.CompetitionBizTypeEnum;
 import com.ruoyi.competition.enums.CompetitionModelTypeEnum;
 import com.ruoyi.competition.enums.CompetitionRemindModuleEnum;
+import com.ruoyi.competition.event.LogEvent;
 import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.IBizCompetitionApplyService;
-import com.ruoyi.competition.service.IBizRemindMessageService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +48,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
 
     private final BizCompetitionApplyMapper baseMapper;
     private final CompetitionInfoRepository competitionInfoRepository;
-    private final IBizRemindMessageService remindMessageService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 查询参赛报名
@@ -208,7 +209,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             for (BizCompetitionApplyVo applyVo : list) {
                 String content = "%s赛事报名审核通过";
                 content = String.format(content, applyVo.getCompetitionName());
-                remindMessageService.addRemind(CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "报名结果通知",content, applyVo.getApplyUserId());
+                eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "报名结果通知",content, applyVo.getApplyUserId(), LoginHelper.getUsername()));
             }
         }
 
@@ -299,10 +300,27 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             for (BizCompetitionApplyVo applyVo : list) {
                 String content = "%s赛事报名审核未通过";
                 content = String.format(content, applyVo.getCompetitionName());
-                remindMessageService.addRemind(CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "报名结果通知",content, applyVo.getApplyUserId());
+                eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(),
+                    "报名结果通知",content, applyVo.getApplyUserId(), LoginHelper.getUsername()));
             }
         }
 
         return result;
+    }
+
+    @Override
+    public List<BizCompetitionApply> selectListByCompetitionIdAndUserId(Long competitionId, Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
+            .eq(BizCompetitionApply::getCompetitionId, competitionId)
+            .eq(BizCompetitionApply::getBizId, userId)
+        );
+    }
+
+    @Override
+    public List<BizCompetitionApply> selectListVoByCompetitionIdAndTeamId(Long competitionId, Long teamId) {
+        return  baseMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
+            .eq(BizCompetitionApply::getCompetitionId, competitionId)
+            .eq(BizCompetitionApply::getBizId, teamId)
+        );
     }
 }

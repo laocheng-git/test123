@@ -13,6 +13,7 @@ import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
 import com.ruoyi.competition.domain.bo.CompetitionDatasetInfoBatchAddBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
+import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
 import com.ruoyi.competition.mapper.BizCompetitionDatasetInfoMapper;
 import com.ruoyi.competition.repository.CompetitionInfoRepository;
@@ -184,5 +185,28 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         );
 
         return true;
+    }
+
+    @Override
+    public BizCompetitionDatasetInfo getUseOneDataset(Long competitionId, CompetitionDataSetTypeEnum dataSetTypeEnum) {
+        BizCompetitionDatasetInfo datasetInfo = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+            .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId)
+            .eq(BizCompetitionDatasetInfo::getDataType, dataSetTypeEnum.getCode())
+            .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
+            .last("limit 1")
+        );
+        return datasetInfo;
+    }
+
+    @Override
+    public Boolean insert(BizCompetitionDatasetInfo bizCompetitionDatasetInfo) {
+        return null;
+    }
+
+    @Override
+    public List<BizCompetitionDatasetInfo> queryRelateList(Long competitionId, CompetitionDataSetTypeEnum competitionDataSetTypeEnum) {
+        return  baseMapper.selectList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+            .eq(BizCompetitionDatasetInfo::getDataType, competitionDataSetTypeEnum.getCode())
+            .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));
     }
 }

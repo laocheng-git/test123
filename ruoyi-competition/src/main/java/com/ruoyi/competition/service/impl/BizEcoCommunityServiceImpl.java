@@ -19,10 +19,13 @@ import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.CollectTypeEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.EcoBizTypeEnum;
-import com.ruoyi.competition.mapper.*;
+import com.ruoyi.competition.mapper.BizCommentLikeMapper;
+import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
+import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
+import com.ruoyi.competition.mapper.NeeProcedureInfoMapper;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.IProxyCompetitionApi;
-import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.repository.SysUserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -45,7 +48,7 @@ import java.util.stream.Collectors;
 public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
 
     private final BizEcoCommunityMapper baseMapper;
-    private final SysUserMapper sysUserMapper;
+    private final SysUserRepository userRepository;
     private final BizCommentLikeMapper bizCommentLikeMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
@@ -302,7 +305,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
                 throw new RuntimeException("暂不支持二级信息评论");
             }
         }
-        SysUser sysUser = sysUserMapper.selectById(loginUser.getUserId());
+        SysUser sysUser = userRepository.selectById(loginUser.getUserId());
         if (sysUser == null) {
             throw new RuntimeException("用户信息不存在");
         }
@@ -340,7 +343,7 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             }
         }
 
-        SysUser sysUser = sysUserMapper.selectById(loginUser.getUserId());
+        SysUser sysUser = userRepository.selectById(loginUser.getUserId());
         if (sysUser == null) {
             throw new RuntimeException("用户信息不存在");
         }

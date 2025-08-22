@@ -19,10 +19,9 @@ import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionResultService;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import com.ruoyi.competition.service.IProxyCompetitionApi;
-import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.repository.SysUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +38,7 @@ import java.util.stream.Collectors;
 public class BizCompetitionResultServiceImpl implements IBizCompetitionResultService {
 
     private final BizCompetitionResultMapper baseMapper;
-    private final SysUserMapper sysUserMapper;
+    private final SysUserRepository userRepository;
     private final IProxyCompetitionApi proxyCompetitionApi;
     private final IBizCompetitionTeamService bizCompetitionTeamService;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
@@ -151,7 +150,7 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
 
             List<BizCompetitionTeamUser> bizCompetitionTeamUsers = bizCompetitionTeamUserMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bizId));
             List<Long> userIdList = bizCompetitionTeamUsers.stream().map(BizCompetitionTeamUser::getUserId).collect(Collectors.toList());
-            List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+            List<SysUser> sysUsers = userRepository.selectUserListByIds(userIdList);
             List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
             resultVo.setMemberList(sysUserVos);
             resultVo.setTeamId(item.getBizId());
@@ -174,7 +173,7 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
         List<BizCompetitionPersonResultVo> resultVoList = bizCompetitionResultVos.stream().map(item-> {
             BizCompetitionPersonResultVo personResultVo = BeanUtil.copyProperties(item, BizCompetitionPersonResultVo.class);
             Long bizId = item.getBizId();
-            SysUser sysUser = sysUserMapper.selectById(bizId);
+            SysUser sysUser = userRepository.selectById(bizId);
             if (sysUser!=null) {
                 BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
                 personResultVo.setUserId(bizId);

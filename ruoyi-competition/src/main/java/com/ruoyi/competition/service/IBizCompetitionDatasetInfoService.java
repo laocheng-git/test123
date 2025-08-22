@@ -2,9 +2,11 @@ package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.domain.bo.BizCompetitionDatasetInfoBo;
 import com.ruoyi.competition.domain.bo.CompetitionDatasetInfoBatchAddBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
+import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
 
 import java.util.Collection;
 import java.util.List;
@@ -52,4 +54,10 @@ public interface IBizCompetitionDatasetInfoService {
     Boolean deleteById(Long id);
 
     Boolean batchInsert(CompetitionDatasetInfoBatchAddBo batchAddBo);
+
+    BizCompetitionDatasetInfo getUseOneDataset(Long competitionId, CompetitionDataSetTypeEnum dataSetType);
+
+    Boolean insert(BizCompetitionDatasetInfo bizCompetitionDatasetInfo);
+
+    List<BizCompetitionDatasetInfo> queryRelateList(Long competitionId, CompetitionDataSetTypeEnum competitionDataSetTypeEnum);
 }

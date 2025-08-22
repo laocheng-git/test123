@@ -25,11 +25,12 @@ import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.repository.CompetitionInfoRepository;
+import com.ruoyi.competition.service.IBizCompetitionDatasetInfoService;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.system.domain.SysOss;
 import com.ruoyi.system.domain.vo.SysOssVo;
-import com.ruoyi.system.mapper.SysOssMapper;
-import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.repository.SysUserRepository;
+import com.ruoyi.system.service.ISysOssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -56,9 +57,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final BizCompetitionStatusLogMapper competitionStatusLogMapper;
     private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
     private final BizCompetitionCollectMapper bizCompetitionCollectMapper;
-    private final SysOssMapper sysOssMapper;
-    private final BizCompetitionDatasetInfoMapper datasetInfoMapper;
-    private final SysUserMapper sysUserMapper;
+    private final ISysOssService sysOssService;
+    private final IBizCompetitionDatasetInfoService datasetInfoService;
+    private final SysUserRepository userRepository;
     private final BizCompetitionResultMapper bizCompetitionResultMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
 
@@ -88,18 +89,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             log.error("赛事信息不存在");
             return null;
         }
-        BizCompetitionDatasetInfo datasetInfo = datasetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
-                                        .eq(BizCompetitionDatasetInfo::getCompetitionId, id)
-                                        .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.DATASET.getCode())
-                                        .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
-                                        .last("limit 1")
-        );
-        BizCompetitionDatasetInfo standardsetInfo = datasetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
-                                    .eq(BizCompetitionDatasetInfo::getCompetitionId, id)
-                                    .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.STANDARD.getCode())
-                                    .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
-                                    .last("limit 1")
-                                );
+        BizCompetitionDatasetInfo datasetInfo = datasetInfoService.getUseOneDataset(id, CompetitionDataSetTypeEnum.DATASET);
+        BizCompetitionDatasetInfo standardsetInfo = datasetInfoService.getUseOneDataset(id, CompetitionDataSetTypeEnum.STANDARD);
         if (datasetInfo !=null) {
             bizCompetitionInfoVo.setDatasetOssUrl(datasetInfo.getOssUrl());
             bizCompetitionInfoVo.setDatasetOssName(datasetInfo.getFileName());
@@ -137,7 +128,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 throw new RuntimeException("未登录状态下只能查看公共赛事详情");
             }
         } else {
-            SysUser sysUser = sysUserMapper.selectById(userId);
+            SysUser sysUser = userRepository.selectById(userId);
             if (sysUser.getSecretLevel() == null) {
                 log.info("用户涉密级别为空，返回空");
                 return null;
@@ -259,7 +250,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         Long dataOssId = bo.getDataOssId();
         if (dataOssId != null) {
-            SysOssVo sysOssVo = sysOssMapper.selectVoById(dataOssId);
+            SysOssVo sysOssVo = sysOssService.getById(dataOssId);
             add.setDataOssName(sysOssVo!=null?sysOssVo.getOriginalName():null);
         }
 
@@ -347,7 +338,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Long demandFileId = needVo.getDemandFileId();
         bizRelateNeedVo.setFileOssId(demandFileId);
 
-        SysOssVo sysOssVo = sysOssMapper.selectVoById(demandFileId);
+        SysOssVo sysOssVo = sysOssService.getById(demandFileId);
         bizRelateNeedVo.setFileOssName(sysOssVo!=null?sysOssVo.getOriginalName():null);
         bizRelateNeedVo.setFileOssUrl(sysOssVo!=null?sysOssVo.getUrl():null);
         // 所属领域
@@ -401,7 +392,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     }
 
     private void insertDataSetData(Long competitionId, Long ossId, Long datesetType) {
-        SysOssVo sysOssVo = sysOssMapper.selectVoById(ossId);
+        SysOssVo sysOssVo = sysOssService.getById(ossId);
         BizCompetitionDatasetInfo bizCompetitionDatasetInfo = new BizCompetitionDatasetInfo()
             .setCompetitionId(competitionId)
             .setDelFlag(DelFlagEnum.NORMAL.getCode())
@@ -416,7 +407,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             .setUserId(LoginHelper.getUserId());
         bizCompetitionDatasetInfo.setCreateBy(LoginHelper.getUsername());
         bizCompetitionDatasetInfo.setCreateTime(new Date());
-        datasetInfoMapper.insert(bizCompetitionDatasetInfo);
+        datasetInfoService.insert(bizCompetitionDatasetInfo);
     }
 
     /**
@@ -600,7 +591,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             // 只能查询M级低于等于用户的M级的赛事
             lqw.eq(BizCompetitionInfo::getPublishScopeId, PublishScopeEnum.GK.getCode());
         } else {
-            sysUser = sysUserMapper.selectById(userId);
+            sysUser = userRepository.selectById(userId);
             Long secretLevel = sysUser.getSecretLevel();
             // 只能查询M级低于等于用户的M级的赛事
             lqw.le(BizCompetitionInfo::getPublishScopeId, secretLevel);
@@ -809,7 +800,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 .like(BizCompetitionApply::getApplyMemberJson, aLong).last("limit 1")
             );
             if (memberApply!=null) {
-                SysUser sysUser = sysUserMapper.selectById(aLong);
+                SysUser sysUser = userRepository.selectById(aLong);
                 throw new RuntimeException("团队成员"+sysUser.getAccount() + " : "+sysUser.getUserName()+"在队伍【"+memberApply.getBizName()+"】已报名此赛事");
             }
         }
@@ -819,7 +810,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         String applyFileUrl = null;
         Long applyFileId = bo.getApplyFileId();
         if (applyFileId != null) {
-            SysOss sysOss = sysOssMapper.selectById(applyFileId);
+            SysOss sysOss = sysOssService.getOssById(applyFileId);
             if (sysOss == null) {
                 throw new RuntimeException("报名资料不存在");
             }
@@ -829,7 +820,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         String userIdStr = userIdList.stream()
             .map(String::valueOf)
             .collect(Collectors.joining(","));
-        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+        List<SysUser> sysUsers = userRepository.selectUserListByIds(userIdList);
         List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
 
         // todo：删除旧的报名信息
@@ -876,7 +867,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId));
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
-        List<SysUser> sysUsers = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+        List<SysUser> sysUsers = userRepository.selectUserListByIds(userIdList);
         Long minValue = sysUsers.stream().map(SysUser::getSecretLevel).min(Long::compareTo).orElse(null);
         if (scopeId>minValue) {
             throw new RuntimeException("团队成员密级低于赛事要求密级,不能报名");
@@ -892,7 +883,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         if (scopeId == null || userId == null) {
             return;
         }
-        SysUser sysUser = sysUserMapper.selectById(userId);
+        SysUser sysUser = userRepository.selectById(userId);
         Long minValue = sysUser.getSecretLevel();
         if (scopeId>minValue) {
             throw new RuntimeException("密级低于赛事要求密级,不能报名");
@@ -934,7 +925,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         String applyFileUrl = null;
         Long applyFileId = bo.getApplyFileId();
         if (applyFileId != null) {
-            SysOss sysOss = sysOssMapper.selectById(applyFileId);
+            SysOss sysOss = sysOssService.getOssById(applyFileId);
             if (sysOss == null) {
                 throw new RuntimeException("报名资料不存在");
             }
@@ -942,7 +933,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             applyFileUrl = sysOss.getUrl();
         }
 
-        SysUser sysUser = sysUserMapper.selectById(LoginHelper.getUserId());
+        SysUser sysUser = userRepository.selectById(LoginHelper.getUserId());
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
         BizCompetitionApply apply = new BizCompetitionApply();
         apply.setCompetitionId(bo.getCompetitionId());
@@ -1149,21 +1140,23 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
             // 复制标准集和数据集
             Long competitionId = bo.getCompetitionId();
-            List<BizCompetitionDatasetInfo> datasetInfoList= datasetInfoMapper.selectList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
+            List<BizCompetitionDatasetInfo> datasetInfoList= datasetInfoService.queryRelateList(competitionId, CompetitionDataSetTypeEnum.DATASET);
+            List<BizCompetitionDatasetInfo> standardInfoList= datasetInfoService.queryRelateList(competitionId, CompetitionDataSetTypeEnum.STANDARD);
+           /* List<BizCompetitionDatasetInfo> datasetInfoList= datasetInfoService.queryRelateList(competitionId, CompetitionDataSetTypeEnum.DATASET)
                             .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.DATASET)
                             .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));
             List<BizCompetitionDatasetInfo> standardsetInfoList = datasetInfoMapper.selectList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
                 .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.STANDARD)
-                .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));
+                .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));*/
             for (BizCompetitionDatasetInfo item : datasetInfoList) {
                 item.setId(null);
                 item.setCompetitionId(add.getId());
-                datasetInfoMapper.insert(item);
+                datasetInfoService.insert(item);
             }
-            for (BizCompetitionDatasetInfo item : standardsetInfoList) {
+            for (BizCompetitionDatasetInfo item : standardInfoList) {
                 item.setId(null);
                 item.setCompetitionId(add.getId());
-                datasetInfoMapper.insert(item);
+                datasetInfoService.insert(item);
             }
 
             Long id = add.getId();
@@ -1196,7 +1189,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizCompetitionInfoApprovalDetailVo detailVo = new BizCompetitionInfoApprovalDetailVo();
         BeanUtil.copyProperties(bizCompetitionInfoVo,detailVo);
         Long applyUserId = detailVo.getApplyUserId();
-        SysUser sysUser = sysUserMapper.selectUserById(applyUserId);
+        SysUser sysUser = userRepository.selectById(applyUserId);
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
 
         String needJson = bizCompetitionInfoVo.getNeedJson();

@@ -2,6 +2,7 @@ package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.bo.BizCompetitionApplyBo;
 import com.ruoyi.competition.domain.bo.BizCompetitionInfoApplyApprovalBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionApplyVo;
@@ -50,4 +51,8 @@ public interface IBizCompetitionApplyService {
     Boolean approvalPass(BizCompetitionInfoApplyApprovalBo bo);
 
     Boolean approvalReject(BizCompetitionInfoApplyApprovalBo bo);
+
+    List<BizCompetitionApply> selectListByCompetitionIdAndUserId(Long competitionId, Long userId);
+
+    List<BizCompetitionApply> selectListVoByCompetitionIdAndTeamId(Long competitionId, Long teamId);
 }

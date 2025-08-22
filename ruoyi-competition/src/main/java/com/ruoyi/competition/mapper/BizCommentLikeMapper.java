@@ -3,6 +3,7 @@ package com.ruoyi.competition.mapper;
 import com.ruoyi.common.core.mapper.BaseMapperPlus;
 import com.ruoyi.competition.domain.BizCommentLike;
 import com.ruoyi.competition.domain.vo.BizCommentLikeVo;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 评论点赞Mapper接口
@@ -10,6 +11,7 @@ import com.ruoyi.competition.domain.vo.BizCommentLikeVo;
  * @author ruoyi
  * @date 2025-07-31
  */
+@Mapper
 public interface BizCommentLikeMapper extends BaseMapperPlus<BizCommentLikeMapper, BizCommentLike, BizCommentLikeVo> {
 
 }
