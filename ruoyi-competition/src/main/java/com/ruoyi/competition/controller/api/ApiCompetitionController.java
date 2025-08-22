@@ -9,12 +9,14 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
 import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
+import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.competition.service.IBizCompetitionResultService;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,9 +33,10 @@ import java.util.List;
 public class ApiCompetitionController extends BaseController {
 
     private final IBizCompetitionInfoService bizCompetitionInfoService;
-    private final ICompetitionSynStatusService competitionSynStatusService;
     private final IBizCompetitionResultService iBizCompetitionResultService;
     private final IBizCompetitionTeamService iBizCompetitionTeamService;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 赛事列表
@@ -42,7 +45,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @PostMapping("/list")
     public TableDataInfo<BizCompetitionInfoVo> list(@RequestBody ApiCompetiontionReqBo.CompetiontionInfoBo bo, PageQuery pageQuery) {
-        competitionSynStatusService.synStatus();
+        eventPublisher.publishEvent(new SynStatusEvent(this,null));
         return bizCompetitionInfoService.queryApiList(bo, pageQuery);
     }
 
@@ -52,7 +55,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @GetMapping("/detail/{id}")
     public R<BizCompetitionInfoVo> detail(@PathVariable Long id) {
-        competitionSynStatusService.synStatusById(id);
+        eventPublisher.publishEvent(new SynStatusEvent(this,id));
         BizCompetitionInfoVo bizCompetitionInfoVo = bizCompetitionInfoService.queryApiDetailById(id);
         bizCompetitionInfoService.view(id);
         return R.ok(bizCompetitionInfoVo);
@@ -66,7 +69,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @PostMapping("/teamApply")
     public R<Void> teamApply(@RequestBody @Validated ApiCompetiontionReqBo.TeamApplyBo bo) {
-        competitionSynStatusService.synStatusById(bo.getCompetitionId());
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         return toAjax(bizCompetitionInfoService.teamApply(bo));
     }
 
@@ -78,7 +81,7 @@ public class ApiCompetitionController extends BaseController {
      */
     @PostMapping("/personalApply")
     public R<Void> personalApply(@RequestBody @Validated ApiCompetiontionReqBo.PersonalApplyBo bo) {
-        competitionSynStatusService.synStatusById(bo.getCompetitionId());
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         return toAjax(bizCompetitionInfoService.personalApply(bo));
     }
 

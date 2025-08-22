@@ -14,10 +14,8 @@ import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.domain.vo.BizRemindMessageVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
+import com.ruoyi.competition.facade.CompetitionFacadeService;
 import com.ruoyi.competition.repository.RemindMessageRepository;
-import com.ruoyi.competition.service.IBizCompetitionCollectService;
-import com.ruoyi.competition.service.IBizCompetitionInfoService;
-import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.system.repository.SysUserRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -37,9 +35,7 @@ import java.util.List;
 public class ApiUserController extends BaseController {
 
     private final SysUserRepository userRepository;
-    private final IBizCompetitionInfoService bizCompetitionInfoService;
-    private final IBizCompetitionModelService bizCompetitionModelService;
-    private final IBizCompetitionCollectService bizCompetitionCollectService;
+    private final CompetitionFacadeService competitionFacadeService;
     private final RemindMessageRepository remindMessageRepository;
 
     /**
@@ -91,7 +87,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/relatedCompetitionList")
     public R<List<BizCompetitionInfoVo>> relatedCompetitionList() {
-        return R.ok(bizCompetitionInfoService.relatedCompetitionList());
+        return R.ok(competitionFacadeService.relatedCompetitionList());
     }
 
 
@@ -102,7 +98,7 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/submitTeamModel")
     public R<Void> submitTeamModel(@Validated @RequestBody ApiUserReqBo.SubmitTeamModelBo bo) {
-        return toAjax(bizCompetitionModelService.submitTeamModel(bo));
+        return toAjax(competitionFacadeService.submitTeamModel(bo));
     }
 
     /**
@@ -112,7 +108,7 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/submitPersonalModel")
     public R<Void> submitPersonalModel(@Validated @RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) {
-        return toAjax(bizCompetitionModelService.submitPersonalModel(bo));
+        return toAjax(competitionFacadeService.submitPersonalModel(bo));
     }
 
     /**
@@ -124,7 +120,7 @@ public class ApiUserController extends BaseController {
     public TableDataInfo<BizCompetitionModelVo> queryPageList(@RequestBody ApiUserReqBo.ScoreBo bo, PageQuery pageQuery) {
         BizCompetitionModelBo modelBo = new BizCompetitionModelBo();
         modelBo.setCompetitionId(bo.getCompetitionId());
-        return bizCompetitionModelService.queryPageList(modelBo, pageQuery);
+        return competitionFacadeService.queryModelPageList(modelBo, pageQuery);
     }
 
     // todo:在线开发
@@ -139,7 +135,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/myCollectCompetitionList")
     public R<List<BizCompetitionInfoVo>> myCollectCompetitionList() {
-        return R.ok(bizCompetitionCollectService.myCollectCompetitionList(CollectTypeEnum.COMPETITION.getCode()));
+        return R.ok(competitionFacadeService.myCollectCompetitionList(CollectTypeEnum.COMPETITION.getCode()));
     }
 
     /**
@@ -148,7 +144,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/myCollectCommentList")
     public R<List<BizEcoCommunityVo>> myCollectCommentList() {
-        return R.ok(bizCompetitionCollectService.myCollectCommentList(CollectTypeEnum.COMMENT.getCode()));
+        return R.ok(competitionFacadeService.myCollectCommentList(CollectTypeEnum.COMMENT.getCode()));
     }
 
     // 评论详情

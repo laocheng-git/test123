@@ -23,11 +23,12 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.CompetitionInfoNameVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
+import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
-import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,7 +54,7 @@ import java.util.List;
 public class BizCompetitionInfoController extends BaseController {
 
     private final IBizCompetitionInfoService iBizCompetitionInfoService;
-    private final ICompetitionSynStatusService competitionSynStatusService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 查询赛事信息列表
@@ -62,7 +63,7 @@ public class BizCompetitionInfoController extends BaseController {
     @PostMapping("/list")
     public TableDataInfo<BizCompetitionInfoVo> list(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
         // 创建人只能查询自己管理的数据
-        competitionSynStatusService.synStatus();
+        eventPublisher.publishEvent(new SynStatusEvent(this,null));
         bo.setApplyUserId(LoginHelper.getUserId());
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
     }
@@ -74,7 +75,7 @@ public class BizCompetitionInfoController extends BaseController {
      */
     @GetMapping("/getNameList")
     public R<List<CompetitionInfoNameVo>> getNameList(@RequestParam(required = false) String competitionName) {
-        competitionSynStatusService.synStatus();
+        eventPublisher.publishEvent(new SynStatusEvent(this,null));
         List<CompetitionInfoNameVo> list = iBizCompetitionInfoService.getNameList(competitionName);
         return R.ok(list);
     }
@@ -84,7 +85,7 @@ public class BizCompetitionInfoController extends BaseController {
      */
     @PostMapping("/approvalList")
     public TableDataInfo<BizCompetitionInfoVo> approvalList(@RequestBody BizCompetitionInfoBo bo, PageQuery pageQuery) {
-        competitionSynStatusService.synStatus();
+        eventPublisher.publishEvent(new SynStatusEvent(this,null));
 
         bo.setApprovalFlag(1L);
         return iBizCompetitionInfoService.queryPageList(bo, pageQuery);
@@ -195,7 +196,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/publish")
     public R<Void> publish(@Validated @RequestBody BizCompetitionInfoPublishBo bo) {
-        competitionSynStatusService.synStatusById(bo.getId());
+        eventPublisher.publishEvent(new SynStatusEvent(this, bo.getId()));
         return toAjax(iBizCompetitionInfoService.publish(bo));
     }
 
@@ -207,7 +208,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/approvalReject")
     public R<Void> approvalReject(@Validated @RequestBody BizCompetitionInfoApprovalBo bo) {
-        competitionSynStatusService.synStatusById(bo.getId());
+        eventPublisher.publishEvent(new SynStatusEvent(this, bo.getId()));
         return toAjax(iBizCompetitionInfoService.approvalReject(bo));
     }
 
@@ -241,7 +242,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/invalid")
     public R<Void> invalid(@Validated @RequestBody BizCompetitionInfoInvalidBo bo) {
-        competitionSynStatusService.synStatusById(bo.getId());
+        eventPublisher.publishEvent(new SynStatusEvent(this, bo.getId()));
         return toAjax(iBizCompetitionInfoService.invalid(bo));
     }
 
@@ -255,7 +256,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/revoke")
     public R<Void> revoke(@Validated @RequestBody BizCompetitionInfoRevokeBo bo) {
-        competitionSynStatusService.synStatusById(bo.getId());
+        eventPublisher.publishEvent(new SynStatusEvent(this, bo.getId()));
         return toAjax(iBizCompetitionInfoService.revoke(bo));
     }
 
@@ -269,7 +270,7 @@ public class BizCompetitionInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/cancel")
     public R<Void> cancel(@Validated @RequestBody BizCompetitionInfoCancelBo bo) {
-        competitionSynStatusService.synStatusById(bo.getId());
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getId()));
         return toAjax(iBizCompetitionInfoService.cancel(bo));
     }
 
@@ -381,7 +382,7 @@ public class BizCompetitionInfoController extends BaseController {
         if (bizCompetitionInfoVo == null) {
             return R.fail("赛事信息不存在！");
         }
-        competitionSynStatusService.synStatusById(competitionId);
+        eventPublisher.publishEvent(new SynStatusEvent(this, competitionId));
         if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
             return R.fail("此状态不能不能进行公布！");
         }
@@ -405,7 +406,7 @@ public class BizCompetitionInfoController extends BaseController {
         if (bizCompetitionInfoVo == null) {
             return R.fail("赛事信息不存在！");
         }
-        competitionSynStatusService.synStatusById(competitionId);
+        eventPublisher.publishEvent(new SynStatusEvent(this, competitionId));
         if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
             return R.fail("此状态不能不能进行公布！");
         }

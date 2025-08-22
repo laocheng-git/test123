@@ -5,12 +5,13 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
-import com.ruoyi.competition.service.IBizCompetitionTeamApplyService;
+import com.ruoyi.competition.facade.CompetitionFacadeService;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**
@@ -24,7 +25,7 @@ import java.util.List;
 public class ApiTeamController extends BaseController {
 
     private final IBizCompetitionTeamService teamService;
-    private final IBizCompetitionTeamApplyService applyService;
+    private final CompetitionFacadeService competitionFacadeService;
 
     /**
      * 我的队伍列表
@@ -102,7 +103,7 @@ public class ApiTeamController extends BaseController {
      */
     @PostMapping("/applyList")
     public R<List<BizCompetitionTeamApplyVo>> applyList() {
-        return R.ok(applyService.applyList());
+        return R.ok(competitionFacadeService.applyList());
     }
 
 
@@ -113,7 +114,7 @@ public class ApiTeamController extends BaseController {
      */
     @PostMapping("/applyPass")
     public R<Void> applyPass(@Validated  @RequestBody ApiTeamReqBo.ApplyPassBo bo) {
-        return toAjax(applyService.applyPass(bo));
+        return toAjax(competitionFacadeService.applyPass(bo));
     }
 
     /**
@@ -123,7 +124,7 @@ public class ApiTeamController extends BaseController {
      */
     @PostMapping("/applyRefuse")
     public R<Void> applyRefuse(@Validated @RequestBody ApiTeamReqBo.ApplyRefuseBo bo) {
-        return toAjax(applyService.applyRefuse(bo));
+        return toAjax(competitionFacadeService.applyRefuse(bo));
     }
 
     /**
