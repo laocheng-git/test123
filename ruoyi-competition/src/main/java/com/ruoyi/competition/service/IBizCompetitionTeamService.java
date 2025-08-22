@@ -2,6 +2,7 @@ package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizCompetitionTeam;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
@@ -82,4 +83,8 @@ public interface IBizCompetitionTeamService {
     CompetitionTeamDetailVo getApiDetailInfo(Long competitionId, Long teamId);
 
     List<BizCompetitionTeamVo> myLeaderTeamList();
+
+    List<BizCompetitionTeam> queryLeadMeList(Long userId);
+
+    Boolean updateById(BizCompetitionTeam bizCompetitionTeam);
 }

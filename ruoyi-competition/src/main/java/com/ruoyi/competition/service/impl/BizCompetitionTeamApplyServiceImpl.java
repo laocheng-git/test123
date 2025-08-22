@@ -19,12 +19,13 @@ import com.ruoyi.competition.enums.CommonYesOrNoEnum;
 import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
 import com.ruoyi.competition.enums.CompetitionRemindModuleEnum;
 import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.event.LogEvent;
 import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
 import com.ruoyi.competition.service.IBizCompetitionTeamApplyService;
-import com.ruoyi.competition.service.IBizRemindMessageService;
+import com.ruoyi.competition.service.IBizCompetitionTeamService;
+import com.ruoyi.competition.service.IBizCompetitionTeamUserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,9 +43,9 @@ import java.util.stream.Collectors;
 public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamApplyService {
 
     private final BizCompetitionTeamApplyMapper baseMapper;
-    private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
-    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
-    private final IBizRemindMessageService remindMessageService;
+    private final IBizCompetitionTeamService bizCompetitionTeamService;
+    private final IBizCompetitionTeamUserService bizCompetitionTeamUserService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 查询参赛队伍申请信息
@@ -128,8 +129,8 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
     @Override
     public List<BizCompetitionTeamApplyVo> applyList() {
 
-        List<BizCompetitionTeam> bizCompetitionTeams = bizCompetitionTeamMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeam>()
-            .eq(BizCompetitionTeam::getLeaderUserId, LoginHelper.getUserId()));
+        List<BizCompetitionTeam> bizCompetitionTeams = bizCompetitionTeamService.queryLeadMeList(LoginHelper.getUserId());
+
         if (CollectionUtil.isEmpty(bizCompetitionTeams)) {
             return Collections.emptyList();
         }
@@ -153,7 +154,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new RuntimeException("非审核状态");
         }
 
-        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bizCompetitionTeamApplyVo.getTeamId());
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bizCompetitionTeamApplyVo.getTeamId());
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }
@@ -176,16 +177,16 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
         bizCompetitionTeamUser.setCreateTime(new Date());
         bizCompetitionTeamUser.setLeader(CommonYesOrNoEnum.NO.getCode());
         bizCompetitionTeamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        bizCompetitionTeamUserMapper.insert(bizCompetitionTeamUser);
+        bizCompetitionTeamUserService.insert(bizCompetitionTeamUser);
 
         BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
         bizCompetitionTeam.setId(bizCompetitionTeamApplyVo.getTeamId());
         bizCompetitionTeam.setTeamNum(bizCompetitionTeamVo.getTeamNum() + 1);
-        bizCompetitionTeamMapper.updateById(bizCompetitionTeam);
+        bizCompetitionTeamService.updateById(bizCompetitionTeam);
 
         String messageContent = "%s同意你加入%s队伍";
         messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
-        remindMessageService.addRemind(CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId());
+        eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId(), LoginHelper.getUsername()));
         return true;
     }
 
@@ -202,7 +203,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new RuntimeException("申请不存在");
         }
 
-        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bizCompetitionTeamApplyVo.getTeamId());
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bizCompetitionTeamApplyVo.getTeamId());
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }
@@ -220,7 +221,8 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
 
         String messageContent = "%s拒绝你加入%s队伍";
         messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
-        remindMessageService.addRemind(CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId());
+        eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(),
+            "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId(), LoginHelper.getUsername()));
 
         return result > 0;
     }

@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.system.domain.SysOss;
 import com.ruoyi.system.domain.bo.SysOssBo;
 import com.ruoyi.system.domain.vo.SysOssVo;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +25,8 @@ public interface ISysOssService {
     List<SysOssVo> listByIds(Collection<Long> ossIds);
 
     SysOssVo getById(Long ossId);
+
+    SysOss getOssById(Long ossId);
 
     SysOssVo upload(MultipartFile file);
 

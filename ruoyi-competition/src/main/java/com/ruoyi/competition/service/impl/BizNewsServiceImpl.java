@@ -21,7 +21,7 @@ import com.ruoyi.competition.enums.PublishScopeEnum;
 import com.ruoyi.competition.mapper.BizNewsMapper;
 import com.ruoyi.competition.service.IBizNewsService;
 import com.ruoyi.competition.service.IProxyCompetitionApi;
-import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.repository.SysUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +41,7 @@ import java.util.Map;
 public class BizNewsServiceImpl implements IBizNewsService {
 
     private final BizNewsMapper baseMapper;
-    private final SysUserMapper sysUserMapper;
+    private final SysUserRepository userRepository;
     private final IProxyCompetitionApi proxyCompetitionApi;
 
 
@@ -170,7 +170,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
         if (userId==null) {
             lqw.eq(BizNews::getCompetitionScopeId, PublishScopeEnum.GK.getCode());
         } else {
-            SysUser sysUser = sysUserMapper.selectById(userId);
+            SysUser sysUser = userRepository.selectById(userId);
             lqw.le(BizNews::getCompetitionScopeId, sysUser.getSecretLevel());
         }
         return baseMapper.selectVoList(lqw);

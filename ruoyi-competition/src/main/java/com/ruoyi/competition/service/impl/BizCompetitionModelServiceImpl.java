@@ -14,22 +14,17 @@ import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionModel;
-import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
-import com.ruoyi.competition.mapper.BizCompetitionApplyMapper;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamMapper;
-import com.ruoyi.competition.mapper.BizCompetitionTeamUserMapper;
-import com.ruoyi.competition.service.IBizCompetitionModelService;
-import com.ruoyi.competition.service.IProxyCompetitionApi;
+import com.ruoyi.competition.service.*;
 import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.repository.SysUserRepository;
 import com.ruoyi.system.service.ISysOssService;
-import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -50,11 +45,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     private final BizCompetitionModelMapper baseMapper;
     private final ISysOssService sysOssService;
-    private final ISysUserService userService;
-    private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
-    private final BizCompetitionTeamMapper bizCompetitionTeamMapper;
-    private final BizCompetitionTeamUserMapper bizCompetitionTeamUserMapper;
     private final IProxyCompetitionApi proxyCompetitionApi;
+    private final SysUserRepository userRepository;
+
+
+    private final IBizCompetitionTeamService bizCompetitionTeamService;
+    private final IBizCompetitionApplyService bizCompetitionApplyService;
+    private final IBizCompetitionTeamUserService bizCompetitionTeamUserService;
 
     /**
      * 查询模型
@@ -187,15 +184,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
-        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(bo.getTeamId());
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bo.getTeamId());
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }
 
-        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
-            .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
-            .eq(BizCompetitionApply::getBizId, bo.getTeamId())
-        );
+        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListVoByCompetitionIdAndTeamId(bizCompetitionInfoVo.getId(), bo.getTeamId());
+
         if (bizCompetitionApplies.isEmpty()) {
             throw new RuntimeException("未报名");
         }
@@ -222,12 +217,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         TeamInfoVO teamInfoVO = new TeamInfoVO();
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
-        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, bo.getTeamId()));
+        List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserService.selectVoListByTeamId(bo.getTeamId());
         if (bizCompetitionTeamUserVoList.isEmpty()) {
             throw new RuntimeException("队伍成员不存在");
         }
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
-        List<SysUser> sysUsers = userService.selectUserListByIds(userIdList);
+        List<SysUser> sysUsers = userRepository.selectUserListByIds(userIdList);
         List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
         teamInfoVO.setTeamMemberList(sysUserVos);
         BizCompetitionModel model = new BizCompetitionModel();
@@ -274,10 +269,8 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         // todo: 校验报名时间
 
-        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<>(BizCompetitionApply.class)
-            .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
-            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId())
-        );
+        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListByCompetitionIdAndUserId(bo.getCompetitionId(), LoginHelper.getUserId());
+
         if (bizCompetitionApplies.isEmpty()) {
             throw new RuntimeException("未报名");
         }
@@ -287,7 +280,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         }
 
         Long userId = LoginHelper.getUserId();
-        SysUser sysUser = userService.selectById(userId);
+        SysUser sysUser = userRepository.selectById(userId);
         if (sysUser == null) {
             throw new RuntimeException("用户不存在");
         }
@@ -341,7 +334,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
         Long teamId = bizCompetitionModelVo.getBizId();
-        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamMapper.selectVoById(teamId);
+        BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(teamId);
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }

@@ -21,10 +21,11 @@ import com.ruoyi.competition.domain.vo.BizCompetitionDatasetVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.DatasetDetailVO;
 import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
+import com.ruoyi.competition.event.SynStatusEvent;
+import com.ruoyi.competition.facade.CompetitionFacadeService;
 import com.ruoyi.competition.service.IBizCompetitionDatasetInfoService;
-import com.ruoyi.competition.service.IBizCompetitionInfoService;
-import com.ruoyi.competition.service.ICompetitionSynStatusService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,9 +47,8 @@ import java.util.stream.Collectors;
 public class BizCompetitionDatasetInfoController extends BaseController {
 
     private final IBizCompetitionDatasetInfoService bizCompetitionDatasetInfoService;
-    private final IBizCompetitionInfoService iBizCompetitionInfoService;
-    private final ICompetitionSynStatusService competitionSynStatusService;
-
+    private final CompetitionFacadeService competitionFacadeService;
+    private final ApplicationEventPublisher eventPublisher;
     /**
      * 查询赛事信息列表
      */
@@ -61,7 +61,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
         bo.setId(bo.getCompetitionId());
         String versionFormat = "V%d.0";
         TableDataInfo<BizCompetitionDatasetVo> resultTableDataInfo = new TableDataInfo<>();
-        TableDataInfo<BizCompetitionInfoVo> bizCompetitionInfoVoTableDataInfo = iBizCompetitionInfoService.queryPageList(bo, pageQuery);
+        TableDataInfo<BizCompetitionInfoVo> bizCompetitionInfoVoTableDataInfo = competitionFacadeService.page(bo, pageQuery);
         resultTableDataInfo.setTotal(bizCompetitionInfoVoTableDataInfo.getTotal());
         List<BizCompetitionDatasetVo> bizCompetitionDatasetVoList = bizCompetitionInfoVoTableDataInfo.getRows().stream().map(item -> {
             BizCompetitionDatasetVo bizCompetitionDatasetInfoVo = new BizCompetitionDatasetVo();
@@ -96,8 +96,8 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     public R<DatasetDetailVO> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long competitionId) {
 
-        competitionSynStatusService.synStatusById(competitionId);
-        BizCompetitionInfoVo bizCompetitionInfoVo = iBizCompetitionInfoService.queryById(competitionId);
+        eventPublisher.publishEvent(new SynStatusEvent(this,competitionId));
+        BizCompetitionInfoVo bizCompetitionInfoVo = competitionFacadeService.queryById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
@@ -120,7 +120,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody CompetitionDatasetInfoAddBo bo) {
-        competitionSynStatusService.synStatusById(bo.getCompetitionId());
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         BizCompetitionDatasetInfoBo datasetInfoBo = new BizCompetitionDatasetInfoBo();
         BeanUtil.copyProperties(bo, datasetInfoBo);
         return toAjax(bizCompetitionDatasetInfoService.insertByBo(datasetInfoBo));
@@ -152,7 +152,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
             return R.fail("赛事数据集不存在");
         }
         Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
-        competitionSynStatusService.synStatusById(competitionId);
+        eventPublisher.publishEvent(new SynStatusEvent(this,competitionId));
         return toAjax(bizCompetitionDatasetInfoService.deleteById(id));
     }
 
@@ -167,7 +167,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
             return R.fail("赛事数据集不存在");
         }
         Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
-        competitionSynStatusService.synStatusById(competitionId);
+        eventPublisher.publishEvent(new SynStatusEvent(this,competitionId));
         return toAjax(bizCompetitionDatasetInfoService.apply(id));
     }
 
@@ -186,6 +186,6 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     @GetMapping("/getBatchCompetitionIdList")
     public R<List<BizCompetitionInfo>> getCompetitionIdList() {
 
-        return R.ok(iBizCompetitionInfoService.getBatchCompetitionIdList());
+        return R.ok(competitionFacadeService.getBatchCompetitionIdList());
     }
 }

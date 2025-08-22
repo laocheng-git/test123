@@ -65,6 +65,12 @@ public interface ISysUserService {
      * @return 用户对象信息
      */
     SysUser selectUserById(Long userId);
+
+    /**
+     * 简单查询
+     * @param userId
+     * @return
+     */
     SysUser selectById(Long userId);
     SysUser selectUserDetailById(Long userId);
 

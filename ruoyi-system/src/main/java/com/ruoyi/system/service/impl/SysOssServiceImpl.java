@@ -111,6 +111,11 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
     }
 
     @Override
+    public SysOss getOssById(Long ossId) {
+        return baseMapper.selectById(ossId);
+    }
+
+    @Override
     public void download(Long ossId, HttpServletResponse response) throws IOException {
         SysOssVo sysOss = SpringUtils.getAopProxy(this).getById(ossId);
         if (ObjectUtil.isNull(sysOss)) {

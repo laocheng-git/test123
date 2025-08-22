@@ -13,7 +13,7 @@ import com.ruoyi.competition.mapper.BizCompetitionDatasetInfoMapper;
 import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.strategy.dataset.AbstractDatasetHandler;
 import com.ruoyi.system.domain.vo.SysOssVo;
-import com.ruoyi.system.mapper.SysOssMapper;
+import com.ruoyi.system.service.ISysOssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -30,7 +30,7 @@ import java.util.Date;
 public class DatasetHandler extends AbstractDatasetHandler {
     private final CompetitionInfoRepository competitionInfoRepository;
     private final BizCompetitionDatasetInfoMapper baseMapper;
-    private final SysOssMapper sysOssMapper;
+    private final ISysOssService sysOssService;
     @Override
     public String getBizType() {
         return CompetitionDataSetTypeEnum.DATASET.getName();
@@ -61,7 +61,7 @@ public class DatasetHandler extends AbstractDatasetHandler {
         BizCompetitionDatasetInfo add = BeanUtil.toBean(bo, BizCompetitionDatasetInfo.class);
 
         Long ossId = add.getOssId();
-        SysOssVo sysOssVo = sysOssMapper.selectVoById(ossId);
+        SysOssVo sysOssVo = sysOssService.getById(ossId);
         if (sysOssVo == null) {
             throw new RuntimeException("文件信息不存在");
         }
