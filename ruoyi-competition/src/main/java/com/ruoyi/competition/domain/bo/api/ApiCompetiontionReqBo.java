@@ -16,6 +16,11 @@ public class ApiCompetiontionReqBo {
         private Long typeId;
 
         /**
+         * 赛事名称
+         */
+        private String competitionName;
+
+        /**
          * 赛事模式ID
          */
         private Long modelTypeId;

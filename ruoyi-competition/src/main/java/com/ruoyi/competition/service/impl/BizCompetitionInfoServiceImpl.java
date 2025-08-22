@@ -958,22 +958,46 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         return bizCompetitionApplyMapper.insert(apply)>0;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean collect(ApiCompetiontionReqBo.CollectBo bo) {
         BizCompetitionInfoVo bizCompetitionInfoVo = this.queryById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
-        BizCompetitionCollect add = new BizCompetitionCollect();
-        add.setBizId(bo.getCompetitionId());
-        add.setCreateBy(LoginHelper.getUsername());
-        add.setUserId(LoginHelper.getUserId());
-        add.setCreateBy(LoginHelper.getUsername());
-        add.setCreateTime(new Date());
-        add.setBizType(CollectTypeEnum.COMPETITION.getCode());
-        add.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        add.setBizContentJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
-        return bizCompetitionCollectMapper.insert(add)>0;
+
+        LoginUser loginUser = LoginHelper.getLoginUser();
+
+        // 1. 构造收藏记录
+        BizCompetitionCollect collect = new BizCompetitionCollect();
+        collect.setBizId(bo.getCompetitionId());
+        collect.setBizType(CollectTypeEnum.COMPETITION.getCode());
+        collect.setUserId(LoginHelper.getUserId());
+        collect.setCreateBy(loginUser.getUsername());
+        collect.setCreateTime(new Date());
+        collect.setDelFlag(DelFlagEnum.NORMAL.getCode());
+        collect.setUserId(loginUser.getUserId());
+        collect.setBizContentJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
+
+        try {
+            // 2. 插入收藏（利用唯一索引保证幂等性）
+            bizCompetitionCollectMapper.insert(collect);
+        } catch (Exception e) {
+            throw new RuntimeException("您已收藏过此赛事");
+        }
+
+
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                BizCompetitionInfo comUpdate = new BizCompetitionInfo();
+                comUpdate.setId(bo.getCompetitionId());
+                comUpdate.setCollectNum(bizCompetitionInfoVo.getCollectNum() == null ? 1 : bizCompetitionInfoVo.getCollectNum() + 1);
+                competitionInfoRepository.updateById(comUpdate);
+            } catch (Exception e) {
+                log.error("异步更新收藏数量失败", e);
+            }
+        });
+        return true;
     }
 
     @Override
@@ -992,7 +1016,20 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         if (!userId.equals(LoginHelper.getUserId())) {
             throw new RuntimeException("非本人收藏");
         }
-        return bizCompetitionCollectMapper.deleteById(bo.getId())>0;
+        int result = bizCompetitionCollectMapper.deleteById(bo.getId());
+
+        ForkJoinPool.commonPool().execute(() -> {
+            try {
+                BizCompetitionInfo comUpdate = new BizCompetitionInfo();
+                comUpdate.setId(bo.getCompetitionId());
+                comUpdate.setCollectNum(bizCompetitionInfoVo.getCollectNum() == null ? 0 : bizCompetitionInfoVo.getCollectNum() - 1);
+                competitionInfoRepository.updateById(comUpdate);
+            } catch (Exception e) {
+                // 记录日志或进行其他错误处理
+                log.error("异步更新评论数失败", e);
+            }
+        });
+        return result>0;
     }
 
     @Override

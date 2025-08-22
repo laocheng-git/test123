@@ -203,6 +203,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         }
         boolean result = baseMapper.updateBatchById(updateList);
 
+        // 报名通过后修改赛事报名人数
         this.increApplyNum(list);
 
         if (result && CollectionUtil.isNotEmpty(list)) {
@@ -212,9 +213,6 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
                 eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "报名结果通知",content, applyVo.getApplyUserId(), LoginHelper.getUsername()));
             }
         }
-
-        // todo: 报名通过后修改赛事报名人数
-
         return result;
     }
 

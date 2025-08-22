@@ -113,6 +113,7 @@ public class BizCompetitionInfoController extends BaseController {
     @GetMapping("/{id}")
     public R<BizCompetitionInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
+        eventPublisher.publishEvent(new SynStatusEvent(this,id));
         return R.ok(iBizCompetitionInfoService.queryById(id));
     }
 
@@ -383,7 +384,9 @@ public class BizCompetitionInfoController extends BaseController {
             return R.fail("赛事信息不存在！");
         }
         eventPublisher.publishEvent(new SynStatusEvent(this, competitionId));
-        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())
+            && !CompetitionStatusEnum.RESULT_PUBLISHED.getCode().equals(bizCompetitionInfoVo.getStatus())
+        ) {
             return R.fail("此状态不能不能进行公布！");
         }
         return toAjax(iBizCompetitionInfoService.publishTeamResult(competitionId, list));
@@ -407,7 +410,9 @@ public class BizCompetitionInfoController extends BaseController {
             return R.fail("赛事信息不存在！");
         }
         eventPublisher.publishEvent(new SynStatusEvent(this, competitionId));
-        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+        if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())
+            && !CompetitionStatusEnum.RESULT_PUBLISHED.getCode().equals(bizCompetitionInfoVo.getStatus())
+        ) {
             return R.fail("此状态不能不能进行公布！");
         }
         return toAjax(iBizCompetitionInfoService.publishPersonalScore(competitionId,list));

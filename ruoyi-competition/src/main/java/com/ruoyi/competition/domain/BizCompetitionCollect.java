@@ -2,7 +2,6 @@ package com.ruoyi.competition.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
@@ -33,7 +32,6 @@ public class BizCompetitionCollect extends BaseEntity {
     /**
      * 是否删除
      */
-    @TableLogic
     private Long delFlag;
     /**
      * 用户ID
