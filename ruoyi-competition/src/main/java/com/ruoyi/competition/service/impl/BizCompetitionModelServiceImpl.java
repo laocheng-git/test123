@@ -47,8 +47,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private final ISysOssService sysOssService;
     private final IProxyCompetitionApi proxyCompetitionApi;
     private final SysUserRepository userRepository;
-
-
     private final IBizCompetitionTeamService bizCompetitionTeamService;
     private final IBizCompetitionApplyService bizCompetitionApplyService;
     private final IBizCompetitionTeamUserService bizCompetitionTeamUserService;

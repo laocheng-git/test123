@@ -1,5 +1,6 @@
 package com.ruoyi.competition.controller.api;
 
+import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
@@ -11,6 +12,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author zhangyd
@@ -49,6 +52,7 @@ public class ApiCommentController extends BaseController {
      * @param bo
      * @return
      */
+    @RepeatSubmit(interval = 2, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
     @PostMapping("/collectComment")
     public R<Void> collectComment(@RequestBody @Validated ApiCommentReqBo.CollectCommentBo bo) {
         return toAjax(ecoCommunityService.collectComment(bo));
@@ -69,6 +73,7 @@ public class ApiCommentController extends BaseController {
      * @param bo
      * @return
      */
+    @RepeatSubmit(interval = 2, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
     @PostMapping("/likeComment")
     public R<Void> likeComment(@RequestBody @Validated ApiCommentReqBo.LikeCommentBo bo) {
         return toAjax(ecoCommunityService.likeComment(bo));
@@ -79,6 +84,7 @@ public class ApiCommentController extends BaseController {
      * @param bo
      * @return
      */
+    @RepeatSubmit(interval = 2, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
     @PostMapping("/cancelLikeComment")
     public R<Void> cancelLikeComment(@RequestBody @Validated ApiCommentReqBo.CancelLikeCommentBo bo) {
         return toAjax(ecoCommunityService.cancelLikeComment(bo));
