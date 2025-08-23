@@ -222,7 +222,7 @@ public class MilvusClient {
     }
 
     /**
-     * 通过删除数据
+     * 通过ids删除数据
      *
      * @return
      */

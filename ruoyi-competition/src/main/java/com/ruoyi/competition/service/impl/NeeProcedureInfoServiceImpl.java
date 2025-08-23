@@ -163,7 +163,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             }
             return npivList;
         }catch(Exception e){
-            log.error("获取需求列表数据异常，" + e);
             throw new RuntimeException("获取需求列表数据异常，" + e);
         }
     }

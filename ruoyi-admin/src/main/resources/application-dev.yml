@@ -98,7 +98,7 @@ ddioAppSecret: bB6rUZTZUrl6HPcttaJ1EgYtc6BCqqD1btkqbtK-mLEXU0a5WPOhSpPDsr2t5BZtb
 milvus:
   ipAddr: 192.168.1.203
   port: 19531
-  collectionName: aa0821TEST
+  collectionName: demand_similarity
   vectorDIM: 1024
   vectorField: emb_doc
 #Ollama配置
@@ -107,4 +107,6 @@ ollama:
   modelNameBge3: bge-m3
 #  embedDIM: 1024
 #  ollamaTimeout: 20
-
+  ollamaQianWen: http://192.168.1.218:9998/v1/chat/completions
+  apiKey: EMPTY
+  qianWenModel: qwen/Qwen2.5-32B-Instruct
