@@ -1,10 +1,9 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.NeeDataSet;
-import com.ruoyi.competition.domain.vo.NeeDataSetVo;
-import com.ruoyi.competition.domain.bo.NeeDataSetBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.NeeDataSetBo;
+import com.ruoyi.competition.domain.vo.NeeDataSetVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,7 +12,7 @@ import java.util.List;
  * 需求数据集Service接口
  *
  * @author ruoyi
- * @date 2025-08-11
+ * @date 2025-08-23
  */
 public interface INeeDataSetService {
 

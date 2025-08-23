@@ -1,11 +1,9 @@
 package com.ruoyi.competition.domain.vo;
 
+import java.util.Date;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.annotation.ExcelDictFormat;
-import com.ruoyi.common.convert.ExcelDictConvert;
 import lombok.Data;
-import java.util.Date;
 
 import java.io.Serializable;
 
@@ -13,7 +11,7 @@ import java.io.Serializable;
  * 需求数据集视图对象 nee_data_set
  *
  * @author ruoyi
- * @date 2025-08-11
+ * @date 2025-08-23
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -28,28 +26,28 @@ public class NeeDataSetVo implements Serializable {
     private Long id;
 
     /**
-     * 赛事id
+     * 需求id
      */
-    @ExcelProperty(value = "赛事id")
-    private Long competitionId;
+    @ExcelProperty(value = "需求id")
+    private Long demandId;
 
     /**
-     * 赛事类型
+     * 用户id
      */
-    @ExcelProperty(value = "赛事类型")
-    private String competitionType;
+    @ExcelProperty(value = "用户id")
+    private Long userId;
 
     /**
-     * 数据集id
+     * 文件id
      */
-    @ExcelProperty(value = "数据集id")
-    private Long dataSetId;
+    @ExcelProperty(value = "文件id")
+    private Long ossId;
 
     /**
-     * 标准集id
+     * 文件路径
      */
-    @ExcelProperty(value = "标准集id")
-    private Long standardSetId;
+    @ExcelProperty(value = "文件路径")
+    private String ossUrl;
 
     /**
      * 文件名称
@@ -58,28 +56,34 @@ public class NeeDataSetVo implements Serializable {
     private String fileName;
 
     /**
-     * 数据格式
+     * 文件类型
      */
-    @ExcelProperty(value = "数据格式")
-    private String dataFormat;
+    @ExcelProperty(value = "文件类型")
+    private String fileType;
 
     /**
-     * 数据集状态
+     * 上传时间
      */
-    @ExcelProperty(value = "数据集状态")
-    private String dataSetState;
+    @ExcelProperty(value = "上传时间")
+    private Date uploadTime;
 
     /**
-     * 备注1
+     * 文件类型 0数据集  1标准集
      */
-    @ExcelProperty(value = "备注1")
-    private String remark1;
+    @ExcelProperty(value = "文件类型 0数据集  1标准集")
+    private Long fileClass;
 
     /**
-     * 备注2
+     * 应用标识 1应用  0不应用
      */
-    @ExcelProperty(value = "备注2")
-    private String remark2;
+    @ExcelProperty(value = "应用标识 1应用  0不应用")
+    private Long useFlag;
+
+    /**
+     * 描述
+     */
+    @ExcelProperty(value = "描述")
+    private String remark;
 
 
 }

@@ -14,7 +14,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 需求数据集业务对象 nee_data_set
  *
  * @author ruoyi
- * @date 2025-08-11
+ * @date 2025-08-23
  */
 
 @Data
@@ -28,28 +28,28 @@ public class NeeDataSetBo extends BaseEntity {
     private Long id;
 
     /**
-     * 赛事id
+     * 需求id
      */
-    @NotNull(message = "赛事id不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long competitionId;
+    @NotNull(message = "需求id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long demandId;
 
     /**
-     * 赛事类型
+     * 用户id
      */
-    @NotBlank(message = "赛事类型不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String competitionType;
+    @NotNull(message = "用户id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long userId;
 
     /**
-     * 数据集id
+     * 文件id
      */
-    @NotNull(message = "数据集id不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long dataSetId;
+    @NotNull(message = "文件id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long ossId;
 
     /**
-     * 标准集id
+     * 文件路径
      */
-    @NotNull(message = "标准集id不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long standardSetId;
+    @NotBlank(message = "文件路径不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String ossUrl;
 
     /**
      * 文件名称
@@ -58,28 +58,34 @@ public class NeeDataSetBo extends BaseEntity {
     private String fileName;
 
     /**
-     * 数据格式
+     * 文件类型
      */
-    @NotBlank(message = "数据格式不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String dataFormat;
+    @NotBlank(message = "文件类型不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String fileType;
 
     /**
-     * 数据集状态
+     * 上传时间
      */
-    @NotBlank(message = "数据集状态不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String dataSetState;
+    @NotNull(message = "上传时间不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Date uploadTime;
 
     /**
-     * 备注1
+     * 文件类型 0数据集  1标准集
      */
-    @NotBlank(message = "备注1不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String remark1;
+    @NotNull(message = "文件类型 0数据集  1标准集不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long fileClass;
 
     /**
-     * 备注2
+     * 应用标识 1应用  0不应用
      */
-    @NotBlank(message = "备注2不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String remark2;
+    @NotNull(message = "应用标识 1应用  0不应用不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long useFlag;
+
+    /**
+     * 描述
+     */
+    @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String remark;
 
 
 }
