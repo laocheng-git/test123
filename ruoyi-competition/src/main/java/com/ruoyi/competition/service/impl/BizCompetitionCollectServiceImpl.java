@@ -10,15 +10,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.competition.domain.BizCompetitionCollect;
-import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
+import com.ruoyi.competition.facade.CompetitionFacadeService;
 import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
-import com.ruoyi.competition.service.IBizEcoCommunityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -41,7 +40,7 @@ import java.util.stream.Collectors;
 public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectService {
 
     private final BizCompetitionCollectMapper baseMapper;
-    private final IBizEcoCommunityService bizEcoCommunityService;
+    private final CompetitionFacadeService competitionFacadeService;
 
     /**
      * 查询赛事收藏
@@ -144,10 +143,7 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
             log.info("用户没有收藏评论");
             return Collections.emptyList();
         }
-        List<Long> collect = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
-        return bizEcoCommunityService.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
-            .in(BizEcoCommunity::getId, collect)
-            .orderByDesc(BizEcoCommunity::getCreateTime)
-        );
+        List<Long> ids = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
+        return competitionFacadeService.selectCommentListByIds(ids);
     }
 }

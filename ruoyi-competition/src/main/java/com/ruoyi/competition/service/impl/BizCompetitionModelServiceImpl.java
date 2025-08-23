@@ -47,8 +47,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private final ISysOssService sysOssService;
     private final IProxyCompetitionApi proxyCompetitionApi;
     private final SysUserRepository userRepository;
-
-
     private final IBizCompetitionTeamService bizCompetitionTeamService;
     private final IBizCompetitionApplyService bizCompetitionApplyService;
     private final IBizCompetitionTeamUserService bizCompetitionTeamUserService;
@@ -241,7 +239,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setBizName(bizCompetitionTeamVo.getTeamName());
 
         model.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
-
+        // todo: 随机打分
+        double randomValue = 80 + (Math.random() * 20);
+        model.setScore(randomValue);
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -313,6 +313,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         model.setBizName(LoginHelper.getUsername());
 
+        // todo: 随机打分
+        double randomValue = 80 + (Math.random() * 20);
+        model.setScore(randomValue);
         model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
