@@ -1004,12 +1004,12 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     @Override
     public Boolean cancelCollect(ApiCompetiontionReqBo.CancelCollectBo bo) {
-        BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(bo.getCompetitionId());
+       BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(bo.getCompetitionId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
         }
 
-        BizCompetitionCollectVo bizCompetitionCollectVo = bizCompetitionCollectMapper.selectVoById(bo.getId());
+      /*   BizCompetitionCollectVo bizCompetitionCollectVo = bizCompetitionCollectMapper.selectVoById(bo.getId());
         if (bizCompetitionCollectVo == null) {
             throw new RuntimeException("收藏信息不存在");
         }
@@ -1017,8 +1017,25 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         Long userId = bizCompetitionCollectVo.getUserId();
         if (!userId.equals(LoginHelper.getUserId())) {
             throw new RuntimeException("非本人收藏");
-        }
+        }*/
         int result = bizCompetitionCollectMapper.deleteById(bo.getId());
+
+        int rows = bizCompetitionCollectMapper.delete(
+            new LambdaQueryWrapper<BizCompetitionCollect>()
+                .eq(BizCompetitionCollect::getId, bo.getId())
+                .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
+        );
+
+        if (rows == 0) {
+            throw new RuntimeException("只能取消自己的收藏或收藏信息不存在");
+        }
+
+      /*  return baseMapper.update(null, new LambdaUpdateWrapper<BizEcoCommunity>()
+            .setSql("collect_num = IF(collect_num > 0, collect_num - 1, 0)")
+            .set(BizEcoCommunity::getUpdateBy, LoginHelper.getUsername())
+            .set(BizEcoCommunity::getUpdateTime, new Date())
+            .eq(BizEcoCommunity::getId, bo.getId())
+        )>0;*/
 
         ForkJoinPool.commonPool().execute(() -> {
             try {
