@@ -1,5 +1,7 @@
 package com.ruoyi.competition.config.ollama;
 
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -9,10 +11,7 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.configurationprocessor.json.JSONArray;
-import org.springframework.boot.configurationprocessor.json.JSONObject;
 import org.springframework.stereotype.Component;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -186,18 +185,18 @@ public class RequirementGenerator {
             HttpEntity entity = response.getEntity();
             String responseString = EntityUtils.toString(entity);
             JSONObject responseJson = new JSONObject(responseString);
-            if (responseJson.has("error")) {
-                return "生成失败: " + responseJson.getString("error");
+            if (responseJson.containsKey("error")) {
+                return "生成失败: " + responseJson.getStr("error");
             }
-            if (responseJson.has("choices")) {
+            if (responseJson.containsKey("choices")) {
                 JSONArray choices = responseJson.getJSONArray("choices");
-                if (choices.length() > 0) {
+                if (choices.size() > 0) {
                     JSONObject choice = choices.getJSONObject(0);
                     return extractMessageFromChoice(choice);
                 }
             }
-            if (responseJson.has("content")) {
-                return responseJson.getString("content");
+            if (responseJson.containsKey("content")) {
+                return responseJson.getStr("content");
             }
             return "无法解析API响应";
         } catch (Exception e) {
@@ -207,9 +206,9 @@ public class RequirementGenerator {
 
     private String extractMessageFromChoice(JSONObject choice) {
         try {
-            if (choice.has("message")) {
+            if (choice.containsKey("message")) {
                 JSONObject message = choice.getJSONObject("message");
-                return message.getString("content");
+                return message.getStr("content");
             }
             return "响应中无有效消息";
         } catch (Exception e) {
