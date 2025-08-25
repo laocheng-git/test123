@@ -200,7 +200,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
 
     @Override
     public Boolean insert(BizCompetitionDatasetInfo bizCompetitionDatasetInfo) {
-        return null;
+        return baseMapper.insert(bizCompetitionDatasetInfo)>0;
     }
 
     @Override
