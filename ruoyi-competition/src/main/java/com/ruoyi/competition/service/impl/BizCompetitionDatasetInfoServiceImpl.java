@@ -69,7 +69,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
 
     private LambdaQueryWrapper<BizCompetitionDatasetInfo> buildQueryWrapper(BizCompetitionDatasetInfoBo bo) {
         LambdaQueryWrapper<BizCompetitionDatasetInfo> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getCompetitionId() != null, BizCompetitionDatasetInfo::getCompetitionId, bo.getCompetitionId());
+        lqw.eq(bo.getBizId() != null, BizCompetitionDatasetInfo::getBizId, bo.getBizId());
         lqw.eq(bo.getUserId() != null, BizCompetitionDatasetInfo::getUserId, bo.getUserId());
         lqw.like(StringUtils.isNotBlank(bo.getFileName()), BizCompetitionDatasetInfo::getFileName, bo.getFileName());
         lqw.eq(StringUtils.isNotBlank(bo.getFileType()), BizCompetitionDatasetInfo::getFileType, bo.getFileType());
@@ -138,7 +138,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
             throw new RuntimeException("赛事数据集不存在");
         }
 
-        Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
+        Long competitionId = bizCompetitionDatasetInfoVo.getBizId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
@@ -170,14 +170,14 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
             throw new RuntimeException("非赛事申请人");
         }
 
-        this.insertByBo(new BizCompetitionDatasetInfoBo().setCompetitionId(batchAddBo.getCompetitionId())
+        this.insertByBo(new BizCompetitionDatasetInfoBo().setBizId(batchAddBo.getCompetitionId())
             .setDataType(CompetitionDataSetTypeEnum.DATASET.getCode())
             .setOssId(batchAddBo.getDatasetOssId())
             .setOssUrl(batchAddBo.getDatasetOssUrl())
             .setRemark(batchAddBo.getDatasetRemark())
         );
 
-        this.insertByBo(new BizCompetitionDatasetInfoBo().setCompetitionId(batchAddBo.getCompetitionId())
+        this.insertByBo(new BizCompetitionDatasetInfoBo().setBizId(batchAddBo.getCompetitionId())
             .setDataType(CompetitionDataSetTypeEnum.STANDARD.getCode())
             .setOssId(batchAddBo.getStandardOssId())
             .setOssUrl(batchAddBo.getStandardOssUrl())
@@ -190,7 +190,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     @Override
     public BizCompetitionDatasetInfo getUseOneDataset(Long competitionId, CompetitionDataSetTypeEnum dataSetTypeEnum) {
         BizCompetitionDatasetInfo datasetInfo = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
-            .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId)
+            .eq(BizCompetitionDatasetInfo::getBizId, competitionId)
             .eq(BizCompetitionDatasetInfo::getDataType, dataSetTypeEnum.getCode())
             .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
             .last("limit 1")
@@ -200,13 +200,13 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
 
     @Override
     public Boolean insert(BizCompetitionDatasetInfo bizCompetitionDatasetInfo) {
-        return null;
+        return baseMapper.insert(bizCompetitionDatasetInfo)>0;
     }
 
     @Override
     public List<BizCompetitionDatasetInfo> queryRelateList(Long competitionId, CompetitionDataSetTypeEnum competitionDataSetTypeEnum) {
         return  baseMapper.selectList(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
             .eq(BizCompetitionDatasetInfo::getDataType, competitionDataSetTypeEnum.getCode())
-            .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));
+            .eq(BizCompetitionDatasetInfo::getBizId, competitionId));
     }
 }

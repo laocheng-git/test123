@@ -20,6 +20,7 @@ import com.ruoyi.competition.domain.vo.BizCompetitionDatasetInfoVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionDatasetVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.DatasetDetailVO;
+import com.ruoyi.competition.enums.CompetitionDataSetBizTypeEnum;
 import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
 import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.facade.CompetitionFacadeService;
@@ -102,8 +103,14 @@ public class BizCompetitionDatasetInfoController extends BaseController {
             throw new RuntimeException("赛事信息不存在");
         }
         DatasetDetailVO datasetDetailVO = new DatasetDetailVO();
-        List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo().setCompetitionId(competitionId).setDataType(CompetitionDataSetTypeEnum.DATASET.getCode()));
-        List<BizCompetitionDatasetInfoVo> bizCompetitionStandardsetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo().setCompetitionId(competitionId).setDataType(CompetitionDataSetTypeEnum.STANDARD.getCode()));
+        List<BizCompetitionDatasetInfoVo> bizCompetitionDatasetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo()
+                                .setBizId(competitionId)
+                                .setBizType(CompetitionDataSetBizTypeEnum.COMPETITION.getCode())
+                                .setDataType(CompetitionDataSetTypeEnum.DATASET.getCode()));
+        List<BizCompetitionDatasetInfoVo> bizCompetitionStandardsetInfoVos = bizCompetitionDatasetInfoService.queryList(new BizCompetitionDatasetInfoBo()
+                                .setBizId(competitionId)
+                                .setBizType(CompetitionDataSetBizTypeEnum.COMPETITION.getCode())
+                                .setDataType(CompetitionDataSetTypeEnum.STANDARD.getCode()));
         datasetDetailVO.setCompetitionId(competitionId);
         datasetDetailVO.setDatasetInfoVoList(bizCompetitionDatasetInfoVos);
         datasetDetailVO.setStandardsetInfoVoList(bizCompetitionStandardsetInfoVos);
@@ -123,6 +130,8 @@ public class BizCompetitionDatasetInfoController extends BaseController {
         eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         BizCompetitionDatasetInfoBo datasetInfoBo = new BizCompetitionDatasetInfoBo();
         BeanUtil.copyProperties(bo, datasetInfoBo);
+        datasetInfoBo.setBizId(bo.getCompetitionId());
+        datasetInfoBo.setBizType(CompetitionDataSetBizTypeEnum.COMPETITION.getCode());
         return toAjax(bizCompetitionDatasetInfoService.insertByBo(datasetInfoBo));
     }
 
@@ -151,7 +160,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
         if (bizCompetitionDatasetInfoVo == null) {
             return R.fail("赛事数据集不存在");
         }
-        Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
+        Long competitionId = bizCompetitionDatasetInfoVo.getBizId();
         eventPublisher.publishEvent(new SynStatusEvent(this,competitionId));
         return toAjax(bizCompetitionDatasetInfoService.deleteById(id));
     }
@@ -166,7 +175,7 @@ public class BizCompetitionDatasetInfoController extends BaseController {
         if (bizCompetitionDatasetInfoVo == null) {
             return R.fail("赛事数据集不存在");
         }
-        Long competitionId = bizCompetitionDatasetInfoVo.getCompetitionId();
+        Long competitionId = bizCompetitionDatasetInfoVo.getBizId();
         eventPublisher.publishEvent(new SynStatusEvent(this,competitionId));
         return toAjax(bizCompetitionDatasetInfoService.apply(id));
     }

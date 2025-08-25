@@ -26,10 +26,10 @@ public class BizCompetitionDatasetInfoVo implements Serializable {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @ExcelProperty(value = "赛事ID")
-    private Long competitionId;
+    @ExcelProperty(value = "业务ID")
+    private Long bizId;
 
     /**
      * 用户ID
@@ -68,20 +68,31 @@ public class BizCompetitionDatasetInfoVo implements Serializable {
     private Long useFlag;
 
     /**
-     * OOS文件ID
+     * 文件ID
      */
+    @ExcelProperty(value = "文件ID")
     private Long ossId;
+
     /**
-     * OOS文件URL
+     * 文件URL
      */
+    @ExcelProperty(value = "文件URL")
     private String ossUrl;
 
     /**
-     * 标准集版本
-     */
-    private Long version;
-    /**
      * 类型 0 数据集 1标准集
      */
+    @ExcelProperty(value = "类型 0 数据集 1标准集")
     private Long dataType;
+
+    /**
+     * 业务类型 0赛事 1需求
+     */
+    @ExcelProperty(value = "业务类型 0赛事 1需求")
+    private Long bizType;
+
+    /**
+     * 版本
+     */
+    private Long version;
 }

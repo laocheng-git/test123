@@ -395,7 +395,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private void insertDataSetData(Long competitionId, Long ossId, Long datesetType) {
         SysOssVo sysOssVo = sysOssService.getById(ossId);
         BizCompetitionDatasetInfo bizCompetitionDatasetInfo = new BizCompetitionDatasetInfo()
-            .setCompetitionId(competitionId)
+            .setBizId(competitionId)
+            .setBizType(CompetitionDataSetBizTypeEnum.COMPETITION.getCode())
             .setDelFlag(DelFlagEnum.NORMAL.getCode())
             .setFileName(sysOssVo.getOriginalName())
             .setFileType(DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix()))
@@ -1188,12 +1189,12 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 .eq(BizCompetitionDatasetInfo::getCompetitionId, competitionId));*/
             for (BizCompetitionDatasetInfo item : datasetInfoList) {
                 item.setId(null);
-                item.setCompetitionId(add.getId());
+                item.setBizId(add.getId());
                 datasetInfoService.insert(item);
             }
             for (BizCompetitionDatasetInfo item : standardInfoList) {
                 item.setId(null);
-                item.setCompetitionId(add.getId());
+                item.setBizId(add.getId());
                 datasetInfoService.insert(item);
             }
 
