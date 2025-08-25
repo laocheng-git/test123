@@ -2,18 +2,18 @@ package com.ruoyi.competition.config.milvus;
 
 import io.milvus.param.R;
 import io.milvus.param.RpcStatus;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
-
 @Component
+@RequiredArgsConstructor
 @Slf4j
 public class MilvusInitRunner implements ApplicationRunner {
-    @Resource
-    private MilvusClient milvusClient;
+
+    private final MilvusClient milvusClient;
     @Override
     public void run(ApplicationArguments args) throws Exception {
         log.info("Milvus init start...");

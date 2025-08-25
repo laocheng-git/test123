@@ -48,20 +48,26 @@ public class NeeDataSetBo extends BaseEntity {
     /**
      * 文件路径
      */
-    @NotBlank(message = "文件路径不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "文件路径不能为空", groups = { AddGroup.class, EditGroup.class })
     private String ossUrl;
 
     /**
      * 文件名称
      */
-    @NotBlank(message = "文件名称不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "文件名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String fileName;
 
     /**
      * 文件类型
      */
-    @NotBlank(message = "文件类型不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "文件类型不能为空", groups = { AddGroup.class, EditGroup.class })
     private String fileType;
+
+    /**
+     * 版本
+     */
+//    @NotNull(message = "文件版本不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long version;
 
     /**
      * 上传时间
@@ -72,19 +78,19 @@ public class NeeDataSetBo extends BaseEntity {
     /**
      * 文件类型 0数据集  1标准集
      */
-    @NotNull(message = "文件类型 0数据集  1标准集不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "文件类型不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long fileClass;
 
     /**
      * 应用标识 1应用  0不应用
      */
-    @NotNull(message = "应用标识 1应用  0不应用不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "应用标识 1应用  0不应用不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long useFlag;
 
     /**
      * 描述
      */
-    @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String remark;
 
 

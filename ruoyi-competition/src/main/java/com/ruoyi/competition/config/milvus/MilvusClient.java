@@ -29,12 +29,14 @@ import io.milvus.param.highlevel.dml.response.QueryResponse;
 import io.milvus.param.index.CreateIndexParam;
 import io.milvus.response.QueryResultsWrapper;
 import io.milvus.response.SearchResultsWrapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
 @Slf4j
+@RequiredArgsConstructor
 @Component
 public class MilvusClient {
     @Value("${milvus.collectionName}")
@@ -45,10 +47,6 @@ public class MilvusClient {
     private String VECTOR_FIELD;
     private final MilvusServiceClient client;
     private final OllamaEmbedder ollamaEmbedder;
-    public MilvusClient(MilvusServiceClient client, OllamaEmbedder ollamaEmbedder) {
-        this.client = client;
-        this.ollamaEmbedder = ollamaEmbedder;
-    }
 
     /**
      * 创建Collection

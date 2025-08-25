@@ -3,13 +3,10 @@ package com.ruoyi.competition.domain;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
 import java.util.Date;
-import java.math.BigDecimal;
 
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.experimental.Accessors;
 
 /**
  * 需求数据集对象 nee_data_set
@@ -18,6 +15,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @date 2025-08-23
  */
 @Data
+@Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
 @TableName("nee_data_set")
 public class NeeDataSet extends BaseEntity {
@@ -56,7 +54,6 @@ public class NeeDataSet extends BaseEntity {
     /**
      * 文件版本
      */
-    @Version
     private Long version;
     /**
      * 上传时间

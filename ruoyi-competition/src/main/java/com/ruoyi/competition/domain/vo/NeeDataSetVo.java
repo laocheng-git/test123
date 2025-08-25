@@ -62,6 +62,11 @@ public class NeeDataSetVo implements Serializable {
     private String fileType;
 
     /**
+     * 文件版本
+     */
+    @ExcelProperty(value = "文件版本")
+    private Long version;
+    /**
      * 上传时间
      */
     @ExcelProperty(value = "上传时间")

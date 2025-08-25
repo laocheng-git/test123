@@ -14,7 +14,10 @@ public enum CompetitionDataSetTypeEnum {
 
     // 0 数据集 1标准集
     DATASET(0L, "competition-dataset","赛事——数据集"),
-    STANDARD(1L, "competition-standardset","赛事——标准集");
+    STANDARD(1L, "competition-standardset","赛事——标准集"),
+    // 10需求数据集  11需求标准集
+    DEMANDDATASET(10L, "demand-dataset","需求——数据集"),
+    DEMANDSTANDARD(11L, "demand-standardset","需求——标准集");
 
     private final  Long code;
     private final String name;

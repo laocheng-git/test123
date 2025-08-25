@@ -45,4 +45,6 @@ public interface INeeDataSetService {
      * 校验并批量删除需求数据集信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean apply(Long id);
 }

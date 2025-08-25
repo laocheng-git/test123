@@ -26,8 +26,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/vectorsDB")
 public class MilvusOperateController extends BaseController {
-    @Autowired
-    private MilvusClient milvusClient;
+    
+    private final MilvusClient milvusClient;
 
     @GetMapping("/insertRecord")
     public R<MilvusOptrate> insertRecord(MilvusOptrate mo) {

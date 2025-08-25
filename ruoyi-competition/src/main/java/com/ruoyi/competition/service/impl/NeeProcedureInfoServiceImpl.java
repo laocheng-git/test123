@@ -19,10 +19,11 @@ import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
+import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.service.ISysOssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,8 +48,9 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final BizCompetitionInfoMapper bizCompetitionInfoMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionModelMapper bizCompetitionModelMapper;
-    @Autowired
-    private MilvusClient milvusClient;
+    private final ISysOssService sysOssService;
+    private final MilvusClient milvusClient;
+    private final NeeDataSetMapper neeDataSetMapper;
 
     /**
      * 查询需求流程审批详情
@@ -180,7 +182,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     private LambdaQueryWrapper<NeeProcedureInfo> buildQueryWrapper(NeeProcedureInfoBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<NeeProcedureInfo> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getUserId() != null, NeeProcedureInfo::getUserId, bo.getUserId());
         lqw.eq(bo.getIterateModelId() != null, NeeProcedureInfo::getIterateModelId, bo.getIterateModelId());
@@ -222,8 +223,33 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             this.addMilvusOptrate(add);
             //同步状态追踪数据
             this.syncStateTracing(add, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CREATE.getCode());//已创建
+            //数据集信息入库
+            this.insertDataSetData(add.getId(), add.getDataSetId(), CompetitionDataSetTypeEnum.DEMANDDATASET.getCode());
+            this.insertDataSetData(add.getId(), add.getStandardSetId(), CompetitionDataSetTypeEnum.DEMANDSTANDARD.getCode());
         }
         return flag?add.getId():null;
+    }
+
+    /**
+     * 数据集信息入库
+     */
+    private void insertDataSetData(Long demandId, Long ossId, Long datesetType) {
+        SysOssVo sysOssVo = sysOssService.getById(ossId);
+        NeeDataSet neeDataSet = new NeeDataSet()
+            .setDemandId(demandId)
+            .setDelFlag(DelFlagEnum.NORMAL.getCode())
+            .setFileName(sysOssVo.getOriginalName())
+            .setFileType(DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix()))
+            .setUploadTime(new Date())
+            .setVersion(1L)
+            .setFileClass(datesetType)
+            .setUseFlag(CommonYesOrNoEnum.YES.getCode())
+            .setOssId(ossId)
+            .setOssUrl(sysOssVo.getUrl())
+            .setUserId(LoginHelper.getUserId());
+        neeDataSet.setCreateBy(LoginHelper.getUsername());
+        neeDataSet.setCreateTime(new Date());
+        neeDataSetMapper.insert(neeDataSet);
     }
 
     /**

@@ -10,10 +10,14 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.competition.domain.NeeDataSet;
 import com.ruoyi.competition.domain.bo.NeeDataSetBo;
 import com.ruoyi.competition.domain.vo.NeeDataSetVo;
+import com.ruoyi.competition.enums.CompetitionDataSetTypeEnum;
 import com.ruoyi.competition.mapper.NeeDataSetMapper;
 import com.ruoyi.competition.service.INeeDataSetService;
+import com.ruoyi.competition.strategy.demandDataSet.DatasetHandler;
+import com.ruoyi.competition.strategy.demandDataSet.DatasetHandlerHolder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -73,18 +77,23 @@ public class NeeDataSetServiceImpl implements INeeDataSetService {
         return lqw;
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Boolean apply(Long id) {
+        NeeDataSetVo neeDataSetVo = baseMapper.selectVoById(id);
+        Long dataType = neeDataSetVo.getFileClass();
+        String dataSetTypeName = CompetitionDataSetTypeEnum.getNameByCode(dataType);
+        DatasetHandler fetch = DatasetHandlerHolder.fetch(dataSetTypeName);
+        return fetch.apply(neeDataSetVo);
+    }
+
     /**
      * 新增需求数据集
      */
     @Override
     public Boolean insertByBo(NeeDataSetBo bo) {
-        NeeDataSet add = BeanUtil.toBean(bo, NeeDataSet.class);
-        validEntityBeforeSave(add);
-        boolean flag = baseMapper.insert(add) > 0;
-        if (flag) {
-            bo.setId(add.getId());
-        }
-        return flag;
+        DatasetHandler fetch = DatasetHandlerHolder.fetch(CompetitionDataSetTypeEnum.getNameByCode(bo.getFileClass()));
+        return fetch.insertData(bo);
     }
 
     /**

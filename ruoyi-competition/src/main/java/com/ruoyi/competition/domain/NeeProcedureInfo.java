@@ -139,6 +139,14 @@ public class NeeProcedureInfo extends BaseEntity {
     private String integreteDemandId;
 
     /**
+     * 数据集版本
+     */
+    private Long datasetOssVersion;
+    /**
+     * 标准集版本
+     */
+    private Long standardOssVersion;
+    /**
      * 删除标识
      */
     @TableLogic

@@ -3,14 +3,17 @@ package com.ruoyi.competition.controller.demand;
 import java.util.List;
 import java.util.Arrays;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.NeeDataSetBo;
 import com.ruoyi.competition.domain.vo.NeeDataSetVo;
+import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.INeeDataSetService;
 import lombok.RequiredArgsConstructor;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -32,18 +35,25 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/system/dataSet")
+@RequestMapping("/demand/dataSet")
 public class NeeDataSetController extends BaseController {
 
     private final INeeDataSetService iNeeDataSetService;
 
+    private final ApplicationEventPublisher eventPublisher;
     /**
      * 查询需求数据集列表
      */
     @SaCheckPermission("system:dataSet:list")
-    @GetMapping("/list")
-    public TableDataInfo<NeeDataSetVo> list(NeeDataSetBo bo, PageQuery pageQuery) {
+    @GetMapping("/pageList")
+    public TableDataInfo<NeeDataSetVo> pageList(NeeDataSetBo bo, PageQuery pageQuery) {
         return iNeeDataSetService.queryPageList(bo, pageQuery);
+    }
+
+    @SaCheckPermission("system:dataSet:list")
+    @GetMapping("/list")
+    public R<List<NeeDataSetVo>> list(NeeDataSetBo bo) {
+        return R.ok(iNeeDataSetService.queryList(bo));
     }
 
     /**
@@ -70,6 +80,21 @@ public class NeeDataSetController extends BaseController {
     }
 
     /**
+     * 应用
+     */
+    @Log(title = "需求数据集维护", businessType = BusinessType.UPDATE)
+    @PostMapping("/apply")
+    public R<Void> apply(@RequestParam Long id) {
+        NeeDataSetVo neeDataSetVo = iNeeDataSetService.queryById(id);
+        if (neeDataSetVo == null) {
+            return R.fail("需求数据集不存在");
+        }
+        Long demandId = neeDataSetVo.getDemandId();
+        eventPublisher.publishEvent(new SynStatusEvent(this,demandId));
+        return toAjax(iNeeDataSetService.apply(id));
+    }
+
+    /**
      * 新增需求数据集
      */
     @SaCheckPermission("system:dataSet:add")
@@ -77,6 +102,9 @@ public class NeeDataSetController extends BaseController {
     @RepeatSubmit()
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody NeeDataSetBo bo) {
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getDemandId()));
+        NeeDataSetBo datasetInfoBo = new NeeDataSetBo();
+        BeanUtil.copyProperties(bo, datasetInfoBo);
         return toAjax(iNeeDataSetService.insertByBo(bo));
     }
 
