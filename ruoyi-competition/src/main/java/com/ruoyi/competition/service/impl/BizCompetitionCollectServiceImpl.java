@@ -10,13 +10,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.competition.domain.BizCompetitionCollect;
+import com.ruoyi.competition.domain.BizEcoCommunity;
 import com.ruoyi.competition.domain.bo.BizCompetitionCollectBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionCollectVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
-import com.ruoyi.competition.facade.CompetitionFacadeService;
 import com.ruoyi.competition.mapper.BizCompetitionCollectMapper;
+import com.ruoyi.competition.mapper.BizEcoCommunityMapper;
 import com.ruoyi.competition.service.IBizCompetitionCollectService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,7 +41,7 @@ import java.util.stream.Collectors;
 public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectService {
 
     private final BizCompetitionCollectMapper baseMapper;
-    private final CompetitionFacadeService competitionFacadeService;
+    private final BizEcoCommunityMapper bizEcoCommunityMapper;
 
     /**
      * 查询赛事收藏
@@ -144,6 +145,9 @@ public class BizCompetitionCollectServiceImpl implements IBizCompetitionCollectS
             return Collections.emptyList();
         }
         List<Long> ids = bizCompetitionCollectVos.stream().map(BizCompetitionCollectVo::getBizId).collect(Collectors.toList());
-        return competitionFacadeService.selectCommentListByIds(ids);
+        return bizEcoCommunityMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
+            .in(BizEcoCommunity::getId, ids)
+            .orderByDesc(BizEcoCommunity::getCreateTime)
+        );
     }
 }
