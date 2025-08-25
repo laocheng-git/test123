@@ -6,7 +6,7 @@
 
     <resultMap type="com.ruoyi.competition.domain.BizCompetitionDatasetInfo" id="BizCompetitionDatasetInfoResult">
         <result property="id" column="id"/>
-        <result property="competitionId" column="competition_id"/>
+        <result property="bizId" column="biz_id"/>
         <result property="createBy" column="create_by"/>
         <result property="updateBy" column="update_by"/>
         <result property="createTime" column="create_time"/>
@@ -22,6 +22,7 @@
         <result property="ossId" column="oss_id"/>
         <result property="ossUrl" column="oss_url"/>
         <result property="dataType" column="data_type"/>
+        <result property="bizType" column="biz_type"/>
     </resultMap>
 
 

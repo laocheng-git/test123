@@ -28,10 +28,10 @@ public class BizCompetitionDatasetInfoBo extends BaseEntity {
     private Long id;
 
     /**
-     * 赛事ID
+     * 业务ID
      */
-    @NotNull(message = "赛事ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long competitionId;
+    @NotNull(message = "业务ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizId;
 
     /**
      * 用户ID
@@ -70,18 +70,27 @@ public class BizCompetitionDatasetInfoBo extends BaseEntity {
     private Long useFlag;
 
     /**
-     * OOS文件ID
+     * 文件ID
      */
-    @NotNull(message = "文件ID不能为空")
+    @NotNull(message = "文件ID不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long ossId;
+
     /**
-     * OOS文件URL
+     * 文件URL
      */
+//    @NotBlank(message = "文件URL不能为空", groups = { AddGroup.class, EditGroup.class })
     private String ossUrl;
 
     /**
      * 类型 0 数据集 1标准集
      */
-    @NotNull(message = "类型不能为空  0 数据集 1标准集")
+    @NotNull(message = "类型 0 数据集 1标准集不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long dataType;
+
+    /**
+     * 业务类型 0赛事 1需求
+     */
+    @NotNull(message = "业务类型 0赛事 1需求不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
+
 }
