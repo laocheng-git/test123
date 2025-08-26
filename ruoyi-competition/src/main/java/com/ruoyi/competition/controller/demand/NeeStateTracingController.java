@@ -42,7 +42,7 @@ public class NeeStateTracingController extends BaseController {
     /**
      * 查询需求状态追踪列表
      */
-    @SaCheckPermission("demand:stateTracing:list")
+//    @SaCheckPermission("demand:stateTracing:list")
     @GetMapping("/list")
     public TableDataInfo<NeeStateTracingVo> list(NeeStateTracingBo bo, PageQuery pageQuery) {
         return iNeeStateTracingService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class NeeStateTracingController extends BaseController {
     /**
      * 导出需求状态追踪列表
      */
-    @SaCheckPermission("demand:stateTracing:export")
+//    @SaCheckPermission("demand:stateTracing:export")
     @Log(title = "需求状态追踪", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(NeeStateTracingBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class NeeStateTracingController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("demand:stateTracing:query")
+//    @SaCheckPermission("demand:stateTracing:query")
     @GetMapping("/{id}")
     public R<NeeStateTracingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class NeeStateTracingController extends BaseController {
     /**
      * 新增需求状态追踪
      */
-    @SaCheckPermission("demand:stateTracing:add")
+//    @SaCheckPermission("demand:stateTracing:add")
     @Log(title = "需求状态追踪", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class NeeStateTracingController extends BaseController {
     /**
      * 修改需求状态追踪
      */
-    @SaCheckPermission("demand:stateTracing:edit")
+//    @SaCheckPermission("demand:stateTracing:edit")
     @Log(title = "需求状态追踪", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class NeeStateTracingController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("demand:stateTracing:remove")
+//    @SaCheckPermission("demand:stateTracing:remove")
     @Log(title = "需求状态追踪", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

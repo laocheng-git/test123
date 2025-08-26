@@ -42,7 +42,7 @@ public class NeeDemandDeveloperInfoController extends BaseController {
     /**
      * 查询需求开发者信息列表
      */
-    @SaCheckPermission("demand:demandDeveloperInfo:list")
+//    @SaCheckPermission("demand:demandDeveloperInfo:list")
     @GetMapping("/list")
     public TableDataInfo<NeeDemandDeveloperInfoVo> list(NeeDemandDeveloperInfoBo bo, PageQuery pageQuery) {
         return iNeeDemandDeveloperInfoService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class NeeDemandDeveloperInfoController extends BaseController {
     /**
      * 导出需求开发者信息列表
      */
-    @SaCheckPermission("demand:demandDeveloperInfo:export")
+//    @SaCheckPermission("demand:demandDeveloperInfo:export")
     @Log(title = "需求开发者信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(NeeDemandDeveloperInfoBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class NeeDemandDeveloperInfoController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("demand:demandDeveloperInfo:query")
+//    @SaCheckPermission("demand:demandDeveloperInfo:query")
     @GetMapping("/{id}")
     public R<NeeDemandDeveloperInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class NeeDemandDeveloperInfoController extends BaseController {
     /**
      * 新增需求开发者信息
      */
-    @SaCheckPermission("demand:demandDeveloperInfo:add")
+//    @SaCheckPermission("demand:demandDeveloperInfo:add")
     @Log(title = "需求开发者信息", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class NeeDemandDeveloperInfoController extends BaseController {
     /**
      * 修改需求开发者信息
      */
-    @SaCheckPermission("demand:demandDeveloperInfo:edit")
+//    @SaCheckPermission("demand:demandDeveloperInfo:edit")
     @Log(title = "需求开发者信息", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class NeeDemandDeveloperInfoController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("demand:demandDeveloperInfo:remove")
+//    @SaCheckPermission("demand:demandDeveloperInfo:remove")
     @Log(title = "需求开发者信息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

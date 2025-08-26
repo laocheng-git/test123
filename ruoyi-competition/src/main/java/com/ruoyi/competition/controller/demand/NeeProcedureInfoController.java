@@ -41,7 +41,7 @@ public class NeeProcedureInfoController extends BaseController {
     /**
      * 查询需求列表（分页）
      */
-    @SaCheckPermission("demand:procedureInfo:list")
+//    @SaCheckPermission("demand:procedureInfo:list")
     @GetMapping("/list")
     public TableDataInfo<NeeProcedureInfoVo> list(NeeProcedureInfoBo bo, PageQuery pageQuery) {
         return iNeeProcedureInfoService.queryPageList(bo, pageQuery);
@@ -50,7 +50,7 @@ public class NeeProcedureInfoController extends BaseController {
     /**
      * 导出需求列表
      */
-    @SaCheckPermission("demand:procedureInfo:export")
+//    @SaCheckPermission("demand:procedureInfo:export")
     @Log(title = "需求流程审批", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(NeeProcedureInfoBo bo, HttpServletResponse response) {
@@ -72,7 +72,7 @@ public class NeeProcedureInfoController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("demand:procedureInfo:query")
+//    @SaCheckPermission("demand:procedureInfo:query")
     @GetMapping("/{id}")
     public R<NeeProcedureInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -82,7 +82,7 @@ public class NeeProcedureInfoController extends BaseController {
     /**
      * 新增需求流程审批
      */
-    @SaCheckPermission("demand:procedureInfo:add")
+//    @SaCheckPermission("demand:procedureInfo:add")
     @Log(title = "需求流程审批", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -108,7 +108,7 @@ public class NeeProcedureInfoController extends BaseController {
     /**
      * 修改需求流程审批
      */
-    @SaCheckPermission("demand:procedureInfo:edit")
+//    @SaCheckPermission("demand:procedureInfo:edit")
     @Log(title = "需求流程审批", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/updateDemandState/{codeType}")
@@ -132,7 +132,7 @@ public class NeeProcedureInfoController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("demand:procedureInfo:remove")
+//    @SaCheckPermission("demand:procedureInfo:remove")
     @Log(title = "需求流程审批", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

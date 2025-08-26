@@ -42,7 +42,7 @@ public class NeeModelSubmitRecordController extends BaseController {
     /**
      * 查询需求模型提交记录列表
      */
-    @SaCheckPermission("demand:modelSubmitRecord:list")
+//    @SaCheckPermission("demand:modelSubmitRecord:list")
     @GetMapping("/list")
     public TableDataInfo<NeeModelSubmitRecordVo> list(NeeModelSubmitRecordBo bo, PageQuery pageQuery) {
         return iNeeModelSubmitRecordService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class NeeModelSubmitRecordController extends BaseController {
     /**
      * 导出需求模型提交记录列表
      */
-    @SaCheckPermission("demand:modelSubmitRecord:export")
+//    @SaCheckPermission("demand:modelSubmitRecord:export")
     @Log(title = "需求模型提交记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(NeeModelSubmitRecordBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class NeeModelSubmitRecordController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("demand:modelSubmitRecord:query")
+//    @SaCheckPermission("demand:modelSubmitRecord:query")
     @GetMapping("/{id}")
     public R<NeeModelSubmitRecordVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class NeeModelSubmitRecordController extends BaseController {
     /**
      * 新增需求模型提交记录
      */
-    @SaCheckPermission("demand:modelSubmitRecord:add")
+//    @SaCheckPermission("demand:modelSubmitRecord:add")
     @Log(title = "需求模型提交记录", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class NeeModelSubmitRecordController extends BaseController {
     /**
      * 修改需求模型提交记录
      */
-    @SaCheckPermission("demand:modelSubmitRecord:edit")
+//    @SaCheckPermission("demand:modelSubmitRecord:edit")
     @Log(title = "需求模型提交记录", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class NeeModelSubmitRecordController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("demand:modelSubmitRecord:remove")
+//    @SaCheckPermission("demand:modelSubmitRecord:remove")
     @Log(title = "需求模型提交记录", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

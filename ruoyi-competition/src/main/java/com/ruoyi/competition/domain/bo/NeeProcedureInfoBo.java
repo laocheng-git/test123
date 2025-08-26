@@ -186,7 +186,7 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 模型遴选id集合
      */
-    private List<Long> choseModelIds;
+    private List<NeeSelectionModelInofBo> choseModels;
 
     /**
      * 单位

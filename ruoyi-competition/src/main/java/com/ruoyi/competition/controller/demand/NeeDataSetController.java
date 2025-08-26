@@ -44,13 +44,13 @@ public class NeeDataSetController extends BaseController {
     /**
      * 查询需求数据集列表
      */
-    @SaCheckPermission("system:dataSet:list")
+//    @SaCheckPermission("system:dataSet:list")
     @GetMapping("/pageList")
     public TableDataInfo<NeeDataSetVo> pageList(NeeDataSetBo bo, PageQuery pageQuery) {
         return iNeeDataSetService.queryPageList(bo, pageQuery);
     }
 
-    @SaCheckPermission("system:dataSet:list")
+//    @SaCheckPermission("system:dataSet:list")
     @GetMapping("/list")
     public R<List<NeeDataSetVo>> list(NeeDataSetBo bo) {
         return R.ok(iNeeDataSetService.queryList(bo));
@@ -59,7 +59,7 @@ public class NeeDataSetController extends BaseController {
     /**
      * 导出需求数据集列表
      */
-    @SaCheckPermission("system:dataSet:export")
+//    @SaCheckPermission("system:dataSet:export")
     @Log(title = "需求数据集", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(NeeDataSetBo bo, HttpServletResponse response) {
@@ -72,7 +72,7 @@ public class NeeDataSetController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("system:dataSet:query")
+//    @SaCheckPermission("system:dataSet:query")
     @GetMapping("/{id}")
     public R<NeeDataSetVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -97,7 +97,7 @@ public class NeeDataSetController extends BaseController {
     /**
      * 新增需求数据集
      */
-    @SaCheckPermission("system:dataSet:add")
+//    @SaCheckPermission("system:dataSet:add")
     @Log(title = "需求数据集", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -111,7 +111,7 @@ public class NeeDataSetController extends BaseController {
     /**
      * 修改需求数据集
      */
-    @SaCheckPermission("system:dataSet:edit")
+//    @SaCheckPermission("system:dataSet:edit")
     @Log(title = "需求数据集", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -124,7 +124,7 @@ public class NeeDataSetController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("system:dataSet:remove")
+//    @SaCheckPermission("system:dataSet:remove")
     @Log(title = "需求数据集", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

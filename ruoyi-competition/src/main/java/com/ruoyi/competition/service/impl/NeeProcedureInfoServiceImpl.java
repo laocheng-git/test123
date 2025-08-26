@@ -12,6 +12,7 @@ import com.ruoyi.competition.config.milvus.MilvusClient;
 import com.ruoyi.competition.constant.DemandUpdateType;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
+import com.ruoyi.competition.domain.bo.NeeSelectionModelInofBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.domain.vo.NeeDemandQuantityVo;
 import com.ruoyi.competition.domain.vo.NeeDemandStatisticsVo;
@@ -51,6 +52,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final ISysOssService sysOssService;
     private final MilvusClient milvusClient;
     private final NeeDataSetMapper neeDataSetMapper;
+    private final NeeSelectionModelInofMapper neeSelectionModelInofMapper;
 
     /**
      * 查询需求流程审批详情
@@ -61,8 +63,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
         //查询关联的流程审批信息
         List<NeeStateTracing> stateList = stateTracingMapper.selectList(new LambdaQueryWrapper<NeeStateTracing>()
-            .eq(NeeStateTracing::getDemandId, id)
-            .eq(NeeStateTracing::getUserId , LoginHelper.getUserId()));
+            .eq(NeeStateTracing::getDemandId, id));
+//            .eq(NeeStateTracing::getUserId , LoginHelper.getUserId()));
         //查询关联的需求互动信息
         TableDataInfo<ApiCommunityTreeVo> treeList = IBizEcoCommunityService.demandTreeList(id);
 
@@ -224,8 +226,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             //同步状态追踪数据
             this.syncStateTracing(add, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CREATE.getCode());//已创建
             //数据集信息入库
-            this.insertDataSetData(add.getId(), add.getDataSetId(), CompetitionDataSetTypeEnum.DEMANDDATASET.getCode());
-            this.insertDataSetData(add.getId(), add.getStandardSetId(), CompetitionDataSetTypeEnum.DEMANDSTANDARD.getCode());
+            if("ss".equals(add.getDemandType())){//赛事需求
+                this.insertDataSetData(add.getId(), add.getDataSetId(), CompetitionDataSetTypeEnum.DEMANDDATASET.getCode());
+                this.insertDataSetData(add.getId(), add.getStandardSetId(), CompetitionDataSetTypeEnum.DEMANDSTANDARD.getCode());
+            }else{
+                this.insertDataSetData(add.getId(), add.getDataSetId(), CompetitionDataSetTypeEnum.DEMANDDATASET.getCode());
+            }
+
         }
         return flag?add.getId():null;
     }
@@ -315,16 +322,21 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             demandId = bo.getId();
         }
         //模型遴选
-        List<Long> choseModelIds = bo.getChoseModelIds();
-        if(!choseModelIds.isEmpty()) {//模型反馈
-            choseModelIds.forEach(item -> {
-                //todo 新需求 关联 匹配模型
-
-
+        List<NeeSelectionModelInofBo> choseModelsbo = bo.getChoseModels();
+        if(!choseModelsbo.isEmpty()) {//模型反馈
+            //关联遴选模型
+            List<NeeSelectionModelInof> choseModels = new ArrayList<>();
+            choseModelsbo.forEach(item -> {
+                NeeSelectionModelInof neeSelectionModelInof = new NeeSelectionModelInof();
+                BeanUtils.copyProperties(neeSelectionModelInof, item);
+                choseModels.add(neeSelectionModelInof);
             });
+            neeSelectionModelInofMapper.insertBatch(choseModels);
+
             NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
             NeeProcedureInfo npi = baseMapper.selectById(demandId);
             BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+            neeProcedureInfoBo.setDemandOpinion(bo.getDemandOpinion());//意见
             neeProcedureInfoBo.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());//通过
             flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.WAIT_CONFIRM);//模型反馈
             log.info("模型遴选完成，需求id: {}", demandId);
@@ -332,6 +344,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
             NeeProcedureInfo npi = baseMapper.selectById(demandId);
             BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+            neeProcedureInfoBo.setDemandOpinion(bo.getDemandOpinion());//意见
             neeProcedureInfoBo.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());//通过
             flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.WAIT_APPROVE);//需求提审
             log.info("需求提审完成。需求id: {}", demandId);

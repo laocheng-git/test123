@@ -42,7 +42,7 @@ public class NeeTemplateInfoController extends BaseController {
     /**
      * 查询需求模板列表
      */
-    @SaCheckPermission("demand:templateInfo:list")
+//    @SaCheckPermission("demand:templateInfo:list")
     @GetMapping("/list")
     public TableDataInfo<NeeTemplateInfoVo> list(NeeTemplateInfoBo bo, PageQuery pageQuery) {
         return iNeeTemplateInfoService.queryPageList(bo, pageQuery);
@@ -51,7 +51,7 @@ public class NeeTemplateInfoController extends BaseController {
     /**
      * 导出需求模板列表
      */
-    @SaCheckPermission("demand:templateInfo:export")
+//    @SaCheckPermission("demand:templateInfo:export")
     @Log(title = "需求模板", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(NeeTemplateInfoBo bo, HttpServletResponse response) {
@@ -64,7 +64,7 @@ public class NeeTemplateInfoController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("demand:templateInfo:query")
+//    @SaCheckPermission("demand:templateInfo:query")
     @GetMapping("/{id}")
     public R<NeeTemplateInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -74,7 +74,7 @@ public class NeeTemplateInfoController extends BaseController {
     /**
      * 新增需求模板
      */
-    @SaCheckPermission("demand:templateInfo:add")
+//    @SaCheckPermission("demand:templateInfo:add")
     @Log(title = "需求模板", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -85,7 +85,7 @@ public class NeeTemplateInfoController extends BaseController {
     /**
      * 修改需求模板
      */
-    @SaCheckPermission("demand:templateInfo:edit")
+//    @SaCheckPermission("demand:templateInfo:edit")
     @Log(title = "需求模板", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -98,7 +98,7 @@ public class NeeTemplateInfoController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("demand:templateInfo:remove")
+//    @SaCheckPermission("demand:templateInfo:remove")
     @Log(title = "需求模板", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

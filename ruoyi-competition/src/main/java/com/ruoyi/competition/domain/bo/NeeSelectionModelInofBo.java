@@ -1,0 +1,79 @@
+package com.ruoyi.competition.domain.bo;
+
+import com.ruoyi.common.core.validate.AddGroup;
+import com.ruoyi.common.core.validate.EditGroup;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import javax.validation.constraints.*;
+
+import java.util.Date;
+
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 模型遴选数据业务对象 nee_selection_model_inof
+ *
+ * @author ruoyi
+ * @date 2025-08-26
+ */
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class NeeSelectionModelInofBo extends BaseEntity {
+
+    /**
+     * 主键
+     */
+    @NotNull(message = "主键不能为空", groups = { EditGroup.class })
+    private Long id;
+
+    /**
+     * 需求id
+     */
+    @NotNull(message = "需求id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long demandId;
+
+    /**
+     * 模型名称
+     */
+    @NotBlank(message = "模型名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String modelName;
+
+    /**
+     * 提交单位
+     */
+    @NotBlank(message = "提交单位不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String subUnit;
+
+    /**
+     * 提交部门
+     */
+    @NotBlank(message = "提交部门不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String subDept;
+
+    /**
+     * 关键词
+     */
+    @NotBlank(message = "关键词不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String keyWords;
+
+    /**
+     * 相似度
+     */
+    @NotBlank(message = "相似度不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String similarity;
+
+    /**
+     * 反馈分数
+     */
+    @NotBlank(message = "反馈分数不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String feedbackScore;
+
+    /**
+     * 提交时间
+     */
+    @NotNull(message = "提交时间不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Date subTime;
+
+
+}
