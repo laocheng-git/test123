@@ -146,6 +146,11 @@ public class NeeProcedureInfo extends BaseEntity {
      * 标准集版本
      */
     private Long standardOssVersion;
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
     /**
      * 删除标识
      */

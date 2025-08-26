@@ -60,7 +60,7 @@ public class StandarsetHandler extends AbstractDatasetHandler {
             NeedStatusEnum.WAIT_APPROVE.getCode(),
             NeedStatusEnum.WAIT_ISSUE.getCode()
         ).contains(status)) {
-            throw new RuntimeException("该需求状态不能进行操数据集");
+            throw new RuntimeException("该需求状态不能进行操标准集");
         }
 
         NeeDataSet add = BeanUtil.toBean(bo, NeeDataSet.class);
@@ -70,9 +70,9 @@ public class StandarsetHandler extends AbstractDatasetHandler {
         if (sysOssVo == null) {
             throw new RuntimeException("文件信息不存在");
         }
-        String fileType = DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+        String fileType = StandardsetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
         if (fileType == null) {
-            throw new RuntimeException("文件类型不符合数据集要求");
+            throw new RuntimeException("文件类型不符合标准集要求");
         }
 
         Long lastVersion = getLastVersion(demandId, bo.getFileClass());
@@ -102,7 +102,7 @@ public class StandarsetHandler extends AbstractDatasetHandler {
     public Boolean apply(NeeDataSetVo neeDataSetVo) {
         Long useFlag = neeDataSetVo.getUseFlag();
         if (useFlag == 1L) {
-            throw new RuntimeException("需求数据集正在应用中");
+            throw new RuntimeException("需求标准集正在应用中");
         }
 
         Long demandId = neeDataSetVo.getDemandId();

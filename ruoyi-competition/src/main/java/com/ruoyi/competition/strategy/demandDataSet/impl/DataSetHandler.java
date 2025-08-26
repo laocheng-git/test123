@@ -70,7 +70,7 @@ public class DataSetHandler extends AbstractDatasetHandler {
         if (sysOssVo == null) {
             throw new RuntimeException("文件信息不存在");
         }
-        String fileType = DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+        String fileType = StandardsetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
         if (fileType == null) {
             throw new RuntimeException("文件类型不符合数据集要求");
         }

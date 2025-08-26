@@ -235,6 +235,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     private void insertDataSetData(Long demandId, Long ossId, Long datesetType) {
         SysOssVo sysOssVo = sysOssService.getById(ossId);
+        if (sysOssVo == null) {
+            throw new RuntimeException("文件信息不存在");
+        }
+        String fileType = StandardsetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+        if (fileType == null) {
+            throw new RuntimeException("文件类型不符合要求");
+        }
         NeeDataSet neeDataSet = new NeeDataSet()
             .setDemandId(demandId)
             .setDelFlag(DelFlagEnum.NORMAL.getCode())
@@ -433,7 +440,15 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(NeeProcedureInfo entity){
-        //TODO 做一些数据校验,如唯一约束
+        //校验需求文件类型
+        SysOssVo sysOssVo = sysOssService.getById(entity.getDemandFileId());
+        if (sysOssVo == null) {
+            throw new RuntimeException("文件信息不存在");
+        }
+        String fileType = DemandFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+        if (fileType == null) {
+            throw new RuntimeException("文件类型不符合要求");
+        }
     }
 
     /**

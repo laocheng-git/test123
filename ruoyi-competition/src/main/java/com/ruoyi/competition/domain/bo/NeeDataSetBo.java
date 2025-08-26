@@ -72,7 +72,7 @@ public class NeeDataSetBo extends BaseEntity {
     /**
      * 上传时间
      */
-    @NotNull(message = "上传时间不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "上传时间不能为空", groups = { AddGroup.class, EditGroup.class })
     private Date uploadTime;
 
     /**

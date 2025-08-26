@@ -184,6 +184,11 @@ public class NeeProcedureInfoVo implements Serializable {
     private Long commentNum;
 
     /**
+     * 创建时间
+     */
+    private Date createTime;
+
+    /**
      * 需求状态追踪
      * */
     private List<NeeStateTracing> listStateTracing;
