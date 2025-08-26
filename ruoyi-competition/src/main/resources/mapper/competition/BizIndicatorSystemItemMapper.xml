@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.BizIndicatorSystemItemMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.BizIndicatorSystemItem" id="BizIndicatorSystemItemResult">
+        <result property="id" column="id"/>
+        <result property="systemId" column="system_id"/>
+        <result property="nodeName" column="node_name"/>
+        <result property="nodeLevel" column="node_level"/>
+        <result property="nodeParent" column="node_parent"/>
+        <result property="remark" column="remark"/>
+        <result property="indicatorWeight" column="indicator_weight"/>
+        <result property="calcMethod" column="calc_method"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="indicatorClass" column="indicator_class"/>
+    </resultMap>
+
+
+</mapper>

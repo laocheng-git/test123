@@ -1,0 +1,49 @@
+package com.ruoyi.competition.service;
+
+import com.ruoyi.competition.domain.BizModelFeedbackEvaluation;
+import com.ruoyi.competition.domain.vo.BizModelFeedbackEvaluationVo;
+import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.domain.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 模型反馈评价Service接口
+ *
+ * @author ruoyi
+ * @date 2025-08-26
+ */
+public interface IBizModelFeedbackEvaluationService {
+
+    /**
+     * 查询模型反馈评价
+     */
+    BizModelFeedbackEvaluationVo queryById(Long id);
+
+    /**
+     * 查询模型反馈评价列表
+     */
+    TableDataInfo<BizModelFeedbackEvaluationVo> queryPageList(BizModelFeedbackEvaluationBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询模型反馈评价列表
+     */
+    List<BizModelFeedbackEvaluationVo> queryList(BizModelFeedbackEvaluationBo bo);
+
+    /**
+     * 新增模型反馈评价
+     */
+    Boolean insertByBo(BizModelFeedbackEvaluationBo bo);
+
+    /**
+     * 修改模型反馈评价
+     */
+    Boolean updateByBo(BizModelFeedbackEvaluationBo bo);
+
+    /**
+     * 校验并批量删除模型反馈评价信息
+     */
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+}
