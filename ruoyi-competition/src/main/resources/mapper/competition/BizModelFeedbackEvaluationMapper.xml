@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.BizModelFeedbackEvaluationMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.BizModelFeedbackEvaluation" id="BizModelFeedbackEvaluationResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="modelField" column="model_field"/>
+        <result property="techClass" column="tech_class"/>
+        <result property="remark" column="remark"/>
+        <result property="registTime" column="regist_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="submitUserId" column="submit_user_id"/>
+        <result property="submitUserName" column="submit_user_name"/>
+        <result property="workPlace" column="work_place"/>
+        <result property="phone" column="phone"/>
+        <result property="score" column="score"/>
+        <result property="scoreJson" column="score_json"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="checkScore" column="check_score"/>
+    </resultMap>
+
+
+</mapper>
