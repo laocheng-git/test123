@@ -287,18 +287,16 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         //需求id
         Long demandId = null;
         if(bo.getId() == null){//需求整合
-            //新增整合需求
-            demandId = this.insertByBo(bo);
+            demandId = this.insertByBo(bo);//新增整合需求
             if(demandId != null){//新增需求整合后的 新需求
-                //需求整合
                 List<Long> originalDemandIds = bo.getOriginalDemandIds();
-                String result = originalDemandIds.stream()
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(","));
-                //新需求 关联 原始需求
-                NeeProcedureInfo update = baseMapper.selectById(demandId).setIntegreteDemandId(result);//原始需求id集合
-                baseMapper.updateById(update);
                 if(!originalDemandIds.isEmpty()){
+                    String result = originalDemandIds.stream()
+                        .map(String::valueOf)
+                        .collect(Collectors.joining(","));
+                    //新需求 关联 原始需求
+                    NeeProcedureInfo update = baseMapper.selectById(demandId).setIntegreteDemandId(result);//原始需求id集合
+                    baseMapper.updateById(update);
                     originalDemandIds.forEach(item ->{
                         //并将原始需求状态改成“已取消”
                         NeeProcedureInfo npi = baseMapper.selectById(item);
@@ -306,6 +304,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                         BeanUtils.copyProperties(npi, neeProcedureInfoBo);
                         updateByBo(neeProcedureInfoBo , DemandUpdateType.CANCEL_NEED);//已取消
                     });
+                }else{
+                    log.info("未关联任何原始需求,整合需求id: {}", demandId);
                 }
             }else{
                 throw new RuntimeException("新增整合需求异常，请联系管理员。");
@@ -327,14 +327,15 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             BeanUtils.copyProperties(npi, neeProcedureInfoBo);
             neeProcedureInfoBo.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());//通过
             flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.WAIT_CONFIRM);//模型反馈
+            log.info("模型遴选完成，需求id: {}", demandId);
         }else{//需求提审
             NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
             NeeProcedureInfo npi = baseMapper.selectById(demandId);
             BeanUtils.copyProperties(npi, neeProcedureInfoBo);
             neeProcedureInfoBo.setApprovalStatus(CompetitionInfoApprovalStatusEnum.PASS.getCode());//通过
             flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.WAIT_APPROVE);//需求提审
+            log.info("需求提审完成。需求id: {}", demandId);
         }
-
         return flag;
     }
 
@@ -350,16 +351,20 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 update.setDemandCheckState(NeedStatusEnum.WAIT_CONFIRM.getCode()); //待确认
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CHECK.getCode());//已核对
+                log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_CONFIRM.getDesc());
                 break;
             case DemandUpdateType.WAIT_CONFIRM://1.模型反馈 approvalStatus：2通过   2. 退回需求 approvalStatus：1反馈驳回
                 if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) {
                     update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
                     // 同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.FEEDBACK_REJECT.getCode()); //反馈驳回
+                    log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.MANAGER_REJECT.getDesc());
+
                 } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) {
                     update.setDemandCheckState(NeedStatusEnum.WAIT_CHECK.getCode()); // 待核对
                     // 同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_FEEDBACK.getCode()); // 已反馈
+                    log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_CHECK.getDesc());
                 }
                 break;
             case DemandUpdateType.WAIT_APPROVE://需求提审
@@ -367,10 +372,12 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                     update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
                     // 同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.FEEDBACK_REJECT.getCode()); // 反馈驳回
+                    log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.MANAGER_REJECT.getDesc());
                 } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) { // 同意
                     update.setDemandCheckState(NeedStatusEnum.WAIT_APPROVE.getCode()); //待审核
                     //同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CONFIRM.getCode());//已确认
+                    log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_APPROVE.getDesc());
                 }
                 break;
             case DemandUpdateType.WAIT_ISSUE://需求审批
@@ -381,10 +388,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                     update.setDemandCheckState(NeedStatusEnum.AUDIT_REJECT.getCode()); // 审核驳回
                     // 同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.AUDIT_REJECT.getCode()); // 审核驳回
+                    log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.AUDIT_REJECT.getDesc());
                 } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) { // 同意
                     update.setDemandCheckState(NeedStatusEnum.WAIT_ISSUE.getCode()); // 待下发
                     // 同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_REVIEW.getCode()); // 已审核
+                    log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_ISSUE.getDesc());
+
                 }
                 break;
             case DemandUpdateType.DEVELOPING://需求下发
@@ -393,19 +403,23 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                     throw new RuntimeException("需求状态已撤回，请知悉。");
                 }
                 update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode()); //开发中
+                log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.DEVELOPING.getDesc());
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_ISSUE.getCode());//已下发
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.UNDER_DEVELOPMENT.getCode());//开发中
                 break;
             case DemandUpdateType.COMPLETED://提交模型，发布人满意的情况下需求完成。
                 update.setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()); //已完成
+                update.setFinishTime(new Date());//需求完成时间
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.FINISHED.getCode());//已完成
+                log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.COMPLETED.getDesc());
                 break;
             case DemandUpdateType.CANCEL_NEED://已取消
                 update.setDemandCheckState(NeedStatusEnum.CANCEL_NEED.getCode()); //撤销需求
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.CANCEL.getCode());//已取消
+                log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.CANCEL_NEED.getDesc());
                 break;
             default:
                 throw new RuntimeException("修改需求状态异常，请联系管理员。");
@@ -419,6 +433,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         List<NeeProcedureInfo> updateList = new ArrayList<>();
         boList.forEach(item -> {
             if (Objects.equals(item.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+                log.info("需求状态已撤回,id: {}", item.getId());
                 return;  // 对已撤回的需求不做处理，跳过当前 item
             }
             NeeProcedureInfo update = BeanUtil.toBean(item, NeeProcedureInfo.class);

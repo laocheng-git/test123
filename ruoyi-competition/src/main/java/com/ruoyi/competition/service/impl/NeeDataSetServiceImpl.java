@@ -119,7 +119,15 @@ public class NeeDataSetServiceImpl implements INeeDataSetService {
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
-            //TODO 做一些业务上的校验,判断是否需要校验
+            ids.forEach(item -> {
+                NeeDataSetVo neeDataSetVo = baseMapper.selectVoById(item);
+                if (neeDataSetVo == null) {
+                    throw new RuntimeException("数据信息不存在，请重新选择。");
+                }
+                if (neeDataSetVo.getUseFlag() == 1L) {
+                    throw new RuntimeException("数据信息应用中，请重新选择。");
+                }
+            });
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }

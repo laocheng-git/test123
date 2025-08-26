@@ -184,6 +184,21 @@ public class NeeProcedureInfoVo implements Serializable {
     private Long commentNum;
 
     /**
+     * 数据集版本
+     */
+    private Long datasetOssVersion;
+
+    /**
+     * 标准集版本
+     */
+    private Long standardOssVersion;
+
+    /**
+     * 需求完成时间
+     * */
+    private Date finishTime;
+
+    /**
      * 创建时间
      */
     private Date createTime;
