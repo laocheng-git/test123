@@ -121,4 +121,9 @@ public class BizCompetitionModel extends BaseEntity {
      * 模型作品密码
      */
     private String modelFilePassword;
+
+    /**
+     * 模型作品备注
+     */
+    private String modelFileRemark;
 }

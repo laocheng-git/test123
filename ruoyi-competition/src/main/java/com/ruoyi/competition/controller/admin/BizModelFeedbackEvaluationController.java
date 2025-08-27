@@ -11,7 +11,9 @@ import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
+import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationCorrectBo;
 import com.ruoyi.competition.domain.vo.BizModelFeedbackEvaluationVo;
+import com.ruoyi.competition.domain.vo.FeedbackEvaluationCompareVO;
 import com.ruoyi.competition.service.IBizModelFeedbackEvaluationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -104,7 +106,27 @@ public class BizModelFeedbackEvaluationController extends BaseController {
         return toAjax(iBizModelFeedbackEvaluationService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
 
-    // 人工校正
+    /**
+     * 人工校正
+     * @param bo
+     * @return
+     */
+    @Log(title = "模型反馈评价-人工校正", businessType = BusinessType.UPDATE)
+    @PostMapping("/correct")
+    public R<Void> correct(@RequestBody BizModelFeedbackEvaluationCorrectBo bo) {
 
-    // 对比分析
+        return toAjax(iBizModelFeedbackEvaluationService.correct(bo));
+    }
+
+    /**
+     * 对比分析
+     * @param ids
+     * @return
+     */
+    @Log(title = "模型反馈评价-对比分析", businessType = BusinessType.OTHER)
+    @PostMapping("/compare/{ids}")
+    public R<FeedbackEvaluationCompareVO> compare(@PathVariable("ids") String ids) {
+
+        return R.ok(iBizModelFeedbackEvaluationService.compare(ids));
+    }
 }

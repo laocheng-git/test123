@@ -1,10 +1,12 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizModelFeedbackEvaluation;
-import com.ruoyi.competition.domain.vo.BizModelFeedbackEvaluationVo;
-import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizModelFeedbackEvaluation;
+import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
+import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationCorrectBo;
+import com.ruoyi.competition.domain.vo.BizModelFeedbackEvaluationVo;
+import com.ruoyi.competition.domain.vo.FeedbackEvaluationCompareVO;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +48,22 @@ public interface IBizModelFeedbackEvaluationService {
      * 校验并批量删除模型反馈评价信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizModelFeedbackEvaluationVo> queryListByField(Long modelFieldVal);
+
+    void updateById(BizModelFeedbackEvaluation evaluationUpdate);
+
+    /**
+     * 人工校正分数
+     * @param bo
+     * @return
+     */
+    Boolean correct(BizModelFeedbackEvaluationCorrectBo bo);
+
+    /**
+     * 对比分析
+     * @param ids
+     * @return
+     */
+    FeedbackEvaluationCompareVO compare(String ids);
 }

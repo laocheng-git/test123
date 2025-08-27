@@ -142,4 +142,9 @@ public class BizCompetitionPersonalModelVo implements Serializable {
      * 模型作品链接
      */
     private String modelFileUrl;
+
+    /**
+     * 模型作品备注
+     */
+    private String modelFileRemark;
 }

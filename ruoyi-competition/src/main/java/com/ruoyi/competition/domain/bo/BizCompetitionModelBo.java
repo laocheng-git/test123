@@ -146,4 +146,9 @@ public class BizCompetitionModelBo extends BaseEntity {
      */
     @NotBlank(message = "模型作品密码不能为空", groups = { AddGroup.class, EditGroup.class })
     private String modelFilePassword;
+
+    /**
+     * 模型作品备注
+     */
+    private String modelFileRemark;
 }

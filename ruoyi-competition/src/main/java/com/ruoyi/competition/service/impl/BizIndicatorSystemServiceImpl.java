@@ -27,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,6 +43,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
 
     private final BizIndicatorSystemMapper baseMapper;
     private final IndicatorSystemItemRepository systemItemRepository;
+
 
     private static Map<String, String> modelFieldMap = new HashMap<>();
     private static Map<String, String> sumMethodMap = new HashMap<>();
@@ -113,7 +115,6 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
     }
 
     private LambdaQueryWrapper<BizIndicatorSystem> buildQueryWrapper(BizIndicatorSystemBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<BizIndicatorSystem> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), BizIndicatorSystem::getName, bo.getName());
         lqw.eq(bo.getModelField() != null, BizIndicatorSystem::getModelField, bo.getModelField());
@@ -294,7 +295,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         int update = baseMapper.update(null, new LambdaUpdateWrapper<BizIndicatorSystem>()
             .set(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode())
             .eq(BizIndicatorSystem::getId, id)
-            .eq(BizIndicatorSystem::getOperatorId, LoginHelper.getUserId())
+//            .eq(BizIndicatorSystem::getOperatorId, LoginHelper.getUserId())
             .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.NOT_APPLY.getCode()));
         if (update < 1) {
             throw new RuntimeException("指标体系不存在或应用失败");

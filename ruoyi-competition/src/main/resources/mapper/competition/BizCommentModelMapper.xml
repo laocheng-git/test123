@@ -32,6 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="modelFileUrl" column="model_file_url"/>
         <result property="modelFileUserName" column="model_file_user_name"/>
         <result property="modelFilePassword" column="model_file_password"/>
+        <result property="modelFileRemark" column="model_file_remark"/>
     </resultMap>
 
 

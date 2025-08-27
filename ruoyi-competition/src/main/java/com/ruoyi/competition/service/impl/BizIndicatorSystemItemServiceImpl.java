@@ -1,23 +1,23 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.competition.domain.BizIndicatorSystemItem;
 import com.ruoyi.competition.domain.bo.BizIndicatorSystemItemBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
-import com.ruoyi.competition.domain.BizIndicatorSystemItem;
 import com.ruoyi.competition.mapper.BizIndicatorSystemItemMapper;
 import com.ruoyi.competition.service.IBizIndicatorSystemItemService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 
 /**
  * 指标体系明细Service业务层处理
@@ -111,5 +111,11 @@ public class BizIndicatorSystemItemServiceImpl implements IBizIndicatorSystemIte
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<BizIndicatorSystemItemVo> queryListBySystemId(Long systemId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizIndicatorSystemItem>()
+            .eq(BizIndicatorSystemItem::getSystemId, systemId));
     }
 }

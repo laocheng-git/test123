@@ -1,29 +1,34 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.competition.domain.BizModelFeedbackEvaluation;
+import com.ruoyi.competition.domain.BizModelFeedbackEvaluationItem;
 import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
-import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
-import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
-import com.ruoyi.competition.domain.vo.BizModelFeedbackEvaluationVo;
-import com.ruoyi.competition.domain.vo.ModelFeedbackEvaluationScoreVo;
+import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationCorrectBo;
+import com.ruoyi.competition.domain.bo.EvaluationCorrectItemDetailBo;
+import com.ruoyi.competition.domain.bo.ModelFeedbackEvaluationCorrectItemBo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.IndicatorClassEnum;
-import com.ruoyi.competition.mapper.BizIndicatorSystemMapper;
+import com.ruoyi.competition.mapper.BizModelFeedbackEvaluationItemMapper;
 import com.ruoyi.competition.mapper.BizModelFeedbackEvaluationMapper;
 import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
 import com.ruoyi.competition.service.IBizModelFeedbackEvaluationService;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -37,9 +42,21 @@ import java.util.stream.Collectors;
 public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackEvaluationService {
 
     private final BizModelFeedbackEvaluationMapper baseMapper;
-    private final BizIndicatorSystemMapper indicatorSystemMapper;
+    private final BizModelFeedbackEvaluationItemMapper modelFeedbackEvaluationItemMapper;
     private final IndicatorSystemItemRepository systemItemRepository;
 
+    private static Map<String, String> modelFieldMap = new HashMap<>();
+    private static Map<String, String> techClassMap = new HashMap<>();
+
+    static {
+        modelFieldMap = convertDictDataToMap("indicator_field");
+        techClassMap = convertDictDataToMap("indicator_tech_class");
+    }
+
+    private static Map<String, String> convertDictDataToMap(String dictDataType) {
+        List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
+        return dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
+    }
     /**
      * 查询模型反馈评价
      */
@@ -48,12 +65,8 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         BizModelFeedbackEvaluationVo bizModelFeedbackEvaluationVo = baseMapper.selectVoById(id);
 
         Long systemId = bizModelFeedbackEvaluationVo.getSystemId();
-        BizIndicatorSystemVo bizIndicatorSystemVo = indicatorSystemMapper.selectVoById(systemId);
         List<BizIndicatorSystemItemVo> itemVoList = systemItemRepository.selectListBySystemId(systemId);
 
-
-        // 模型反馈
-        bizModelFeedbackEvaluationVo.setModelItemList(this.convertModelScore(itemVoList, 2L));
         // 质量
         bizModelFeedbackEvaluationVo.setQualityList(this.convertModelScoreLevel(itemVoList, IndicatorClassEnum.MODEL_QUALITY.getCode(), 3L));
         // 贡献度
@@ -61,8 +74,45 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         // 逼真度
         bizModelFeedbackEvaluationVo.setFidelityList(this.convertModelScoreLevel(itemVoList, IndicatorClassEnum.MODEL_FIDELITY.getCode(), 3L));
 
-
+        Map<String, Object> scoreMap = this.convertModelMapScore(bizModelFeedbackEvaluationVo, itemVoList, 2L);
+        Double finalScore = (Double) scoreMap.get("finalScore");
+        List<ModelFeedbackEvaluationScoreVo> modelItemList = (List<ModelFeedbackEvaluationScoreVo>) scoreMap.get("scoreItem");
+        // 模型反馈
+        bizModelFeedbackEvaluationVo.setModelItemList(modelItemList);
+        bizModelFeedbackEvaluationVo.setScore(finalScore);
         return bizModelFeedbackEvaluationVo;
+    }
+
+    private Map<String, Object> convertModelMapScore(BizModelFeedbackEvaluationVo bizModelFeedbackEvaluationVo, List<BizIndicatorSystemItemVo> itemVoList, long levelNum) {
+        List<BizIndicatorSystemItemVo> list = itemVoList.stream()
+            .filter(item -> item.getNodeLevel() == levelNum)
+            .collect(Collectors.toList());
+
+        List<ModelFeedbackEvaluationScoreVo> qualityList = bizModelFeedbackEvaluationVo.getQualityList();
+        List<ModelFeedbackEvaluationScoreVo> contributionList = bizModelFeedbackEvaluationVo.getContributionList();
+        List<ModelFeedbackEvaluationScoreVo> fidelityList = bizModelFeedbackEvaluationVo.getFidelityList();
+        Double qualityScore = qualityList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        Double contributionScore = contributionList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        Double fidelityScore = fidelityList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        List<ModelFeedbackEvaluationScoreVo> resultList = list.stream().map(item -> {
+            ModelFeedbackEvaluationScoreVo scoreVo = new ModelFeedbackEvaluationScoreVo();
+            scoreVo.setTargetName(item.getNodeName());
+            scoreVo.setIndicatorWeight(item.getIndicatorWeight());
+            if ("模型质量".equals(item.getNodeName())) {
+                scoreVo.setScore(qualityScore);
+            } else if ("贡献度".equals(item.getNodeName())) {
+                scoreVo.setScore(contributionScore);
+            } else if ("逼真度".equals(item.getNodeName())) {
+                scoreVo.setScore(fidelityScore);
+            }
+            return scoreVo;
+        }).collect(Collectors.toList());
+        Double totalScore = resultList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        this.addPercentage(resultList, totalScore);
+        Map<String, Object> map = new HashMap<>();
+        map.put("finalScore", totalScore);
+        map.put("scoreItem", resultList);
+        return map;
     }
 
     private List<ModelFeedbackEvaluationScoreVo> convertModelScoreLevel(List<BizIndicatorSystemItemVo> itemVoList, Long indicatorClass, long levelNum) {
@@ -70,26 +120,53 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
             .filter(item -> item.getNodeLevel() == levelNum)
             .filter(item -> item.getIndicatorClass() == indicatorClass)
             .collect(Collectors.toList());
+
+        BizIndicatorSystemItemVo itemVo = itemVoList.stream()
+            .filter(item -> item.getNodeLevel() == levelNum-1)
+            .filter(item -> item.getIndicatorClass() == indicatorClass)
+            .findFirst().get();
+        Double parentIndicatorWeight = itemVo.getIndicatorWeight();
         return list.stream().map(item -> {
             ModelFeedbackEvaluationScoreVo scoreVo = new ModelFeedbackEvaluationScoreVo();
             scoreVo.setTargetName(item.getNodeName());
             scoreVo.setIndicatorWeight(item.getIndicatorWeight());
-            scoreVo.setScore(item.getIndicatorWeight()*1);
+            scoreVo.setScore(parentIndicatorWeight * item.getIndicatorWeight() /100);
+            scoreVo.setPercentage(item.getIndicatorWeight() /100);
             return scoreVo;
         }).collect(Collectors.toList());
     }
 
-    private List<ModelFeedbackEvaluationScoreVo> convertModelScore(List<BizIndicatorSystemItemVo> itemVoList, long levelNum) {
+    private List<ModelFeedbackEvaluationScoreVo> convertModelScore(BizModelFeedbackEvaluationVo bizModelFeedbackEvaluationVo, List<BizIndicatorSystemItemVo> itemVoList, long levelNum) {
         List<BizIndicatorSystemItemVo> list = itemVoList.stream()
                                             .filter(item -> item.getNodeLevel() == levelNum)
                                             .collect(Collectors.toList());
-        return list.stream().map(item -> {
+
+        List<ModelFeedbackEvaluationScoreVo> qualityList = bizModelFeedbackEvaluationVo.getQualityList();
+        List<ModelFeedbackEvaluationScoreVo> contributionList = bizModelFeedbackEvaluationVo.getContributionList();
+        List<ModelFeedbackEvaluationScoreVo> fidelityList = bizModelFeedbackEvaluationVo.getFidelityList();
+        Double qualityScore = qualityList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        Double contributionScore = contributionList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        Double fidelityScore = fidelityList.stream().map(ModelFeedbackEvaluationScoreVo::getScore).reduce(0D, Double::sum);
+        List<ModelFeedbackEvaluationScoreVo> resultList = list.stream().map(item -> {
             ModelFeedbackEvaluationScoreVo scoreVo = new ModelFeedbackEvaluationScoreVo();
             scoreVo.setTargetName(item.getNodeName());
             scoreVo.setIndicatorWeight(item.getIndicatorWeight());
-            scoreVo.setScore(item.getIndicatorWeight()*1);
+            if ("模型质量".equals(item.getNodeName())) {
+                scoreVo.setScore(qualityScore);
+            } else if ("贡献度".equals(item.getNodeName())) {
+                scoreVo.setScore(contributionScore);
+            } else if ("逼真度".equals(item.getNodeName())) {
+                scoreVo.setScore(fidelityScore);
+            }
             return scoreVo;
         }).collect(Collectors.toList());
+        return resultList;
+    }
+
+    private void addPercentage(List<ModelFeedbackEvaluationScoreVo> resultList, Double totalScore) {
+        for (ModelFeedbackEvaluationScoreVo modelFeedbackEvaluationScoreVo : resultList) {
+            modelFeedbackEvaluationScoreVo.setPercentage(modelFeedbackEvaluationScoreVo.getScore() / totalScore * 100);
+        }
     }
 
     /**
@@ -99,6 +176,13 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
     public TableDataInfo<BizModelFeedbackEvaluationVo> queryPageList(BizModelFeedbackEvaluationBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<BizModelFeedbackEvaluation> lqw = buildQueryWrapper(bo);
         Page<BizModelFeedbackEvaluationVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        if (result !=null && result.getTotal()>0) {
+            List<BizModelFeedbackEvaluationVo> records = result.getRecords();
+            for (BizModelFeedbackEvaluationVo record : records) {
+                record.setModelFieldDesc(modelFieldMap.get(record.getModelField()+""));
+                record.setDeptName(techClassMap.get(record.getTechClass()+""));
+            }
+        }
         return TableDataInfo.build(result);
     }
 
@@ -169,5 +253,198 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<BizModelFeedbackEvaluationVo> queryListByField(Long modelFieldVal) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluation>()
+            .eq(BizModelFeedbackEvaluation::getModelField, modelFieldVal));
+    }
+
+    @Override
+    public void updateById(BizModelFeedbackEvaluation update) {
+        baseMapper.updateById(update);
+    }
+
+    /**
+     * 人工校正分数
+     *
+     * @param bo
+     * @return
+     */
+    @Override
+    public Boolean correct(BizModelFeedbackEvaluationCorrectBo bo) {
+        Long id = bo.getId();
+        List<BizModelFeedbackEvaluationItemVo> bfeedbackEvaluationItemList = modelFeedbackEvaluationItemMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluationItem>()
+                                                                                .eq(BizModelFeedbackEvaluationItem::getEvaluationId, id));
+        if (CollectionUtils.isEmpty(bfeedbackEvaluationItemList)) {
+            throw new RuntimeException("评价项不能为空");
+        }
+        Double score = bo.getScore();
+        if (score == null) {
+            throw new RuntimeException("分数不能为空");
+        }
+        if (score < 0 || score > 100) {
+            throw new RuntimeException("分数必须在0-100之间");
+        }
+        ModelFeedbackEvaluationCorrectItemBo qualityData = bo.getQualityData();
+        ModelFeedbackEvaluationCorrectItemBo contributionData = bo.getContributionData();
+        ModelFeedbackEvaluationCorrectItemBo realismData = bo.getRealismData();
+
+        if (qualityData==null || contributionData==null || realismData==null) {
+            throw new RuntimeException("参数不能为空");
+        }
+
+        this.validateDetailData(qualityData, bfeedbackEvaluationItemList);
+        this.validateDetailData(contributionData, bfeedbackEvaluationItemList);
+        this.validateDetailData(realismData, bfeedbackEvaluationItemList);
+
+        // 保存评价数据
+        this.saveEvaluationData(bo);
+        return true;
+    }
+
+    /**
+     * 对比分析
+     *
+     * @param ids
+     * @return
+     */
+    @Override
+    public FeedbackEvaluationCompareVO compare(String ids) {
+        if(ids==null) {
+            throw new RuntimeException("参数不能为空");
+        }
+        String[] idArr = ids.split(",");
+        List<BizModelFeedbackEvaluationVo> evaluationVoList = baseMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluation>().in(BizModelFeedbackEvaluation::getId, idArr));
+        if (CollectionUtil.isEmpty(evaluationVoList)) {
+            throw new RuntimeException("参数不能为空");
+        }
+        long count = evaluationVoList.stream().map(BizModelFeedbackEvaluationVo::getSystemId).distinct().count();
+        if (count>1) {
+            throw new RuntimeException("只能对比一个系统的评价");
+        }
+
+        List<BizModelFeedbackEvaluationItemVo> evaluationItemVoList
+            = modelFeedbackEvaluationItemMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluationItem>()
+                 .eq(BizModelFeedbackEvaluationItem::getNodeLevel, 3L)
+                 .in(BizModelFeedbackEvaluationItem::getEvaluationId, idArr));
+
+        FeedbackEvaluationCompareVO evaluationCompareVO = new FeedbackEvaluationCompareVO();
+        evaluationCompareVO.setBaseItems(this.convertBaseItems(evaluationVoList));
+        evaluationCompareVO.setScoreItems(this.convertScoreItems(evaluationVoList));
+        evaluationCompareVO.setQualityItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_QUALITY.getCode()));
+        evaluationCompareVO.setContributionItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_CONTRIBUTION.getCode()));
+        evaluationCompareVO.setRealismItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_FIDELITY.getCode()));
+
+        return evaluationCompareVO;
+    }
+
+    private List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItem> convertDataItems(List<BizModelFeedbackEvaluationVo> evaluationVoList,
+                                                                                                 List<BizModelFeedbackEvaluationItemVo> evaluationItemVoList,
+                                                                                                 Long indicatorClass) {
+
+        List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItem> resultList = new ArrayList<>();
+
+        Map<String,List<BizModelFeedbackEvaluationItemVo>> evaluationItemMap = evaluationItemVoList.stream()
+            .filter(item -> item.getIndicatorClass().equals(indicatorClass))
+            .collect(Collectors.groupingBy(BizModelFeedbackEvaluationItemVo::getNodeName));
+        for(Map.Entry<String, List<BizModelFeedbackEvaluationItemVo>> entry : evaluationItemMap.entrySet()){
+            FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItem dataItem = new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItem();
+            String nodeName = entry.getKey();
+            dataItem.setNodeName(nodeName);
+
+            List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItemDetail> detailList = new ArrayList<>();
+            List<BizModelFeedbackEvaluationItemVo> itemVoList = entry.getValue();
+            for (BizModelFeedbackEvaluationItemVo bizModelFeedbackEvaluationItemVo : itemVoList) {
+                Long systemId = bizModelFeedbackEvaluationItemVo.getSystemId();
+                Double systemScore = bizModelFeedbackEvaluationItemVo.getSystemScore();
+                Double checkScore = bizModelFeedbackEvaluationItemVo.getCheckScore();
+                BizModelFeedbackEvaluationVo bizModelFeedbackEvaluationVo = evaluationVoList.stream().filter(item -> item.getSystemId().equals(systemId)).findFirst().orElse(null);
+                detailList.add(new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItemDetail(bizModelFeedbackEvaluationVo.getName(), checkScore!=null?checkScore:systemScore));
+            }
+            dataItem.setDetailList(detailList);
+            resultList.add(dataItem);
+        }
+        return resultList;
+
+    }
+
+    private List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem> convertScoreItems(List<BizModelFeedbackEvaluationVo> evaluationVoList) {
+        List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem> resultList = new ArrayList<>();
+        for (BizModelFeedbackEvaluationVo evaluationVo : evaluationVoList) {
+            FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem scoreItem = new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem();
+            scoreItem.setName(evaluationVo.getName());
+            scoreItem.setSocre(evaluationVo.getScore());
+            resultList.add(scoreItem);
+        }
+        return resultList;
+    }
+
+    private List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareBaseItem> convertBaseItems(List<BizModelFeedbackEvaluationVo> evaluationVoList) {
+        List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareBaseItem> baseItems = new ArrayList<>();
+        for (BizModelFeedbackEvaluationVo evaluationVo : evaluationVoList) {
+            FeedbackEvaluationCompareVO.FeedbackEvaluationCompareBaseItem baseItem = new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareBaseItem();
+            BeanUtil.copyProperties(evaluationVo, baseItem);
+            baseItem.setModelFieldDesc(modelFieldMap.get(evaluationVo.getModelField()+""));
+            baseItem.setTechClassDesc(techClassMap.get(evaluationVo.getTechClass()+""));
+            baseItems.add(baseItem);
+        }
+        return baseItems;
+    }
+
+    private void saveEvaluationData(BizModelFeedbackEvaluationCorrectBo bo) {
+        Long id = bo.getId();
+        Double score = bo.getScore();
+        BizModelFeedbackEvaluation update = new BizModelFeedbackEvaluation();
+        update.setId(id);
+        update.setScore(score);
+        baseMapper.updateById(update);
+
+        ModelFeedbackEvaluationCorrectItemBo qualityData = bo.getQualityData();
+        ModelFeedbackEvaluationCorrectItemBo contributionData = bo.getContributionData();
+        ModelFeedbackEvaluationCorrectItemBo realismData = bo.getRealismData();
+
+        this.saveDetailData(qualityData);
+        this.saveDetailData(contributionData);
+        this.saveDetailData(realismData);
+
+    }
+
+    private void saveDetailData(ModelFeedbackEvaluationCorrectItemBo qualityData) {
+        if (qualityData==null) {
+            return;
+        }
+        modelFeedbackEvaluationItemMapper.update(null, new LambdaUpdateWrapper<BizModelFeedbackEvaluationItem>()
+            .set(BizModelFeedbackEvaluationItem::getCheckScore, qualityData.getScore())
+            .eq(BizModelFeedbackEvaluationItem::getId, qualityData.getId()));
+
+        List<EvaluationCorrectItemDetailBo> detailList = qualityData.getDetailList();
+        for (EvaluationCorrectItemDetailBo itemDetailBo : detailList) {
+            modelFeedbackEvaluationItemMapper.update(null, new LambdaUpdateWrapper<BizModelFeedbackEvaluationItem>()
+                .set(BizModelFeedbackEvaluationItem::getCheckScore, itemDetailBo.getCheckScore())
+                .eq(BizModelFeedbackEvaluationItem::getId, itemDetailBo.getId()));
+        }
+    }
+
+    private void validateDetailData(ModelFeedbackEvaluationCorrectItemBo qualityData, List<BizModelFeedbackEvaluationItemVo> bfeedbackEvaluationItemList) {
+        if (qualityData!=null) {
+            List<EvaluationCorrectItemDetailBo> detailList = qualityData.getDetailList();
+            for (EvaluationCorrectItemDetailBo itemDetailBo : detailList) {
+                BizModelFeedbackEvaluationItemVo dataBaseData = bfeedbackEvaluationItemList.stream().filter(item -> item.getId().equals(itemDetailBo.getId())).findFirst().orElse(null);
+                if (dataBaseData == null) {
+                    throw new RuntimeException("评价项不存在");
+                }
+                if (!itemDetailBo.getSystemScore().equals(dataBaseData.getSystemScore())) {
+                    throw new RuntimeException("系统分数不一致");
+                }
+                if (itemDetailBo.getCheckScore() == null) {
+                    throw new RuntimeException("检查分数不能为空");
+                }
+                if (itemDetailBo.getCheckScore() > dataBaseData.getSystemScore()) {
+                    throw new RuntimeException("检查分数不能大于系统分数");
+                }
+            }
+        }
     }
 }
