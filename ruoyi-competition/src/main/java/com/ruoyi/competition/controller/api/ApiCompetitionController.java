@@ -1,6 +1,5 @@
 package com.ruoyi.competition.controller.api;
 
-import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
@@ -21,7 +20,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author zhangyd
@@ -91,7 +89,7 @@ public class ApiCompetitionController extends BaseController {
      * @param bo
      * @return
      */
-    @RepeatSubmit(interval = 2, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
+//    @RepeatSubmit(interval = 5, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
     @PostMapping("/collect")
     public R<Void> collect(@RequestBody @Validated ApiCompetiontionReqBo.CollectBo bo) {
         return toAjax(bizCompetitionInfoService.collect(bo));
@@ -102,7 +100,7 @@ public class ApiCompetitionController extends BaseController {
      * @param bo
      * @return
      */
-    @RepeatSubmit(interval = 2, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
+//    @RepeatSubmit(interval = 5, timeUnit = TimeUnit.SECONDS, message = "请稍后操作")
     @PostMapping("/cancelCollect")
     public R<Void> cancelCollect(@RequestBody @Validated ApiCompetiontionReqBo.CancelCollectBo bo) {
         return toAjax(bizCompetitionInfoService.cancelCollect(bo));
