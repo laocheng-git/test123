@@ -309,9 +309,9 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
     private void addLog(BizCompetitionStatusLog statusLog) {
         statusLog.setCreateBy("admin");
         statusLog.setCreateTime(new Date());
-        statusLog.setOperateTime(new Date());
-        statusLog.setOperateUserId(1L);
-        statusLog.setOperateUserName("admin");
+//        statusLog.setOperateTime(new Date());
+//        statusLog.setOperateUserId(1L);
+//        statusLog.setOperateUserName("admin");
         statusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
         bizCompetitionStatusLogMapper.insert(statusLog);
     }
