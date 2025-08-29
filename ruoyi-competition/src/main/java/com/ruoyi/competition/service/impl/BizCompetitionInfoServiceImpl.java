@@ -474,6 +474,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("赛事信息不存在");
         }
 
+        Long status = bizCompetitionInfoVo.getStatus();
+        if (!CompetitionStatusEnum.APPROVAL_ING.getCode().equals(status)) {
+            throw new RuntimeException("非赛事审核状态");
+        }
+
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
         update.setStatus(CompetitionStatusEnum.PASS.getCode());
@@ -502,6 +507,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(bo.getId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
+        }
+
+        if (!CompetitionStatusEnum.APPROVAL_ING.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            throw new RuntimeException("非赛事审核状态");
         }
 
         BizCompetitionInfo update = new BizCompetitionInfo();

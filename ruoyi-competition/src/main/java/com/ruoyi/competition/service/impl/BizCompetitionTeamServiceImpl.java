@@ -164,7 +164,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     @Override
     public Boolean createTeam(ApiTeamReqBo.CreateBo createBo) {
         Long inviteNum = 0L;
-        /*String userIds = createBo.getUserIds();
+        String userIds = createBo.getUserIds();
         Set<Long> longSet = new HashSet<Long>();
         if (StringUtils.isNotBlank(userIds)) {
             longSet = Arrays.stream(userIds.split(","))
@@ -185,9 +185,9 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                     inviteNum++;
                 }
             }
-        }*/
+        }
 
-        Long[] userIds = createBo.getUserIds();
+        /*Long[] userIds = createBo.getUserIds();
         Set<Long> longSet = new HashSet<Long>();
         if (userIds!=null && userIds.length>0) {
             longSet = Arrays.stream(userIds)
@@ -206,7 +206,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                     inviteNum++;
                 }
             }
-        }
+        }*/
 
         Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
                             .eq(BizCompetitionTeam::getTeamName, createBo.getName()));
