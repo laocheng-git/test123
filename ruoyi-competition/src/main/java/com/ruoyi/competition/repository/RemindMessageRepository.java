@@ -31,7 +31,7 @@ public class RemindMessageRepository {
         }
         LambdaQueryWrapper<BizRemindMessage> lqw = new LambdaQueryWrapper<>();
         lqw.eq(BizRemindMessage::getUserId, userId);
-        lqw.eq(BizRemindMessage::getReadFlag, readFlag);
+        lqw.eq(readFlag!=null,BizRemindMessage::getReadFlag, readFlag);
         lqw.orderByDesc(BizRemindMessage::getCreateTime);
         Page<BizRemindMessageVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
