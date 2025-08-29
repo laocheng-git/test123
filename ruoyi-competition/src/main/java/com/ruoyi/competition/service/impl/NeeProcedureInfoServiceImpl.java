@@ -147,8 +147,11 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             List<NeeProcedureInfoVo> npivList = baseMapper.selectVoList(lqw);
             if(!npivList.isEmpty()){
                 int topKey = npivList.size();
+                List<Long> idList = npivList.stream()
+                    .map(NeeProcedureInfoVo::getId)
+                    .collect(Collectors.toList());
                 //向量数据集合
-                List<MilvusOptrateVo> moList = milvusClient.search(bo.getDemandDescribeText(), topKey);
+                List<MilvusOptrateVo> moList = milvusClient.search(idList, bo.getDemandDescribeText(), topKey);
                 Map<Long, MilvusOptrateVo> moMap = moList.stream()
                     .collect(Collectors.toMap(MilvusOptrateVo::getDemand_id, mo -> mo));
                 npivList.forEach(npiv -> {

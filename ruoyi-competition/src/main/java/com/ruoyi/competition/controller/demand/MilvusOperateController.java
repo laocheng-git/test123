@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,7 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/vectorsDB")
 public class MilvusOperateController extends BaseController {
-    
+
     private final MilvusClient milvusClient;
 
     @GetMapping("/insertRecord")
@@ -49,7 +50,7 @@ public class MilvusOperateController extends BaseController {
 
     @GetMapping("/search")
     public List<MilvusOptrateVo> getSearch(@RequestParam String keyword , @RequestParam int topk) throws Exception {
-        List<MilvusOptrateVo> searchResults = milvusClient.search(keyword, topk);
+        List<MilvusOptrateVo> searchResults = milvusClient.search(new ArrayList<>(), keyword, topk);
         return searchResults;
     }
 }

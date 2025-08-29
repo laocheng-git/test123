@@ -35,6 +35,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.stream.Collectors;
+
 @Slf4j
 @RequiredArgsConstructor
 @Component
@@ -239,13 +241,19 @@ public class MilvusClient {
     /**
      * 比较向量相似度
      * */
-    public List<MilvusOptrateVo> search(String keyword,int topk) throws Exception {
+    public List<MilvusOptrateVo> search(List<Long> ids, String keyword,int topk) throws Exception {
         List<MilvusOptrateVo> result = new ArrayList<>();
         float[] targetVectors = ollamaEmbedder.buildVectors("", keyword);
         List<Float> targetVectorsList = new ArrayList<>(targetVectors.length);
         for (float value : targetVectors) {
             targetVectorsList.add(value);
         }
+        //查询条件
+        String expr = "demand_id in [" +
+                ids.stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(", ")) +
+                "]";
         SearchParam param = SearchParam.newBuilder()
             .withCollectionName(COLLECTION_NAME)
             .withMetricType(MetricType.IP)
@@ -255,6 +263,7 @@ public class MilvusClient {
             .withConsistencyLevel(ConsistencyLevelEnum.EVENTUALLY)
             .withOutFields(Arrays.asList("demand_id", "title" ,"description"))
             .withParams("{\"nprobe\":10}")
+            .withExpr(expr)//查询条件
             .build();
         R<SearchResults> response = client.search(param);
         if (response.getStatus() != R.Status.Success.getCode()) {
