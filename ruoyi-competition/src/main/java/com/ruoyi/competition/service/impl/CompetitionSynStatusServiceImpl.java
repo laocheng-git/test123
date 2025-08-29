@@ -43,7 +43,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
      */
     @Override
     public void synStatus() {
-
+        log.info("开始同步赛事状态");
         this.synStatusById(null);
     }
 
@@ -54,6 +54,8 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
      */
     @Override
     public void synStatusById(Long competitionId) {
+
+        log.info("开始同步赛事状态 {}", competitionId);
         LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
             .eq(competitionId!=null,BizCompetitionInfo::getId, competitionId)
             .in(BizCompetitionInfo::getStatus, Arrays.asList(

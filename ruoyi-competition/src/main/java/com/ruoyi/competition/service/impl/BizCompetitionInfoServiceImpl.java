@@ -156,11 +156,20 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 if (sysUser ==null || sysUser.getSecretLevel()<bizCompetitionInfoVo.getPublishScopeId()) {
                     bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                 } else {
-                    Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>()
+                    BizCompetitionApply competitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
                         .eq(BizCompetitionApply::getCompetitionId, bizCompetitionInfoVo.getId())
-                        .eq(BizCompetitionApply::getApplyUserId, userId));
-                    if (aLong > 0) {
-                        bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                        .eq(BizCompetitionApply::getApplyUserId, userId)
+                        .orderByDesc(BizCompetitionApply::getId)
+                        .last("limit 1")
+                    );
+                    if (competitionApply !=null) {
+                        bizCompetitionInfoVo.setApplyStatus(competitionApply.getApprovalStatus());
+                        if (CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(competitionApply.getApprovalStatus()) || CompetitionApplyApprovalStatusEnum.WAIT.getCode().equals(competitionApply.getApprovalStatus())) {
+                            bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                        } else if (CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode().equals(competitionApply.getApprovalStatus())) {
+                            bizCompetitionInfoVo.setApplyRejectReason(competitionApply.getApprovalOpinion());
+                            bizCompetitionInfoVo.setOldApplyId(competitionApply.getId());
+                        }
                     }
                 }
             }
@@ -654,11 +663,20 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                     if (finalSysUser ==null || finalSysUser.getSecretLevel()<record.getPublishScopeId()) {
                         record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                     } else {
-                        Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>()
+                        BizCompetitionApply competitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
                             .eq(BizCompetitionApply::getCompetitionId, record.getId())
-                            .eq(BizCompetitionApply::getApplyUserId, userId));
-                        if (aLong > 0) {
-                            record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                            .eq(BizCompetitionApply::getApplyUserId, userId)
+                            .orderByDesc(BizCompetitionApply::getId)
+                            .last("limit 1")
+                        );
+                        if (competitionApply !=null) {
+                            record.setApplyStatus(competitionApply.getApprovalStatus());
+                            if (CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(competitionApply.getApprovalStatus()) || CompetitionApplyApprovalStatusEnum.WAIT.getCode().equals(competitionApply.getApprovalStatus())) {
+                                record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                            } else if (CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode().equals(competitionApply.getApprovalStatus())) {
+                                record.setApplyRejectReason(competitionApply.getApprovalOpinion());
+                                record.setOldApplyId(competitionApply.getId());
+                            }
                         }
                     }
                 }
@@ -934,7 +952,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
             .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.PERSONAL.getCode())
             .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
-            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId()).last("limit 1"));
+            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId())
+            .orderByDesc(BizCompetitionApply::getId)
+            .last("limit 1"));
 
         if (bizCompetitionApply != null && !bizCompetitionApply.getApprovalStatus().equals(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode())) {
             throw new RuntimeException("已报名");
@@ -1026,17 +1046,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("赛事信息不存在");
         }
 
-      /*   BizCompetitionCollectVo bizCompetitionCollectVo = bizCompetitionCollectMapper.selectVoById(bo.getId());
-        if (bizCompetitionCollectVo == null) {
-            throw new RuntimeException("收藏信息不存在");
-        }
-
-        Long userId = bizCompetitionCollectVo.getUserId();
-        if (!userId.equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("非本人收藏");
-        }*/
-        int result = bizCompetitionCollectMapper.deleteById(bo.getId());
-
         int rows = bizCompetitionCollectMapper.delete(
             new LambdaQueryWrapper<BizCompetitionCollect>()
                 .eq(BizCompetitionCollect::getId, bo.getId())
@@ -1065,7 +1074,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 log.error("异步更新评论数失败", e);
             }
         });
-        return result>0;
+        return rows>0;
     }
 
     @Override

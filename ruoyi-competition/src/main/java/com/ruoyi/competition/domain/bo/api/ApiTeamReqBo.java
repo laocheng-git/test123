@@ -29,7 +29,7 @@ public class ApiTeamReqBo {
         /**
          * 邀请队员ID逗号拼接
          */
-        private String userIds;
+        private Long[] userIds;
     }
 
     @Data

@@ -62,7 +62,8 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
     public List<SysOssVo> listByIds(Collection<Long> ossIds) {
         List<SysOssVo> list = new ArrayList<>();
         for (Long id : ossIds) {
-            SysOssVo vo = SpringUtils.getAopProxy(this).getById(id);
+//            SysOssVo vo = SpringUtils.getAopProxy(this).getById(id);
+            SysOssVo vo = this.getById(id);
             if (ObjectUtil.isNotNull(vo)) {
                 try {
                     list.add(this.matchingUrl(vo));

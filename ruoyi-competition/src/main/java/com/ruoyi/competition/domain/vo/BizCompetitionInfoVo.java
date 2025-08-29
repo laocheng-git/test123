@@ -391,4 +391,18 @@ public class BizCompetitionInfoVo implements Serializable {
      * 队伍名称
      */
     private String teamName;
+
+    /**
+     * 报名拒绝原因
+     */
+    private String applyRejectReason;
+
+    /**
+     * 报名状态
+     */
+    private Long applyStatus;
+    /**
+     * 报名ID
+     */
+    private Long oldApplyId;
 }
