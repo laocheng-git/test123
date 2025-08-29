@@ -179,6 +179,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
+        if (bizCompetitionInfoVo.getSubmitStartTime().getTime()>=System.currentTimeMillis() || bizCompetitionInfoVo.getSubmitEndTime().getTime()<=System.currentTimeMillis()) {
+            throw new RuntimeException("非赛事提交时间段");
+        }
+
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bo.getTeamId());
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
@@ -274,7 +278,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
-        // todo: 校验报名时间
+        if (bizCompetitionInfoVo.getSubmitStartTime().getTime()>=System.currentTimeMillis()
+                        || bizCompetitionInfoVo.getSubmitEndTime().getTime()<=System.currentTimeMillis()) {
+            throw new RuntimeException("非赛事提交时间段");
+        }
 
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListByCompetitionIdAndUserId(bo.getCompetitionId(), LoginHelper.getUserId());
 

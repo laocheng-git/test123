@@ -152,7 +152,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
 
             if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
-                bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.YES.getCode());
+                if (bizCompetitionInfoVo.getSubmitStartTime().getTime()<System.currentTimeMillis() && bizCompetitionInfoVo.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
+                    bizCompetitionInfoVo.setShowSubmitModelButton(true);
+                }
                 if (sysUser ==null || sysUser.getSecretLevel()<bizCompetitionInfoVo.getPublishScopeId()) {
                     bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                 } else {
@@ -819,9 +821,13 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(status) && record.getSubmitStartTime().getTime() < System.currentTimeMillis()
                             && CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
                 if (bizCompetitionApply !=null) {
-                    record.setShowModelScoreButton(true);
-                    if (bizCompetitionApply.getApplyUserId().equals(userId)) {
+                    if (record.getSubmitStartTime().getTime()<System.currentTimeMillis() && record.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
                         record.setShowSubmitModelButton(true);
+                    }
+                    if (bizCompetitionApply.getApplyUserId().equals(userId)) {
+                        if (record.getSubmitStartTime().getTime()<System.currentTimeMillis() && record.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
+                            record.setShowSubmitModelButton(true);
+                        }
                     }
                 }
             }
