@@ -1,10 +1,9 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizIndicatorSystemItem;
-import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
-import com.ruoyi.competition.domain.bo.BizIndicatorSystemItemBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.BizIndicatorSystemItemBo;
+import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +45,6 @@ public interface IBizIndicatorSystemItemService {
      * 校验并批量删除指标体系明细信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizIndicatorSystemItemVo> queryListBySystemId(Long systemId);
 }

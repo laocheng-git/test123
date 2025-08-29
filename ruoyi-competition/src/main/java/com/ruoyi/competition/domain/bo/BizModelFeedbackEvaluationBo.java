@@ -24,7 +24,7 @@ public class BizModelFeedbackEvaluationBo extends BaseEntity {
     /**
      * ID
      */
-    @NotNull(message = "ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "ID不能为空", groups = { EditGroup.class })
     private Long id;
 
     /**
@@ -53,7 +53,7 @@ public class BizModelFeedbackEvaluationBo extends BaseEntity {
     /**
      * 备注
      */
-    @NotBlank(message = "备注不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "备注不能为空", groups = { AddGroup.class, EditGroup.class })
     private String remark;
 
     /**
@@ -89,26 +89,26 @@ public class BizModelFeedbackEvaluationBo extends BaseEntity {
     /**
      * 分数
      */
-    @NotNull(message = "分数不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long score;
+//    @NotNull(message = "分数不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Double score;
 
     /**
      * 计算明细JSON
      */
-    @NotBlank(message = "计算明细JSON不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "计算明细JSON不能为空", groups = { AddGroup.class, EditGroup.class })
     private String scoreJson;
 
     /**
      * 部门
      */
-    @NotBlank(message = "部门不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "部门不能为空", groups = { AddGroup.class, EditGroup.class })
     private String deptName;
 
     /**
      * 校正分数
      */
-    @NotNull(message = "校正分数不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long checkScore;
+//    @NotNull(message = "校正分数不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Double checkScore;
 
 
 }

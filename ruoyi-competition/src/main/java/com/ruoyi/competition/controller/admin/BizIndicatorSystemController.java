@@ -5,13 +5,16 @@ import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizIndicatorSystemBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
+import com.ruoyi.competition.facade.IndicatorSystemFacadeService;
 import com.ruoyi.competition.service.IBizIndicatorSystemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -21,6 +24,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.concurrent.ForkJoinPool;
 
 /**
  * 后台接口————指标体系
@@ -35,7 +39,7 @@ import java.util.List;
 public class BizIndicatorSystemController extends BaseController {
 
     private final IBizIndicatorSystemService iBizIndicatorSystemService;
-
+    private final IndicatorSystemFacadeService systemFacadeService;
     /**
      * 查询指标体系列表
      */
@@ -109,6 +113,14 @@ public class BizIndicatorSystemController extends BaseController {
      */
     @PostMapping("/apply/{id}")
     public R<Void> apply(@PathVariable Long id) {
-        return toAjax(iBizIndicatorSystemService.apply(id));
+        Boolean apply = iBizIndicatorSystemService.apply(id);
+        if (apply) {
+            LoginUser loginUser = LoginHelper.getLoginUser();
+            // todo: 生效后对应用市场同步模型进行打分
+            ForkJoinPool.commonPool().execute(()-> {
+                systemFacadeService.scoreModel(id, loginUser);
+            });
+        }
+        return toAjax(apply);
     }
 }

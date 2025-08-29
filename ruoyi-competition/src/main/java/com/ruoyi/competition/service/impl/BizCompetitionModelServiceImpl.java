@@ -22,7 +22,6 @@ import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
 import com.ruoyi.competition.service.*;
-import com.ruoyi.system.domain.vo.SysOssVo;
 import com.ruoyi.system.repository.SysUserRepository;
 import com.ruoyi.system.service.ISysOssService;
 import lombok.RequiredArgsConstructor;
@@ -201,7 +200,14 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("只有队长可以提交");
         }
 
-        Long runFileUrlId = bo.getRunFileUrlId();
+        String userName = bo.getUserName();
+        String password = bo.getPassword();
+        String modelFileUrl = bo.getModelFileUrl();
+
+        // todo:根据文件下载地址
+
+
+        /*Long runFileUrlId = bo.getRunFileUrlId();
         SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
         if (runFileOss == null) {
             throw new RuntimeException("模型运行文件信息不存在");
@@ -211,7 +217,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         SysOssVo sourceFileOss = sysOssService.getById(sourceFileUrlId);
         if (sourceFileOss == null) {
             throw new RuntimeException("模型源代码文件信息不存在");
-        }
+        }*/
 
         TeamInfoVO teamInfoVO = new TeamInfoVO();
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
@@ -229,12 +235,15 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setBizId(bo.getTeamId());
 
         model.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
-        model.setRunFileId(runFileUrlId);
-        model.setRunFileName(runFileOss.getOriginalName());
-        model.setRunFileUrl(runFileOss.getUrl());
-        model.setSourceFileId(sourceFileUrlId);
-        model.setSourceFileName(sourceFileOss.getOriginalName());
-        model.setSourceFileUrl(sourceFileOss.getUrl());
+//        model.setRunFileId(runFileUrlId);
+//        model.setRunFileName(runFileOss.getOriginalName());
+//        model.setRunFileUrl(runFileOss.getUrl());
+//        model.setSourceFileId(sourceFileUrlId);
+//        model.setSourceFileName(sourceFileOss.getOriginalName());
+//        model.setSourceFileUrl(sourceFileOss.getUrl());
+        model.setModelFileUrl(modelFileUrl);
+        model.setModelFileUserName(userName);
+        model.setModelFilePassword(password);
         model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         model.setBizName(bizCompetitionTeamVo.getTeamName());
 
@@ -285,7 +294,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("用户不存在");
         }
 
-        Long runFileUrlId = bo.getRunFileUrlId();
+        String userName = bo.getUserName();
+        String password = bo.getPassword();
+        String modelFileUrl = bo.getModelFileUrl();
+
+        // todo:根据文件下载地址
+
+      /*  Long runFileUrlId = bo.getRunFileUrlId();
         SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
         if (runFileOss == null) {
             throw new RuntimeException("模型运行文件信息不存在");
@@ -295,7 +310,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         SysOssVo sourceFileOss = sysOssService.getById(sourceFileUrlId);
         if (sourceFileOss == null) {
             throw new RuntimeException("模型源代码文件信息不存在");
-        }
+        }*/
 
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
 
@@ -304,14 +319,18 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setBizId(LoginHelper.getUserId());
 
         model.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
-        model.setRunFileId(runFileUrlId);
+      /*  model.setRunFileId(runFileUrlId);
         model.setRunFileName(runFileOss.getOriginalName());
         model.setRunFileUrl(runFileOss.getUrl());
         model.setSourceFileId(sourceFileUrlId);
         model.setSourceFileName(sourceFileOss.getOriginalName());
-        model.setSourceFileUrl(sourceFileOss.getUrl());
+        model.setSourceFileUrl(sourceFileOss.getUrl());*/
         model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         model.setBizName(LoginHelper.getUsername());
+
+        model.setModelFileUrl(modelFileUrl);
+        model.setModelFileUserName(userName);
+        model.setModelFilePassword(password);
 
         // todo: 随机打分
         double randomValue = 80 + (Math.random() * 20);
@@ -370,7 +389,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("赛事信息不存在");
         }
         String teamName = bo.getTeamName();
-        Long status = bizCompetitionInfoVo.getStatus();
         //todo:校验过了公布结束时间
         List<BizCompetitionModelVo> bizCompetitionModelList = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
                                                                         .eq(BizCompetitionModel::getCompetitionId, bo.getCompetitionId())

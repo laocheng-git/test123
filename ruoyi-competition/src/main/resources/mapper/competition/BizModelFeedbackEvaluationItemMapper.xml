@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.BizModelFeedbackEvaluationItemMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.BizModelFeedbackEvaluationItem" id="BizModelFeedbackEvaluationItemResult">
+        <result property="id" column="id"/>
+        <result property="evaluationId" column="evaluation_id"/>
+        <result property="nodeId" column="node_id"/>
+        <result property="nodeName" column="node_name"/>
+        <result property="nodeLevel" column="node_level"/>
+        <result property="parentNodeId" column="parent_node_id"/>
+        <result property="parentNodeName" column="parent_node_name"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="systemScore" column="system_score"/>
+        <result property="checkScore" column="check_score"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="systemId" column="system_id"/>
+        <result property="systemVersion" column="system_version"/>
+        <result property="indicatorWeight" column="indicator_weight"/>
+    </resultMap>
+
+
+</mapper>

@@ -38,6 +38,8 @@ public class BizModelFeedbackEvaluationVo implements Serializable {
     @ExcelProperty(value = "模型领域")
     private Long modelField;
 
+    private String modelFieldDesc;
+
     /**
      * 指标体系ID
      */
@@ -48,6 +50,7 @@ public class BizModelFeedbackEvaluationVo implements Serializable {
      */
     @ExcelProperty(value = "技术分类")
     private Long techClass;
+    private String techClassDesc;
 
     /**
      * 备注
@@ -89,7 +92,7 @@ public class BizModelFeedbackEvaluationVo implements Serializable {
      * 分数
      */
     @ExcelProperty(value = "分数")
-    private Long score;
+    private Double score;
 
     /**
      * 计算明细JSON
@@ -107,7 +110,7 @@ public class BizModelFeedbackEvaluationVo implements Serializable {
      * 校正分数
      */
     @ExcelProperty(value = "校正分数")
-    private Long checkScore;
+    private Double checkScore;
 
     /**
      * 模型反馈

@@ -1,7 +1,9 @@
 package com.ruoyi.competition.domain.vo;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
+@Accessors(chain = true)
 @Data
 public class ModelFeedbackEvaluationScoreVo {
 

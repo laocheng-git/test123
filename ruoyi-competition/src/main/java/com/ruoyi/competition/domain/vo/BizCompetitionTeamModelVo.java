@@ -140,4 +140,14 @@ public class BizCompetitionTeamModelVo implements Serializable {
      * 团队成员信息
      */
     private List<BizSysUserVo> teamUserVos;
+
+    /**
+     * 模型作品链接
+     */
+    private String modelFileUrl;
+
+    /**
+     * 模型作品备注
+     */
+    private String modelFileRemark;
 }

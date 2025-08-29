@@ -128,4 +128,27 @@ public class BizCompetitionModelBo extends BaseEntity {
      * 赛事创建人ID
      */
     private Long competitionApplyUserId;
+
+    /**
+     * 模型作品链接
+     */
+    @NotBlank(message = "模型作品链接不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String modelFileUrl;
+
+    /**
+     * 模型作品用户名
+     */
+    @NotBlank(message = "模型作品用户名不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String modelFileUserName;
+
+    /**
+     * 模型作品密码
+     */
+    @NotBlank(message = "模型作品密码不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String modelFilePassword;
+
+    /**
+     * 模型作品备注
+     */
+    private String modelFileRemark;
 }

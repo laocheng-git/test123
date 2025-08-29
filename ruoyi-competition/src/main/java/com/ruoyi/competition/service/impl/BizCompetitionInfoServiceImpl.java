@@ -150,6 +150,20 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 bizCompetitionInfoVo.setIsCollect(true);
                 bizCompetitionInfoVo.setCollectId(bizCompetitionCollect.getId());
             }
+
+            if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+                bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.YES.getCode());
+                if (sysUser ==null || sysUser.getSecretLevel()<bizCompetitionInfoVo.getPublishScopeId()) {
+                    bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                } else {
+                    Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>()
+                        .eq(BizCompetitionApply::getCompetitionId, bizCompetitionInfoVo.getId())
+                        .eq(BizCompetitionApply::getApplyUserId, userId));
+                    if (aLong > 0) {
+                        bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                    }
+                }
+            }
         }
 
         return bizCompetitionInfoVo;
@@ -1357,9 +1371,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         }
         competitionStatusLog.setCreateBy(loginUser.getUsername());
         competitionStatusLog.setCreateTime(new Date());
-        competitionStatusLog.setOperateTime(new Date());
-        competitionStatusLog.setOperateUserId(userId);
-        competitionStatusLog.setOperateUserName(userName);
+        if (!CompetitionLogStatusEnum.APPROVAL_ING.getCode().equals(competitionStatusLog.getStatusId())) {
+            competitionStatusLog.setOperateTime(new Date());
+            competitionStatusLog.setOperateUserId(userId);
+            competitionStatusLog.setOperateUserName(userName);
+        }
         competitionStatusLog.setDelFlag(DelFlagEnum.NORMAL.getCode());
         competitionStatusLogMapper.insert(competitionStatusLog);
 

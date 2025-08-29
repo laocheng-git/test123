@@ -76,7 +76,7 @@ public class BizModelFeedbackEvaluation extends BaseEntity {
     /**
      * 分数
      */
-    private Long score;
+    private Double score;
     /**
      * 计算明细JSON
      */
@@ -88,6 +88,10 @@ public class BizModelFeedbackEvaluation extends BaseEntity {
     /**
      * 校正分数
      */
-    private Long checkScore;
+    private Double checkScore;
+    /**
+     * 指标体系 版本
+     */
+    private Long systemVersion;
 
 }

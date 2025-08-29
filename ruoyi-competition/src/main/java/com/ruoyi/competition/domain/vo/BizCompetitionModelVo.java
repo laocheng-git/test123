@@ -17,8 +17,7 @@ import java.util.List;
  */
 @Data
 @ExcelIgnoreUnannotated
-public class
-BizCompetitionModelVo implements Serializable {
+public class BizCompetitionModelVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -143,4 +142,27 @@ BizCompetitionModelVo implements Serializable {
      * 赛事创建人ID
      */
     private Long competitionApplyUserId;
+
+    /**
+     * 模型作品链接
+     */
+    @ExcelProperty(value = "模型作品链接")
+    private String modelFileUrl;
+
+    /**
+     * 模型作品用户名
+     */
+    @ExcelProperty(value = "模型作品用户名")
+    private String modelFileUserName;
+
+    /**
+     * 模型作品密码
+     */
+    @ExcelProperty(value = "模型作品密码")
+    private String modelFilePassword;
+
+    /**
+     * 模型作品备注
+     */
+    private String modelFileRemark;
 }
