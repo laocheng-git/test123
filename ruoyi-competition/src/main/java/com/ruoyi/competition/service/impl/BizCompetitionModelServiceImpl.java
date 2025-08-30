@@ -23,7 +23,6 @@ import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
 import com.ruoyi.competition.service.*;
 import com.ruoyi.system.repository.SysUserRepository;
-import com.ruoyi.system.service.ISysOssService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -43,7 +42,6 @@ import java.util.stream.Collectors;
 public class BizCompetitionModelServiceImpl implements IBizCompetitionModelService {
 
     private final BizCompetitionModelMapper baseMapper;
-    private final ISysOssService sysOssService;
     private final IProxyCompetitionApi proxyCompetitionApi;
     private final SysUserRepository userRepository;
     private final IBizCompetitionTeamService bizCompetitionTeamService;
@@ -181,6 +179,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
+        if (bizCompetitionInfoVo.getSubmitStartTime().getTime()>=System.currentTimeMillis() || bizCompetitionInfoVo.getSubmitEndTime().getTime()<=System.currentTimeMillis()) {
+            throw new RuntimeException("非赛事提交时间段");
+        }
+
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bo.getTeamId());
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
@@ -276,7 +278,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
-        // todo: 校验报名时间
+        if (bizCompetitionInfoVo.getSubmitStartTime().getTime()>=System.currentTimeMillis()
+                        || bizCompetitionInfoVo.getSubmitEndTime().getTime()<=System.currentTimeMillis()) {
+            throw new RuntimeException("非赛事提交时间段");
+        }
 
         List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListByCompetitionIdAndUserId(bo.getCompetitionId(), LoginHelper.getUserId());
 
@@ -457,15 +462,15 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         }
 
         // 获取每个人的最高分， 并给最后结果从高到底排序
-        Map<Long, BizCompetitionModelVo> teamHighestScoreMap = competitionModelList.stream()
+        Map<Long, BizCompetitionModelVo> personHighestScoreMap = competitionModelList.stream()
             .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
             .collect(Collectors.toMap(
-                BizCompetitionModelVo::getBizId, // 按teamId分组
+                BizCompetitionModelVo::getBizId, // 按personId分组
                 Function.identity(), // 保存实体
                 (model1, model2) -> model1.getScore() >= model2.getScore() ? model1 : model2 // 保留分数高的
             ));
         // 转换为CompetitionHighScoreModelVo并按分数降序排序
-        return teamHighestScoreMap.values().stream()
+        return personHighestScoreMap.values().stream()
             .map(model -> {
                 CompetitionPersonalHighScoreModelVo vo = new CompetitionPersonalHighScoreModelVo();
                 BeanUtils.copyProperties(model, vo);

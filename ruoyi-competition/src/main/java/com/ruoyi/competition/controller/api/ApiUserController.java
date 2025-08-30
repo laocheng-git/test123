@@ -14,11 +14,13 @@ import com.ruoyi.competition.domain.vo.BizCompetitionModelVo;
 import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.domain.vo.BizRemindMessageVo;
 import com.ruoyi.competition.enums.CollectTypeEnum;
+import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.facade.CompetitionFacadeService;
 import com.ruoyi.competition.repository.RemindMessageRepository;
 import com.ruoyi.system.repository.SysUserRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,6 +39,8 @@ public class ApiUserController extends BaseController {
     private final SysUserRepository userRepository;
     private final CompetitionFacadeService competitionFacadeService;
     private final RemindMessageRepository remindMessageRepository;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 用户中心详情
@@ -98,6 +102,7 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/submitTeamModel")
     public R<Void> submitTeamModel(@Validated @RequestBody ApiUserReqBo.SubmitTeamModelBo bo) {
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         return toAjax(competitionFacadeService.submitTeamModel(bo));
     }
 
@@ -108,6 +113,7 @@ public class ApiUserController extends BaseController {
      */
     @PostMapping("/submitPersonalModel")
     public R<Void> submitPersonalModel(@Validated @RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) {
+        eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         return toAjax(competitionFacadeService.submitPersonalModel(bo));
     }
 

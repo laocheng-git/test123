@@ -187,6 +187,27 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             }
         }
 
+        /*Long[] userIds = createBo.getUserIds();
+        Set<Long> longSet = new HashSet<Long>();
+        if (userIds!=null && userIds.length>0) {
+            longSet = Arrays.stream(userIds)
+                .filter(Objects::nonNull)                // 过滤 null
+                .collect(Collectors.toSet());
+            if (longSet != null && !longSet.isEmpty()) {
+                for (Long userId : longSet) {
+                    SysUser sysUser = userRepository.selectById(userId);
+                    if (sysUser==null) {
+                        throw new RuntimeException("用户【"+userId+"】不存在");
+                    }
+
+                    if (userId.equals(LoginHelper.getUserId())) {
+                        throw new RuntimeException("不能邀请自己加入");
+                    }
+                    inviteNum++;
+                }
+            }
+        }*/
+
         Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
                             .eq(BizCompetitionTeam::getTeamName, createBo.getName()));
         if (count>0) {
@@ -236,14 +257,10 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         boolean b = bizCompetitionTeamUserMapper.insertBatch(teamUsers);
         if (b) {
-            if (userIds != null && !userIds.isEmpty()) {
-                for (String userId : userIds.split(",")) {
-                    Long aLong = Long.valueOf(userId);
-                    String messageContent = "%s邀请你加入%s队伍";
-                    messageContent = String.format(messageContent, LoginHelper.getUsername(), createBo.getName());
-                    eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队伍邀请通知", messageContent, aLong, LoginHelper.getUsername()));
-                }
-
+            for (Long userId : longSet) {
+                String messageContent = "%s邀请你加入%s队伍";
+                messageContent = String.format(messageContent, LoginHelper.getUsername(), createBo.getName());
+                eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队伍邀请通知", messageContent, userId, LoginHelper.getUsername()));
             }
         }
         return b;

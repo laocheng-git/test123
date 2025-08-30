@@ -152,15 +152,26 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
 
             if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
-                bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.YES.getCode());
+                if (bizCompetitionInfoVo.getSubmitStartTime().getTime()<System.currentTimeMillis() && bizCompetitionInfoVo.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
+                    bizCompetitionInfoVo.setShowSubmitModelButton(true);
+                }
                 if (sysUser ==null || sysUser.getSecretLevel()<bizCompetitionInfoVo.getPublishScopeId()) {
                     bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                 } else {
-                    Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>()
+                    BizCompetitionApply competitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
                         .eq(BizCompetitionApply::getCompetitionId, bizCompetitionInfoVo.getId())
-                        .eq(BizCompetitionApply::getApplyUserId, userId));
-                    if (aLong > 0) {
-                        bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                        .eq(BizCompetitionApply::getApplyUserId, userId)
+                        .orderByDesc(BizCompetitionApply::getId)
+                        .last("limit 1")
+                    );
+                    if (competitionApply !=null) {
+                        bizCompetitionInfoVo.setApplyStatus(competitionApply.getApprovalStatus());
+                        if (CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(competitionApply.getApprovalStatus()) || CompetitionApplyApprovalStatusEnum.WAIT.getCode().equals(competitionApply.getApprovalStatus())) {
+                            bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                        } else if (CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode().equals(competitionApply.getApprovalStatus())) {
+                            bizCompetitionInfoVo.setApplyRejectReason(competitionApply.getApprovalOpinion());
+                            bizCompetitionInfoVo.setOldApplyId(competitionApply.getId());
+                        }
                     }
                 }
             }
@@ -465,6 +476,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("赛事信息不存在");
         }
 
+        Long status = bizCompetitionInfoVo.getStatus();
+        if (!CompetitionStatusEnum.APPROVAL_ING.getCode().equals(status)) {
+            throw new RuntimeException("非赛事审核状态");
+        }
+
         BizCompetitionInfo update = new BizCompetitionInfo();
         update.setId(bo.getId());
         update.setStatus(CompetitionStatusEnum.PASS.getCode());
@@ -493,6 +509,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(bo.getId());
         if (bizCompetitionInfoVo == null) {
             throw new RuntimeException("赛事信息不存在");
+        }
+
+        if (!CompetitionStatusEnum.APPROVAL_ING.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+            throw new RuntimeException("非赛事审核状态");
         }
 
         BizCompetitionInfo update = new BizCompetitionInfo();
@@ -654,11 +674,20 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                     if (finalSysUser ==null || finalSysUser.getSecretLevel()<record.getPublishScopeId()) {
                         record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                     } else {
-                        Long aLong = bizCompetitionApplyMapper.selectCount(new LambdaQueryWrapper<BizCompetitionApply>()
+                        BizCompetitionApply competitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
                             .eq(BizCompetitionApply::getCompetitionId, record.getId())
-                            .eq(BizCompetitionApply::getApplyUserId, userId));
-                        if (aLong > 0) {
-                            record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                            .eq(BizCompetitionApply::getApplyUserId, userId)
+                            .orderByDesc(BizCompetitionApply::getId)
+                            .last("limit 1")
+                        );
+                        if (competitionApply !=null) {
+                            record.setApplyStatus(competitionApply.getApprovalStatus());
+                            if (CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(competitionApply.getApprovalStatus()) || CompetitionApplyApprovalStatusEnum.WAIT.getCode().equals(competitionApply.getApprovalStatus())) {
+                                record.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
+                            } else if (CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode().equals(competitionApply.getApprovalStatus())) {
+                                record.setApplyRejectReason(competitionApply.getApprovalOpinion());
+                                record.setOldApplyId(competitionApply.getId());
+                            }
                         }
                     }
                 }
@@ -677,12 +706,25 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         // 查询个人参与的竞赛
         List<BizCompetitionApply> personalApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
             .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.PERSONAL.getCode())
-            .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+//            .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
             .eq(BizCompetitionApply::getBizId, userId)
         );
-        competitionIds.addAll(personalApplies.stream()
-            .map(BizCompetitionApply::getCompetitionId)
-            .collect(Collectors.toSet()));
+        Map<Long, BizCompetitionApply> personalAppliesMap = new HashMap<>();
+        Map<Long, BizCompetitionApply> teamAppliesMap = new HashMap<>();
+
+        if (CollectionUtil.isNotEmpty(personalApplies)) {
+            // 按赛事ID分组，取每组最新的一条记录
+            personalAppliesMap = personalApplies.stream()
+                .collect(Collectors.groupingBy(
+                    BizCompetitionApply::getCompetitionId,
+                    Collectors.collectingAndThen(
+                        Collectors.maxBy(Comparator.comparing(BizCompetitionApply::getId)),
+                        Optional::get
+                    )
+                ));
+            competitionIds.addAll(personalAppliesMap.keySet());
+        }
+
 
         // 查询团队参与的竞赛
         List<BizCompetitionTeamUserVo> teamUserList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
@@ -695,12 +737,21 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
             List<BizCompetitionApply> teamApplies = bizCompetitionApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionApply>()
                 .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.TEAM.getCode())
-                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+//                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
                 .in(BizCompetitionApply::getBizId, teamIds)
             );
-            competitionIds.addAll(teamApplies.stream()
-                .map(BizCompetitionApply::getCompetitionId)
-                .collect(Collectors.toSet()));
+
+            if (CollectionUtil.isNotEmpty(teamApplies)) {
+                teamAppliesMap = teamApplies.stream()
+                    .collect(Collectors.groupingBy(
+                        BizCompetitionApply::getCompetitionId,
+                        Collectors.collectingAndThen(
+                            Collectors.maxBy(Comparator.comparing(BizCompetitionApply::getId)),
+                            Optional::get
+                        )
+                    ));
+                competitionIds.addAll(teamAppliesMap.keySet());
+            }
         }
 
         // 根据竞赛ID查询竞赛信息
@@ -722,16 +773,34 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         for (BizCompetitionInfoVo item : bizCompetitionInfoVos) {
 
             BizCompetitionInfoVo record = queryById(item.getId());
+
+            Long competitionStatus = record.getStatus();
+            BizCompetitionApply bizCompetitionApply = null;
+            Long modelTypeId = record.getModelTypeId();
+            if (CompetitionModelTypeEnum.PERSONAL.getCode().equals(modelTypeId)) {
+                bizCompetitionApply = personalAppliesMap.get(item.getId());
+            } else  if (CompetitionModelTypeEnum.TEAM.getCode().equals(modelTypeId)) {
+                bizCompetitionApply = teamAppliesMap.get(item.getId());
+            }
+
             // 报名成功后开发下载资料赛事
-            BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
-                .eq(BizCompetitionApply::getCompetitionId, record.getId())
-                .like(BizCompetitionApply::getApplyMemberJson, userId)
-                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
-                .last("limit 1")
-            );
+//            BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+//                .eq(BizCompetitionApply::getCompetitionId, record.getId())
+//                .like(BizCompetitionApply::getApplyMemberJson, userId)
+////                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
+//                .last("limit 1")
+//            );
+
+            if (bizCompetitionApply == null) {
+                continue;
+            }
+
+            record.setOldApplyId(bizCompetitionApply.getId());
+            record.setApplyStatus(bizCompetitionApply.getApprovalStatus());
 
             // 报名结束后 是否展示下载资料
-            if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(record.getStatus()) && bizCompetitionApply !=null) {
+            if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(record.getStatus()) && bizCompetitionApply !=null
+                            && CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
                 Long dataOssId = record.getDataOssId();
                 if (dataOssId != null) {
                     record.setShowDownDataFileButton(true);
@@ -740,26 +809,38 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 record.setShowDataSetButton(true);
             }
 
+            // 正在报名
+            if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(record.getStatus()) && bizCompetitionApply !=null) {
+                if (CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+                    record.setApplyRejectReason(bizCompetitionApply.getApprovalOpinion());
+                }
+            }
+
             // 是否展示提交模型按钮
             Long status = record.getStatus();
-            if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(status) && record.getSubmitStartTime().getTime() < System.currentTimeMillis()) {
+            if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(status) && record.getSubmitStartTime().getTime() < System.currentTimeMillis()
+                            && CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
                 if (bizCompetitionApply !=null) {
-                    record.setShowModelScoreButton(true);
-                    if (bizCompetitionApply.getApplyUserId().equals(userId)) {
+                    if (record.getSubmitStartTime().getTime()<System.currentTimeMillis() && record.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
                         record.setShowSubmitModelButton(true);
+                    }
+                    if (bizCompetitionApply.getApplyUserId().equals(userId)) {
+                        if (record.getSubmitStartTime().getTime()<System.currentTimeMillis() && record.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
+                            record.setShowSubmitModelButton(true);
+                        }
                     }
                 }
             }
             if (CompetitionModelTypeEnum.TEAM.getCode().equals(record.getModelTypeId())) {
-                BizCompetitionApply apply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
+               /* BizCompetitionApply apply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
                     .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.TEAM.getCode())
                     .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
                     .eq(BizCompetitionApply::getCompetitionId, record.getId())
                     .eq(BizCompetitionApply::getApplyUserId, userId).last("limit 1"));
-                if (apply !=null) {
-                    record.setTeamId(apply.getBizId());
-                    record.setTeamName(apply.getBizName());
-                }
+                if (apply !=null) {*/
+                    record.setTeamId(bizCompetitionApply.getBizId());
+                    record.setTeamName(bizCompetitionApply.getBizName());
+//                }
             }
             reesultList.add(record);
         }
@@ -934,7 +1015,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
             .eq(BizCompetitionApply::getBizType, CompetitionModelTypeEnum.PERSONAL.getCode())
             .eq(BizCompetitionApply::getCompetitionId, bo.getCompetitionId())
-            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId()).last("limit 1"));
+            .eq(BizCompetitionApply::getBizId, LoginHelper.getUserId())
+            .orderByDesc(BizCompetitionApply::getId)
+            .last("limit 1"));
 
         if (bizCompetitionApply != null && !bizCompetitionApply.getApprovalStatus().equals(CompetitionApplyApprovalStatusEnum.NOT_PASS.getCode())) {
             throw new RuntimeException("已报名");
@@ -1026,17 +1109,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             throw new RuntimeException("赛事信息不存在");
         }
 
-      /*   BizCompetitionCollectVo bizCompetitionCollectVo = bizCompetitionCollectMapper.selectVoById(bo.getId());
-        if (bizCompetitionCollectVo == null) {
-            throw new RuntimeException("收藏信息不存在");
-        }
-
-        Long userId = bizCompetitionCollectVo.getUserId();
-        if (!userId.equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("非本人收藏");
-        }*/
-        int result = bizCompetitionCollectMapper.deleteById(bo.getId());
-
         int rows = bizCompetitionCollectMapper.delete(
             new LambdaQueryWrapper<BizCompetitionCollect>()
                 .eq(BizCompetitionCollect::getId, bo.getId())
@@ -1065,7 +1137,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 log.error("异步更新评论数失败", e);
             }
         });
-        return result>0;
+        return rows>0;
     }
 
     @Override
