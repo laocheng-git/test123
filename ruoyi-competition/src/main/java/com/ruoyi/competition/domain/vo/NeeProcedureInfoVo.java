@@ -174,7 +174,7 @@ public class NeeProcedureInfoVo implements Serializable {
     private Long demandCheckState;
 
     /**
-     * 关联原始需求id
+     * 关联原始需求id/整合需求数据
      */
     private String integreteDemandId;
 
@@ -224,7 +224,7 @@ public class NeeProcedureInfoVo implements Serializable {
     List<BizCompetitionModelVo> listBizCompetitionModel;
 
     /**
-     * 关联原始需求数据
+     * 关联原始需求数据/整合需求数据
      */
     List<NeeProcedureInfoVo> neeProcedureInfoVoList;
 
@@ -232,6 +232,11 @@ public class NeeProcedureInfoVo implements Serializable {
      * 需求相似度
      */
     private String similarity;
+
+    /**
+     * 需求整合状态：0非整合需求  1被整合需求 2整合需求
+     * */
+    private Long integrateState;
 
 
 }

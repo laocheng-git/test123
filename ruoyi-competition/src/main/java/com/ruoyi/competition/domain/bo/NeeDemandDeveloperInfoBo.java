@@ -28,10 +28,40 @@ public class NeeDemandDeveloperInfoBo extends BaseEntity {
     private Long id;
 
     /**
+     * 开发者ID
+     */
+    @NotBlank(message = "开发者id", groups = { AddGroup.class, EditGroup.class })
+    private Long developId;
+
+    /**
+     * 需求ID
+     */
+    @NotBlank(message = "需求id", groups = { AddGroup.class, EditGroup.class })
+    private Long demandId;
+
+    /**
      * 姓名
      */
     @NotBlank(message = "姓名不能为空", groups = { AddGroup.class, EditGroup.class })
     private String developName;
+
+    /**
+     * 性别
+     */
+    @NotBlank(message = "性别不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String developSex;
+
+    /**
+     * 技能专长
+     */
+    @NotBlank(message = "技能专长不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String skillExpertise;
+
+    /**
+     * 领域专长
+     */
+    @NotBlank(message = "领域专长不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String domainExpertise;
 
     /**
      * 单位

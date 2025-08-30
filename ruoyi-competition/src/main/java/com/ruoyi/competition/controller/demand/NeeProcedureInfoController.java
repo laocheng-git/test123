@@ -48,6 +48,13 @@ public class NeeProcedureInfoController extends BaseController {
     }
 
     /**
+     * 获取整合需求流程状态
+     */
+    @GetMapping("/getIntegrateDemandState/{ids}")
+    public R<Long> getIntegrateDemandState(@NotNull(message = "整合需求id不能为空") @PathVariable List<Long> ids) {
+        return R.ok(iNeeProcedureInfoService.getIntegrateDemandState(ids));
+    }
+    /**
      * 导出需求列表
      */
 //    @SaCheckPermission("demand:procedureInfo:export")
@@ -101,8 +108,19 @@ public class NeeProcedureInfoController extends BaseController {
     @Log(title = "需求整合+模型遴选", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PostMapping("/demandIntegration")
-    public R<Void> demandIntegration(@Validated(AddGroup.class) @RequestBody NeeProcedureInfoBo bo) {
+    public R<Void> demandIntegration(@RequestBody NeeProcedureInfoBo bo) {
         return toAjax(iNeeProcedureInfoService.demandIntegration(bo));
+    }
+
+    /**
+     * 需求下发
+     */
+//    @SaCheckPermission("demand:procedureInfo:add")
+    @Log(title = "需求下发", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/demandDistribution")
+    public R<Void> demandDistribution(@RequestBody NeeProcedureInfoBo bo) {
+        return toAjax(iNeeProcedureInfoService.demandDistribution(bo));
     }
 
     /**

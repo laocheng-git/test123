@@ -26,6 +26,12 @@ public class NeeSelectionModelInofVo implements Serializable {
     private Long id;
 
     /**
+     * 模型id
+     */
+    @ExcelProperty(value = "模型id")
+    private Long modelId;
+
+    /**
      * 需求id
      */
     @ExcelProperty(value = "需求id")

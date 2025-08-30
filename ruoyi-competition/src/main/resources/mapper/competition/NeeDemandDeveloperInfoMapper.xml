@@ -6,6 +6,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="com.ruoyi.competition.domain.NeeDemandDeveloperInfo" id="NeeDemandDeveloperInfoResult">
         <result property="id" column="id"/>
+        <result property="developId" column="develop_id"/>
+        <result property="demandId" column="demand_id"/>
+        <result property="developSex" column="develop_sex"/>
+        <result property="skillExpertise" column="skill_expertise"/>
+        <result property="domainExpertise" column="domain_expertise"/>
         <result property="developName" column="develop_name"/>
         <result property="developUnit" column="develop_unit"/>
         <result property="developDepartment" column="develop_department"/>

@@ -12,7 +12,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum DemandFileTypeEnum {
 
-    WORD(".word","WORD"),
+    DOCX(".docx","DOCX"),
+    DOC(".doc","DOC"),
     PDF(".pdf","PDF"),
     ZIP(".zip","ZIP");
 

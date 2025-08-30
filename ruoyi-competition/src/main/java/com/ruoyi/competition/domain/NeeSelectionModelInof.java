@@ -1,5 +1,6 @@
 package com.ruoyi.competition.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -25,6 +26,10 @@ public class NeeSelectionModelInof extends BaseEntity {
      */
     @TableId(value = "id")
     private Long id;
+    /**
+     * 模型id
+     */
+    private Long modelId;
     /**
      * 需求id
      */
@@ -61,6 +66,6 @@ public class NeeSelectionModelInof extends BaseEntity {
      * 删除标识
      */
     @TableLogic
-    private String delFlag;
+    private Long delFlag;
 
 }

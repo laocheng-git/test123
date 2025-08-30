@@ -179,14 +179,24 @@ public class NeeProcedureInfoBo extends BaseEntity {
     private String demandOpinion;
 
     /**
+     * 关联原始需求id
+     */
+    private String integreteDemandId;
+
+    /**
      * 原始需求id集合
      * */
     private List<Long> originalDemandIds;
 
     /**
-     * 模型遴选id集合
+     * 模型遴选集合
      */
     private List<NeeSelectionModelInofBo> choseModels;
+
+    /**
+     * 开发者信息集合
+     */
+    private List<NeeDemandDeveloperInfoBo> choseDevelopers;
 
     /**
      * 单位
@@ -197,5 +207,10 @@ public class NeeProcedureInfoBo extends BaseEntity {
      * 部门
      * */
     private String dept;
+
+    /**
+     * 需求整合状态：0非整合需求  1被整合需求 2整合需求
+     * */
+    private Long integrateState;
 
 }

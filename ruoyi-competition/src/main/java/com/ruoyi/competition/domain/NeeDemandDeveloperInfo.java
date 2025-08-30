@@ -17,7 +17,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("nee_demand_developer_info")
+@TableName("nee_developer_info")
 public class NeeDemandDeveloperInfo extends BaseEntity {
 
     private static final long serialVersionUID=1L;
@@ -28,9 +28,29 @@ public class NeeDemandDeveloperInfo extends BaseEntity {
     @TableId(value = "id")
     private Long id;
     /**
+     * 开发者ID
+     */
+    private Long developId;
+    /**
+     * 需求ID
+     */
+    private Long demandId;
+    /**
      * 姓名
      */
     private String developName;
+    /**
+     * 性别
+     */
+    private String developSex;
+    /**
+     * 技能专长
+     */
+    private String skillExpertise;
+    /**
+     * 领域专长
+     */
+    private String domainExpertise;
     /**
      * 单位
      */

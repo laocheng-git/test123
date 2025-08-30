@@ -28,6 +28,12 @@ public class NeeSelectionModelInofBo extends BaseEntity {
     private Long id;
 
     /**
+     * 模型id
+     */
+    @NotNull(message = "模型id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long modelId;
+
+    /**
      * 需求id
      */
     @NotNull(message = "需求id不能为空", groups = { AddGroup.class, EditGroup.class })

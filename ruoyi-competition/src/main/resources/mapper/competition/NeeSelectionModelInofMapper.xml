@@ -6,6 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="com.ruoyi.competition.domain.NeeSelectionModelInof" id="NeeSelectionModelInofResult">
         <result property="id" column="id"/>
+        <result property="modelId" column="model_id"/>
         <result property="demandId" column="demand_id"/>
         <result property="modelName" column="model_name"/>
         <result property="subUnit" column="sub_unit"/>

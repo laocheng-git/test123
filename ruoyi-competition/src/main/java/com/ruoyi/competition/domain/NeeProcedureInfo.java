@@ -156,6 +156,11 @@ public class NeeProcedureInfo extends BaseEntity {
      * 创建时间
      */
     private Date createTime;
+
+    /**
+     * 需求整合状态：0非整合需求  1被整合需求 2整合需求
+     * */
+    private Long integrateState;
     /**
      * 删除标识
      */
