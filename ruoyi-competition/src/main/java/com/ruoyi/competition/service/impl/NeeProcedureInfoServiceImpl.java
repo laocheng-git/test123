@@ -61,6 +61,27 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     @Override
     public NeeProcedureInfoVo queryById(Long id){
+        NeeProcedureInfoVo neeProcedureInfoVo = this.getDetailsMsg(id);
+        //原始需求、整合需求相互关联数据
+        String integreteDemandId = neeProcedureInfoVo.getIntegreteDemandId();
+        if(StringUtils.isNotBlank(integreteDemandId)){//原始需求id集合
+            List<Long> result = Arrays.stream(integreteDemandId.split(","))
+                .map(Long::parseLong)  // 将每个字符串转换为 Long
+                .collect(Collectors.toList());
+            List<NeeProcedureInfoVo> neeProcedureInfoVoList = new ArrayList<>();
+            result.forEach(item -> {
+                neeProcedureInfoVoList.add(this.getDetailsMsg(item));
+            });
+            if(!neeProcedureInfoVoList.isEmpty()){
+                neeProcedureInfoVo.setNeeProcedureInfoVoList(neeProcedureInfoVoList);
+            }
+        }
+        return neeProcedureInfoVo;
+    }
+    /**
+     * 获取详情数据
+     * */
+    public NeeProcedureInfoVo getDetailsMsg(Long id){
         //需求详情数据查询
         NeeProcedureInfoVo neeProcedureInfoVo = baseMapper.selectVoById(id);
         //查询关联的流程审批信息
@@ -100,20 +121,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         }
         if(treeList != null){
             neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
-        }
-        //原始需求、整合需求相互关联数据
-        String integreteDemandId = neeProcedureInfoVo.getIntegreteDemandId();
-        if(StringUtils.isNotBlank(integreteDemandId)){//原始需求id集合
-            List<Long> result = Arrays.stream(integreteDemandId.split(","))
-                .map(Long::parseLong)  // 将每个字符串转换为 Long
-                .collect(Collectors.toList());
-            List<NeeProcedureInfoVo> neeProcedureInfoVoList = new ArrayList<>();
-            result.forEach(item -> {
-                neeProcedureInfoVoList.add(baseMapper.selectVoById(item));
-            });
-            if(!neeProcedureInfoVoList.isEmpty()){
-                neeProcedureInfoVo.setNeeProcedureInfoVoList(neeProcedureInfoVoList);
-            }
         }
         return neeProcedureInfoVo;
     }
@@ -491,7 +498,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.DEVELOPING.getDesc());
                 //同步状态追踪数据
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_ISSUE.getCode());//已下发
-                this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.UNDER_DEVELOPMENT.getCode());//开发中
+//                this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.UNDER_DEVELOPMENT.getCode());//开发中
                 break;
             case DemandUpdateType.COMPLETED://提交模型，发布人满意的情况下需求完成。
                 update.setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()); //已完成
