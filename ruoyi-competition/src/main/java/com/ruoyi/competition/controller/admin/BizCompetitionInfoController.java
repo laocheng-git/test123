@@ -81,6 +81,18 @@ public class BizCompetitionInfoController extends BaseController {
     }
 
     /**
+     * 获取赛事名称列表--- 给数据集使用
+     * @param competitionName
+     * @return
+     */
+    @GetMapping("/getNameListForDataSet")
+    public R<List<CompetitionInfoNameVo>> getNameListForDataSet(@RequestParam(required = false) String competitionName) {
+        eventPublisher.publishEvent(new SynStatusEvent(this,null));
+        List<CompetitionInfoNameVo> list = iBizCompetitionInfoService.getNameListForDataSet(competitionName);
+        return R.ok(list);
+    }
+
+    /**
      * 获取赛事信息审核列表
      */
     @PostMapping("/approvalList")

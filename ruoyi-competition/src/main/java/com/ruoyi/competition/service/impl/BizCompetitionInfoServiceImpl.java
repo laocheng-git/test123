@@ -1431,6 +1431,28 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         ).collect(Collectors.toList());
     }
 
+    @Override
+    public List<CompetitionInfoNameVo> getNameListForDataSet(String competitionName) {
+
+        /**
+         * 1、 数据集：  “审核中”、“审核通过”、“即将报名”
+         * 2、 标准集： “审核中”、“审核通过”、“即将报名”、“正在报名”
+         */
+        LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
+            .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+                CompetitionStatusEnum.PASS.getCode(),
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
+            ))
+            .eq(BizCompetitionInfo::getApplyUserId, LoginHelper.getUserId())
+            .like(StringUtils.isNotBlank(competitionName),BizCompetitionInfo::getCompetitionName, competitionName)
+            .select(BizCompetitionInfo::getId,BizCompetitionInfo::getCompetitionName);
+        List<BizCompetitionInfoVo> bizCompetitionInfoVos = competitionInfoRepository.selectVoList(lqw);
+        return bizCompetitionInfoVos.stream().map(vo -> new CompetitionInfoNameVo()
+            .setId(vo.getId())
+            .setCompetitionName(vo.getCompetitionName())
+        ).collect(Collectors.toList());
+    }
+
     private void addLog(LoginUser loginUser, BizCompetitionStatusLog competitionStatusLog) {
         String userName = null;
         Long userId = null;

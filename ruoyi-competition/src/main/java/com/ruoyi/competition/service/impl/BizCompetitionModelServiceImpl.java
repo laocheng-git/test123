@@ -188,13 +188,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("队伍不存在");
         }
 
-        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListVoByCompetitionIdAndTeamId(bizCompetitionInfoVo.getId(), bo.getTeamId());
+        BizCompetitionApply lastApply = bizCompetitionApplyService.selectLastByCompetitionIdAndBizId(bizCompetitionInfoVo.getId(),CompetitionModelTypeEnum.TEAM.getCode(), bo.getTeamId());
 
-        if (bizCompetitionApplies.isEmpty()) {
+        if (lastApply == null) {
             throw new RuntimeException("未报名");
         }
-        BizCompetitionApply bizCompetitionApply = bizCompetitionApplies.get(0);
-        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(lastApply.getApprovalStatus())) {
             throw new RuntimeException("报名未通过审核");
         }
 
@@ -283,13 +282,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
-        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListByCompetitionIdAndUserId(bo.getCompetitionId(), LoginHelper.getUserId());
+        BizCompetitionApply lastApply = bizCompetitionApplyService.selectLastByCompetitionIdAndBizId(bo.getCompetitionId(), CompetitionModelTypeEnum.PERSONAL.getCode(),LoginHelper.getUserId());
 
-        if (bizCompetitionApplies.isEmpty()) {
+        if (lastApply==null) {
             throw new RuntimeException("未报名");
         }
-        BizCompetitionApply bizCompetitionApply = bizCompetitionApplies.get(0);
-        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(lastApply.getApprovalStatus())) {
             throw new RuntimeException("报名未通过审核");
         }
 

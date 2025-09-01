@@ -321,4 +321,15 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
             .eq(BizCompetitionApply::getBizId, teamId)
         );
     }
+
+    @Override
+    public BizCompetitionApply selectLastByCompetitionIdAndBizId(Long competitionId, Long bizType, Long bizId) {
+        return baseMapper.selectOne(new LambdaQueryWrapper<>(BizCompetitionApply.class)
+            .eq(BizCompetitionApply::getCompetitionId, competitionId)
+            .eq(BizCompetitionApply::getBizType, bizType)
+            .eq(BizCompetitionApply::getBizId, bizId)
+            .orderByDesc(BizCompetitionApply::getId)
+            .last("limit 1")
+        );
+    }
 }
