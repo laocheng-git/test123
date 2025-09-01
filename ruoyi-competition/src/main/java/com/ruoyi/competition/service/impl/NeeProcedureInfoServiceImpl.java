@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
@@ -22,6 +24,7 @@ import com.ruoyi.competition.mapper.*;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import com.ruoyi.competition.service.INeeProcedureInfoService;
 import com.ruoyi.system.domain.vo.SysOssVo;
+import com.ruoyi.system.repository.SysUserRepository;
 import com.ruoyi.system.service.ISysOssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -55,6 +58,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final NeeDataSetMapper neeDataSetMapper;
     private final NeeSelectionModelInofMapper neeSelectionModelInofMapper;
     private final NeeDemandDeveloperInfoMapper neeDemandDeveloperInfoMapper;
+    private final SysUserRepository userRepository;
 
     /**
      * 查询需求流程审批详情
@@ -233,8 +237,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.eq(bo.getDemandFileId() != null, NeeProcedureInfo::getDemandFileId, bo.getDemandFileId());
         lqw.eq(bo.getDataSetId() != null, NeeProcedureInfo::getDataSetId, bo.getDataSetId());
         lqw.in(bo.getDemandCheckState() != null, NeeProcedureInfo::getDemandCheckState, bo.getDemandCheckState());
-        if(bo.getStartTime() != null && bo.getEntTime() != null){
-            lqw.between(NeeProcedureInfo::getCreateTime , bo.getStartTime() , bo.getEntTime());
+        if(bo.getStartTime() != null && bo.getEndTime() != null){
+            lqw.between(NeeProcedureInfo::getCreateTime , bo.getStartTime() , bo.getEndTime());
         }
         return lqw;
     }
@@ -247,9 +251,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     public Long insertByBo(NeeProcedureInfoBo bo) {
         NeeProcedureInfo add = BeanUtil.toBean(bo, NeeProcedureInfo.class);
         validEntityBeforeSave(add);
+        //获取登录人员信息
+        BizSysUserVo userData= this.getUserData(LoginHelper.getUserId());
         add.setDemandCheckState(NeedStatusEnum.WAIT_FEEDBACK.getCode())
             .setIntegrateState(NeedIntegarteState.NON_INTEGRATED.getCode())//初始状态：非整合需求
             .setDelFlag(DelFlagEnum.NORMAL.getCode())
+            .setDemandUnit(userData.getWorkPlace())
+            .setDemandDept(userData.getDeptName())
             .setUserId(LoginHelper.getUserId())
             .setCreateBy(LoginHelper.getUsername())
             .setCreateTime(new Date());
@@ -275,6 +283,15 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
 
         }
         return flag?add.getId():null;
+    }
+
+    private BizSysUserVo getUserData(Long userId){
+        SysUser sysUser = userRepository.selectById(userId);
+        BizSysUserVo sysUserVo = new BizSysUserVo();
+        if (sysUser!=null) {
+            sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
+        }
+        return sysUserVo;
     }
 
     /**
@@ -615,6 +632,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     @Override
     public NeeDemandStatisticsVo DemandStatistics(NeeProcedureInfoBo bo) {
+
         NeeDemandStatisticsVo neeDemandStatisticsVo = new NeeDemandStatisticsVo();
         //总需求数量
         Long totalDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
@@ -647,6 +665,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         if(matchDemandQuantity != null){
             neeDemandStatisticsVo.setMatchDemandQuantity(matchDemandQuantity);
         }
+
         //需求数量
         List<NeeDemandQuantityVo> neeDemandQuantityList =  baseMapper.selectDemandQuantityList(bo);
         if(!neeDemandQuantityList.isEmpty()){

@@ -161,7 +161,7 @@ public class NeeProcedureInfoBo extends BaseEntity {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date entTime;
+    private Date endTime;
 
     /**
      * 评论数量
@@ -199,14 +199,14 @@ public class NeeProcedureInfoBo extends BaseEntity {
     private List<NeeDemandDeveloperInfoBo> choseDevelopers;
 
     /**
-     * 单位
+     * 需求提起单位
      * */
-    private String unit;
+    private String demandUnit;
 
     /**
-     * 部门
+     * 需求提取部门
      * */
-    private String dept;
+    private String demandDept;
 
     /**
      * 需求整合状态：0非整合需求  1被整合需求 2整合需求
@@ -216,6 +216,6 @@ public class NeeProcedureInfoBo extends BaseEntity {
     /**
      * 被迭代需求id（迭代需求时，需传参被迭代需求id来修改被迭代需求状态）
      * */
-    private Long IteratedDemandId;
+    private Long iteratedDemandId;
 
 }

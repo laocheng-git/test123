@@ -240,6 +240,16 @@ public class NeeProcedureInfoVo implements Serializable {
     private String similarity;
 
     /**
+     * 需求提起单位
+     * */
+    private String demandUnit;
+
+    /**
+     * 需求提取部门
+     * */
+    private String demandDept;
+
+    /**
      * 需求整合状态：0非整合需求  1被整合需求 2整合需求
      * */
     private Long integrateState;
