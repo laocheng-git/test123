@@ -88,8 +88,22 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         List<NeeStateTracing> stateList = stateTracingMapper.selectList(new LambdaQueryWrapper<NeeStateTracing>()
             .eq(NeeStateTracing::getDemandId, id));
 //            .eq(NeeStateTracing::getUserId , LoginHelper.getUserId()));
+        if(!stateList.isEmpty()){
+            neeProcedureInfoVo.setListStateTracing(stateList);
+        }
+
+        //查询关联的遴选模型数据
+        List<NeeSelectionModelInof> selectModelsList = neeSelectionModelInofMapper.selectList(new LambdaQueryWrapper<NeeSelectionModelInof>()
+            .eq(NeeSelectionModelInof::getDemandId, id));
+        if(selectModelsList != null){
+            neeProcedureInfoVo.setListNeeSelectionModelInfoVo(selectModelsList);
+        }
+
         //查询关联的需求互动信息
         TableDataInfo<ApiCommunityTreeVo> treeList = IBizEcoCommunityService.demandTreeList(id);
+        if(treeList != null){
+            neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
+        }
 
         //赛事需求
         List<BizCompetitionInfoVo> listBizCompetitionInfo = bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
@@ -116,12 +130,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 neeProcedureInfoVo.setListBizCompetitionModel(listBizCompetitionModel);
             }
         }
-        if(!stateList.isEmpty()){
-            neeProcedureInfoVo.setListStateTracing(stateList);
-        }
-        if(treeList != null){
-            neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
-        }
+
         return neeProcedureInfoVo;
     }
 
@@ -365,9 +374,11 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         if(!choseModelsbo.isEmpty()) {//模型反馈
             //关联遴选模型
             List<NeeSelectionModelInof> choseModels = new ArrayList<>();
+            Long finalDemandId = demandId;
             choseModelsbo.forEach(item -> {
                 NeeSelectionModelInof neeSelectionModelInof = new NeeSelectionModelInof();
                 BeanUtils.copyProperties(item, neeSelectionModelInof);
+                neeSelectionModelInof.setDemandId(finalDemandId);//模型关联需求
                 neeSelectionModelInof.setDelFlag(DelFlagEnum.NORMAL.getCode());
                 neeSelectionModelInof.setCreateBy(LoginHelper.getUsername());
                 neeSelectionModelInof.setCreateTime(new Date());
