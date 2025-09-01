@@ -309,16 +309,6 @@ public class BizCompetitionInfoController extends BaseController {
         }
         BizCompetitionInfoImportExcelBo bizCompetitionInfoImportExcelBo = list.get(0);
         BizCompetitionInfoBo competitionInfoBo = new BizCompetitionInfoBo();
-      /*  String competitionName = bizCompetitionInfoImportExcelBo.getCompetitionName();
-        if (StringUtils.isBlank(competitionName)) {
-            return R.fail("赛事名称不能为空！");
-        }
-        BizCompetitionInfoBo bo = new BizCompetitionInfoBo();
-        bo.setCompetitionName(competitionName);
-        List<BizCompetitionInfoVo> bizCompetitionInfoVos = iBizCompetitionInfoService.queryList(bo);
-        if (CollectionUtil.isNotEmpty(bizCompetitionInfoVos)) {
-            return R.fail("赛事名称已存在！");
-        }*/
 
         BeanUtil.copyProperties(bizCompetitionInfoImportExcelBo,competitionInfoBo);
         String typeName = bizCompetitionInfoImportExcelBo.getTypeName();

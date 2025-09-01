@@ -8,6 +8,7 @@ import cn.hutool.http.HttpStatus;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.exception.DemoModeException;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.exception.base.BaseException;
 import com.ruoyi.common.utils.StreamUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -196,5 +197,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DemoModeException.class)
     public R<Void> handleDemoModeException(DemoModeException e) {
         return R.fail("演示模式，不允许操作");
+    }
+
+
+    /**
+     * 演示模式异常
+     */
+    @ExceptionHandler(ValidateParamException.class)
+    public R<Void> handleValidateParamException(ValidateParamException e) {
+        return R.fail(e.getCode(), e.getMessage());
     }
 }
