@@ -179,6 +179,12 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
      * @param competitionInfo
      */
     private void autoPublishResult(BizCompetitionInfo competitionInfo) {
+
+        Long aLong = bizCompetitionResultMapper.selectCount(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionInfo.getId()));
+        if (aLong > 0) {
+            log.info("{} 已经产生结果, 无需再次生成结果");
+            return;
+        }
         List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
             .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId()));
@@ -217,12 +223,14 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             if (CollectionUtil.isNotEmpty(highResultList)) {
 
                 List<BizCompetitionResult> resultList = new ArrayList<>();
-                for (CompetitionTeamHighScoreModelVo resultBo : highResultList) {
+                for (int i=0;i<highResultList.size();i++) {
                     BizCompetitionResult result = new BizCompetitionResult();
+                    CompetitionTeamHighScoreModelVo resultBo =  highResultList.get(i);
                     BeanUtil.copyProperties(resultBo, result);
                     result.setId(null);
-                    result.setCreateBy(LoginHelper.getUsername());
+                    result.setCreateBy("admin");
                     result.setCreateTime(new Date());
+                    result.setRankNum((long) (i+1));
                     result.setTopScore(resultBo.getScore());
                     result.setDelFlag(DelFlagEnum.NORMAL.getCode());
                     result.setModelId(resultBo.getId());
@@ -271,13 +279,15 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
 
             if (CollectionUtil.isNotEmpty(highResultList)) {
                 List<BizCompetitionResult> resultList = new ArrayList<>();
-                for (CompetitionPersonalHighScoreModelVo resultBo : highResultList) {
+                for (int i=0;i<highResultList.size();i++) {
+                    CompetitionPersonalHighScoreModelVo resultBo =  highResultList.get(i);
                     BizCompetitionResult result = new BizCompetitionResult();
                     BeanUtil.copyProperties(resultBo, result);
                     result.setId(null);
-                    result.setCreateBy(LoginHelper.getUsername());
+                    result.setCreateBy("admin");
                     result.setCreateTime(new Date());
                     result.setTopScore(resultBo.getScore());
+                    result.setRankNum((long) (i+1));
                     result.setDelFlag(DelFlagEnum.NORMAL.getCode());
                     result.setModelId(resultBo.getId());
                     result.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
@@ -302,7 +312,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             Long userId = bizCompetitionApply.getApplyUserId();
             String content = "%s赛事结果已公布";
             content = String.format(content, bizCompetitionInfo.getCompetitionName());
-            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "赛事结果公布",content, userId, LoginHelper.getUsername()));
+            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.COMPETITION_INFO.getCode(), "赛事结果公布",content, userId, "admin"));
         }
     }
 

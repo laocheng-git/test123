@@ -10,6 +10,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.DoubleUtils;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
@@ -188,13 +189,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("队伍不存在");
         }
 
-        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListVoByCompetitionIdAndTeamId(bizCompetitionInfoVo.getId(), bo.getTeamId());
+        BizCompetitionApply lastApply = bizCompetitionApplyService.selectLastByCompetitionIdAndBizId(bizCompetitionInfoVo.getId(),CompetitionModelTypeEnum.TEAM.getCode(), bo.getTeamId());
 
-        if (bizCompetitionApplies.isEmpty()) {
+        if (lastApply == null) {
             throw new RuntimeException("未报名");
         }
-        BizCompetitionApply bizCompetitionApply = bizCompetitionApplies.get(0);
-        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(lastApply.getApprovalStatus())) {
             throw new RuntimeException("报名未通过审核");
         }
 
@@ -251,8 +251,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         model.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
         // todo: 随机打分
-        double randomValue = 80 + (Math.random() * 20);
-        model.setScore(randomValue);
+        model.setScore(DoubleUtils.randomScale2Value(80,100));
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -283,13 +282,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new RuntimeException("非赛事提交时间段");
         }
 
-        List<BizCompetitionApply> bizCompetitionApplies = bizCompetitionApplyService.selectListByCompetitionIdAndUserId(bo.getCompetitionId(), LoginHelper.getUserId());
+        BizCompetitionApply lastApply = bizCompetitionApplyService.selectLastByCompetitionIdAndBizId(bo.getCompetitionId(), CompetitionModelTypeEnum.PERSONAL.getCode(),LoginHelper.getUserId());
 
-        if (bizCompetitionApplies.isEmpty()) {
+        if (lastApply==null) {
             throw new RuntimeException("未报名");
         }
-        BizCompetitionApply bizCompetitionApply = bizCompetitionApplies.get(0);
-        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
+        if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(lastApply.getApprovalStatus())) {
             throw new RuntimeException("报名未通过审核");
         }
 
@@ -338,8 +336,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setModelFilePassword(password);
 
         // todo: 随机打分
-        double randomValue = 80 + (Math.random() * 20);
-        model.setScore(randomValue);
+        model.setScore(DoubleUtils.randomScale2Value(80,100));
         model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());

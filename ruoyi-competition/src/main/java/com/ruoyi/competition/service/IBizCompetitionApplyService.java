@@ -55,4 +55,6 @@ public interface IBizCompetitionApplyService {
     List<BizCompetitionApply> selectListByCompetitionIdAndUserId(Long competitionId, Long userId);
 
     List<BizCompetitionApply> selectListVoByCompetitionIdAndTeamId(Long competitionId, Long teamId);
+
+    BizCompetitionApply selectLastByCompetitionIdAndBizId(Long competitionId, Long bizType, Long bizId);
 }

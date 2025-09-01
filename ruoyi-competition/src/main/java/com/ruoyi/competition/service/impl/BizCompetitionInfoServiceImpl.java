@@ -14,6 +14,7 @@ import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.domain.vo.SysUserAvatarVo;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -396,27 +397,27 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
 
         if (registrationStartTime.getTime() > registrationEndTime.getTime()) {
-            throw new RuntimeException("报名开始时间不能大于报名结束时间");
+            throw new ValidateParamException("报名开始时间不能大于报名结束时间");
         }
 
         if (submitStartTime.getTime() > submitEndTime.getTime()) {
-            throw new RuntimeException("作品提交开始时间不能大于作品提交结束时间");
+            throw new ValidateParamException("作品提交开始时间不能大于作品提交结束时间");
         }
 
         if (publishResultStartTime.getTime() > publishResultEndTime.getTime()) {
-            throw new RuntimeException("结果公示开始时间不能大于结果公示结束时间");
+            throw new ValidateParamException("结果公示开始时间不能大于结果公示结束时间");
         }
 
         if (registrationEndTime.getTime()>submitStartTime.getTime()) {
-            throw new RuntimeException("报名结束时间不能大于作品提交开始时间");
+            throw new ValidateParamException("报名结束时间不能大于作品提交开始时间");
         }
 
         if (submitEndTime.getTime()>publishResultStartTime.getTime()) {
-            throw new RuntimeException("作品提交结束时间不能大于结果公示开始时间");
+            throw new ValidateParamException("作品提交结束时间不能大于结果公示开始时间");
         }
 
         if (registrationStartTime.getTime()< System.currentTimeMillis()) {
-            throw new RuntimeException("报名开始时间不能小于当前时间");
+            throw new ValidateParamException("报名开始时间不能小于当前时间");
         }
     }
 
@@ -1422,6 +1423,28 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 CompetitionStatusEnum.REGISTRATION_ENDED.getCode(),
                 CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
                 ))
+            .like(StringUtils.isNotBlank(competitionName),BizCompetitionInfo::getCompetitionName, competitionName)
+            .select(BizCompetitionInfo::getId,BizCompetitionInfo::getCompetitionName);
+        List<BizCompetitionInfoVo> bizCompetitionInfoVos = competitionInfoRepository.selectVoList(lqw);
+        return bizCompetitionInfoVos.stream().map(vo -> new CompetitionInfoNameVo()
+            .setId(vo.getId())
+            .setCompetitionName(vo.getCompetitionName())
+        ).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CompetitionInfoNameVo> getNameListForDataSet(String competitionName) {
+
+        /**
+         * 1、 数据集：  “审核中”、“审核通过”、“即将报名”
+         * 2、 标准集： “审核中”、“审核通过”、“即将报名”、“正在报名”
+         */
+        LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
+            .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
+                CompetitionStatusEnum.PASS.getCode(),
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
+            ))
+            .eq(BizCompetitionInfo::getApplyUserId, LoginHelper.getUserId())
             .like(StringUtils.isNotBlank(competitionName),BizCompetitionInfo::getCompetitionName, competitionName)
             .select(BizCompetitionInfo::getId,BizCompetitionInfo::getCompetitionName);
         List<BizCompetitionInfoVo> bizCompetitionInfoVos = competitionInfoRepository.selectVoList(lqw);
