@@ -286,7 +286,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         Long aLong = bizCompetitionTeamUserMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId)
             .eq(BizCompetitionTeamUser::getUserId, LoginHelper.getUserId()));
         if (aLong > 0) {
-            throw new RuntimeException("已加入该队伍,无需再次申请");
+            throw new RuntimeException("已经在该队伍中");
         }
         BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = bizCompetitionTeamApplyMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionTeamApply>()
             .eq(BizCompetitionTeamApply::getTeamId, teamId)
@@ -328,7 +328,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         }
 
         // 校验业务对应的相关赛事,是否有申请通过且未结束的;如果存在则不允许操作
-        boolean checkFlag = this.validateRelateCompetition(dismissBo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(), false);
+        boolean checkFlag = this.validateRelateCompetition(dismissBo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(), true);
         if (!checkFlag) {
             throw new RuntimeException("团队存在关联比赛,不允许解散队伍");
         }
@@ -364,31 +364,34 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
      * @param ingFlag  是否包含审核中 false 不包含, true 包含
      */
     private boolean validateRelateCompetition(Long bizId, Long bizType, boolean ingFlag) {
-
+        List<BizCompetitionApplyVo> bizCompetitionApplyVoList = new ArrayList<>();
         if (ingFlag) {
-            List<BizCompetitionApplyVo> bizCompetitionApplyVoList = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
+            bizCompetitionApplyVoList = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
                 .eq(BizCompetitionApply::getBizId, bizId)
                 .eq(BizCompetitionApply::getBizType, bizType)
-                .eq(BizCompetitionApply::getApprovalStatus, CompetitionInfoApprovalStatusEnum.WAIT_FOR_APPROVAL.getCode())
+                .in(BizCompetitionApply::getApprovalStatus, Arrays.asList(CompetitionApplyApprovalStatusEnum.WAIT.getCode(), CompetitionApplyApprovalStatusEnum.PASS.getCode()))
+                .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode()));
+            if (CollectionUtil.isEmpty(bizCompetitionApplyVoList)) {
+                return true;
+            }
+        } else {
+            // 申请通过赛事
+            bizCompetitionApplyVoList = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
+                .eq(BizCompetitionApply::getBizId, bizId)
+                .eq(BizCompetitionApply::getBizType, bizType)
+                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
                 .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode()));
             if (CollectionUtil.isEmpty(bizCompetitionApplyVoList)) {
                 return true;
             }
         }
 
-        // 申请通过赛事
-        List<BizCompetitionApplyVo> bizCompetitionApplyVoList = bizCompetitionApplyMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionApply>()
-            .eq(BizCompetitionApply::getBizId, bizId)
-            .eq(BizCompetitionApply::getBizType, bizType)
-            .eq(BizCompetitionApply::getApprovalStatus, CompetitionInfoApprovalStatusEnum.PASS.getCode())
-            .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode()));
-        if (CollectionUtil.isEmpty(bizCompetitionApplyVoList)) {
-            return true;
-        }
-        List<Long> competitionIdList = bizCompetitionApplyVoList.stream().map(BizCompetitionApplyVo::getCompetitionId).collect(Collectors.toList());
-        long runningCount = competitionInfoRepository.selectCountByIdsAndModelType(competitionIdList, bizType, CompetitionStatusEnum.FINISH.getCode());
-        if (runningCount > 0) {
-            return false;
+        if (CollectionUtil.isNotEmpty(bizCompetitionApplyVoList)) {
+            List<Long> competitionIdList = bizCompetitionApplyVoList.stream().map(BizCompetitionApplyVo::getCompetitionId).collect(Collectors.toList());
+            long runningCount = competitionInfoRepository.selectCountByIdsAndModelType(competitionIdList, bizType, CompetitionStatusEnum.FINISH.getCode());
+            if (runningCount > 0) {
+                return false;
+            }
         }
 
         return true;
@@ -473,6 +476,10 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             throw new RuntimeException("队伍不存在");
         }
 
+        boolean checkFlag = this.validateRelateCompetition(bo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(),  true);
+        if (!checkFlag) {
+            throw new RuntimeException("团队存在关联比赛,不允许移交队长操作");
+        }
 
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
             throw new RuntimeException("没有权限移交队长");
@@ -504,15 +511,6 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if (CollectionUtil.isEmpty(bizCompetitionTeamUserVos)) {
             throw new RuntimeException("队伍没有队员");
         }
-      /*  List<Long> collect = bizCompetitionTeamUserVos.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
-        if (!collect.contains(bo.getUserId())) {
-            throw new RuntimeException("该用户不是该队伍的队员");
-        }*/
-
-        boolean checkFlag = this.validateRelateCompetition(bo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(),  true);
-        if (!checkFlag) {
-            throw new RuntimeException("团队存在关联比赛,不允许移交队长操作");
-        }
 
         BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
         bizCompetitionTeam.setId(bo.getTeamId());
@@ -538,7 +536,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                 .filter(item -> item.getId().equals(bo.getUserId())).findFirst().orElse(null);
         if (bizCompetitionTeamUserVo2 != null) {
             BizCompetitionTeamUser bizCompetitionTeamUser = new BizCompetitionTeamUser();
-            bizCompetitionTeamUser.setId(bizCompetitionTeamUserVo.getId());
+            bizCompetitionTeamUser.setId(bizCompetitionTeamUserVo2.getId());
             bizCompetitionTeamUser.setLeader(1L);
             bizCompetitionTeamUser.setUpdateTime(new Date());
             bizCompetitionTeamUser.setUpdateBy(LoginHelper.getUsername());
@@ -675,6 +673,11 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if (bizCompetitionTeamVo == null) {
             throw new RuntimeException("队伍不存在");
         }
+
+        boolean checkFlag = this.validateRelateCompetition(teamId, CompetitionBizTypeEnum.TEAM.getCode(), true);
+        if (!checkFlag) {
+            throw new RuntimeException("团队存在关联比赛,不允许邀请用户操作");
+        }
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
             throw new RuntimeException("您不是该队伍的队长");
         }
@@ -703,6 +706,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         for (Long aLong : longSet) {
             BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
             teamUser.setTeamId(teamId);
+            teamUser.setTeamName(bizCompetitionTeamVo.getTeamName());
             teamUser.setUserId(aLong);
             teamUser.setUserName(userNameMap.get(aLong));
             teamUser.setCreateBy(LoginHelper.getUsername());

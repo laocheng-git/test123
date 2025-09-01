@@ -10,6 +10,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.DoubleUtils;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
@@ -250,8 +251,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         model.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
         // todo: 随机打分
-        double randomValue = 80 + (Math.random() * 20);
-        model.setScore(randomValue);
+        model.setScore(DoubleUtils.randomScale2Value(80,100));
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -336,8 +336,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setModelFilePassword(password);
 
         // todo: 随机打分
-        double randomValue = 80 + (Math.random() * 20);
-        model.setScore(randomValue);
+        model.setScore(DoubleUtils.randomScale2Value(80,100));
         model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
