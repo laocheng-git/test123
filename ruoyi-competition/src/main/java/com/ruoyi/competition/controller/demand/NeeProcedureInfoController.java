@@ -124,6 +124,17 @@ public class NeeProcedureInfoController extends BaseController {
     }
 
     /**
+     * 需求迭代
+     */
+//    @SaCheckPermission("demand:procedureInfo:add")
+    @Log(title = "需求迭代", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+        @PostMapping("/demandIterate")
+    public R<Void> demandIterate(@RequestBody NeeProcedureInfoBo bo) {
+        return toAjax(iNeeProcedureInfoService.demandIterate(bo));
+    }
+
+    /**
      * 修改需求流程审批
      */
 //    @SaCheckPermission("demand:procedureInfo:edit")

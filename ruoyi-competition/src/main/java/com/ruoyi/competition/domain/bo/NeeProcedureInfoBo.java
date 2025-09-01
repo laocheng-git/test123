@@ -213,4 +213,9 @@ public class NeeProcedureInfoBo extends BaseEntity {
      * */
     private Long integrateState;
 
+    /**
+     * 被迭代需求id（迭代需求时，需传参被迭代需求id来修改被迭代需求状态）
+     * */
+    private Long IteratedDemandId;
+
 }

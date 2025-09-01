@@ -58,6 +58,11 @@ public interface INeeProcedureInfoService {
     Boolean demandDistribution(NeeProcedureInfoBo bo);
 
     /**
+     * 需求迭代
+     */
+    Boolean demandIterate(NeeProcedureInfoBo bo);
+
+    /**
      * 修改需求流程审批
      */
     Boolean updateByBo(NeeProcedureInfoBo bo, String codeType);

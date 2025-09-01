@@ -244,6 +244,12 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             .setUserId(LoginHelper.getUserId())
             .setCreateBy(LoginHelper.getUsername())
             .setCreateTime(new Date());
+        if("ss".equals(add.getDemandType())) {//赛事需求
+            add.setDatasetOssVersion(1L)//初始数据集版本
+            .setStandardOssVersion(1L);//初始标准集版本
+        }else{
+            add.setDatasetOssVersion(1L);//初始数据集版本
+        }
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             //异步入库描述向量数据
@@ -310,7 +316,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     /**
-     * 需求整合+模型遴选
+     * 需求整合+模型遴选（模型反馈  需求提审）
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -432,6 +438,30 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     /**
+     * 需求迭代
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean demandIterate(NeeProcedureInfoBo bo){
+        Boolean flag;
+        //新增迭代需求
+        Long demandId = this.insertByBo(bo);
+        log.info("迭代需求已创建，需求id: {}", demandId);
+        //操作被迭代需求
+        Long iteratedDemandId = bo.getIteratedDemandId();
+        //修改需求流程状态，并记录状态追踪数据
+        NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
+        NeeProcedureInfo npi = baseMapper.selectById(iteratedDemandId);
+        if(npi == null){
+            throw new RuntimeException("需求信息不存在。");
+        }
+        BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+        flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.COMPLETED);//需求已完成
+        log.info("需求已被迭代（修改需求状态为:已完成），需求id: {}", iteratedDemandId);
+        return flag;
+    }
+
+    /**
      * 修改需求流程审批
      */
     @Override
@@ -445,7 +475,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CHECK.getCode());//已核对
                 log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_CONFIRM.getDesc());
                 break;
-            case DemandUpdateType.WAIT_CONFIRM://1.模型反馈 approvalStatus：2通过   2. 退回需求 approvalStatus：1反馈驳回
+            case DemandUpdateType.WAIT_CONFIRM://(至需求发布人)模型反馈  退回需求
                 if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) {
                     update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
                     // 同步状态追踪数据
@@ -459,7 +489,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                     log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_CHECK.getDesc());
                 }
                 break;
-            case DemandUpdateType.WAIT_APPROVE://需求提审
+            case DemandUpdateType.WAIT_APPROVE://(至需求审核人)需求提审 需求确认
                 if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) { // 驳回
                     update.setDemandCheckState(NeedStatusEnum.MANAGER_REJECT.getCode()); // 反馈驳回
                     // 同步状态追踪数据
