@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.vo.BizSysUserVo;
+import com.ruoyi.common.core.domain.vo.BizSysTeamUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
@@ -25,6 +25,7 @@ import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import com.ruoyi.system.repository.SysUserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,7 @@ import java.util.stream.Collectors;
  * @author ruoyi
  * @date 2025-07-31
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService {
@@ -71,23 +73,27 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             throw new RuntimeException("队伍不存在");
         }
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
-            .eq(BizCompetitionTeamUser::getLeader, 0L)
+//            .eq(BizCompetitionTeamUser::getLeader, 0L)
             .eq(BizCompetitionTeamUser::getTeamId, id));
         if (CollectionUtil.isEmpty(bizCompetitionTeamUserVoList)) {
             return bizCompetitionTeamVo;
         }
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
         List<SysUser> sysUsers = userRepository.selectUserListByIds(userIdList);
-        List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
-        this.addTeamUserId(sysUserVos,  bizCompetitionTeamUserVoList);
+        List<BizSysTeamUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysTeamUserVo.class);
+        this.addTeamUserId(sysUserVos,  bizCompetitionTeamUserVoList, LoginHelper.getUserId());
+
         bizCompetitionTeamVo.setTeamMemberList(sysUserVos);
         return bizCompetitionTeamVo;
     }
 
-    private void addTeamUserId(List<BizSysUserVo> sysUserVos, List<BizCompetitionTeamUserVo> list) {
-        for (BizSysUserVo sysUserVo : sysUserVos) {
+    private void addTeamUserId(List<BizSysTeamUserVo> sysUserVos, List<BizCompetitionTeamUserVo> list, Long userId) {
+        log.info("userId----------------------{}", userId );
+        for (BizSysTeamUserVo sysUserVo : sysUserVos) {
             BizCompetitionTeamUserVo bizCompetitionTeamUserVo = list.stream().filter(item -> item.getUserId().equals(sysUserVo.getUserId())).findFirst().orElse(null);
             sysUserVo.setTeamUserId(bizCompetitionTeamUserVo!=null?bizCompetitionTeamUserVo.getId():null);
+            log.info("bizCompetitionTeamUserVo.getUserId()----------------------{}", bizCompetitionTeamUserVo.getUserId() );
+            sysUserVo.setIsSelf(bizCompetitionTeamUserVo.getUserId().equals(userId));
         }
     }
 
