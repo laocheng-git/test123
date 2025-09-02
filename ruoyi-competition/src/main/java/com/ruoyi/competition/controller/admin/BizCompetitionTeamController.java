@@ -84,7 +84,6 @@ public class BizCompetitionTeamController extends BaseController {
         return R.ok(iBizCompetitionTeamService.getDetailInfo(modelId, competitionId, teamId));
     }
 
-
     /**
      * 新增参赛队伍
      */

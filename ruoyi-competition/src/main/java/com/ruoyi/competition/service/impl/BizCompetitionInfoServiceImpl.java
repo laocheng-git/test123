@@ -946,7 +946,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         apply.setApprovalStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
         apply.setCompetitionJson(JsonUtils.toJsonString(bizCompetitionInfoVo));
         apply.setLeaderId(LoginHelper.getUserId());
-        apply.setTeamMember(JsonUtils.toJsonString(userIdStr));
+        apply.setTeamMember(userIdStr);
         TeamInfoVO teamInfoVO = new TeamInfoVO();
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
         teamInfoVO.setTeamMemberList(sysUserVos);
