@@ -138,6 +138,9 @@ public class DataSetHandler extends AbstractDatasetHandler {
 
         return neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(neeDataSetVo.getDemandId())
             .setDatasetOssVersion(neeDataSetVo.getVersion())
+            .setDataSetId(neeDataSetVo.getOssId())
+            .setDataSetName(neeDataSetVo.getFileName())
+            .setDataSetUrl(neeDataSetVo.getOssUrl())
         )>0;
     }
 

@@ -330,11 +330,14 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         // 异步处理描述向量数据
         ForkJoinPool.commonPool().submit(() -> {
             try {
-                milvusClient.insertMilvus(new MilvusOptrate()
-                    .setDemand_id(add.getId())
-                    .setTitle(add.getDemandName())
-                    .setDescription(add.getDemandDescribeText()));
-
+                if(StringUtils.isNotBlank(add.getDemandDescribeText())){
+                    milvusClient.insertMilvus(new MilvusOptrate()
+                        .setDemand_id(add.getId())
+                        .setTitle(add.getDemandName())
+                        .setDescription(add.getDemandDescribeText()));
+                }else{
+                    log.info("该需求无需求描述信息，不生成描述向量。需求id: {}", add.getId());
+                }
             } catch (Exception e) {
                 log.error("异步保存描述向量数据失败。", e);
             }

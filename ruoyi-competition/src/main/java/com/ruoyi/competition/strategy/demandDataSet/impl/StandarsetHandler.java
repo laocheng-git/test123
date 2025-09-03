@@ -138,6 +138,9 @@ public class StandarsetHandler extends AbstractDatasetHandler {
 
         return neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(neeDataSetVo.getDemandId())
             .setStandardOssVersion(neeDataSetVo.getVersion())
+            .setStandardSetId(neeDataSetVo.getOssId())
+            .setStandardSetName(neeDataSetVo.getFileName())
+            .setStandardSetUrl(neeDataSetVo.getOssUrl())
         )>0;
     }
 

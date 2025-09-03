@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.NeeDeveloperInfoBeforeMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.NeeDeveloperInfoBefore" id="NeeDeveloperInfoBeforeResult">
+        <result property="id" column="id"/>
+        <result property="developName" column="develop_name"/>
+        <result property="developUnit" column="develop_unit"/>
+        <result property="developDepartment" column="develop_department"/>
+        <result property="abilityEvaluation" column="ability_evaluation"/>
+        <result property="contactInformation" column="contact_information"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="developSex" column="develop_sex"/>
+        <result property="skillExpertise" column="skill_expertise"/>
+        <result property="domainExpertise" column="domain_expertise"/>
+        <result property="developId" column="develop_id"/>
+        <result property="demandId" column="demand_id"/>
+    </resultMap>
+
+
+</mapper>
