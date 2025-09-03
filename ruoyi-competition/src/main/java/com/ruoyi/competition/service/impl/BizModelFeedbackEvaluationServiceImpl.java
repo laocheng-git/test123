@@ -55,7 +55,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
 
     private static Map<String, String> convertDictDataToMap(String dictDataType) {
         List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
-        return dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
+        return dictDataList==null?new HashMap<>(): dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
     }
     /**
      * 查询模型反馈评价
@@ -63,9 +63,6 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
     @Override
     public BizModelFeedbackEvaluationVo queryById(Long id){
         BizModelFeedbackEvaluationVo bizModelFeedbackEvaluationVo = baseMapper.selectVoById(id);
-
-//        Long systemId = bizModelFeedbackEvaluationVo.getSystemId();
-//        List<BizIndicatorSystemItemVo> itemVoList = systemItemRepository.selectListBySystemId(systemId);
 
         List<BizModelFeedbackEvaluationItemVo> evaluationItemList = modelFeedbackEvaluationItemMapper.selectVoList(Wrappers.<BizModelFeedbackEvaluationItem>lambdaQuery().eq(BizModelFeedbackEvaluationItem::getEvaluationId, id));
         if (CollectionUtil.isEmpty(evaluationItemList)) {
