@@ -48,13 +48,13 @@ spring:
   redis:
     # 地址
     #    host: 127.0.0.1
-    host: 172.16.7.250
+    host: 192.168.1.203
     # 端口，默认为6379
-    port: 6379
+    port: 11879
     # 数据库索引
-    database: 0
+    database: 10
     # 密码(如没有密码请注释掉)
-    password: redis001
+#    password: redis001
     # 连接超时时间
     timeout: 10s
     # 是否开启ssl

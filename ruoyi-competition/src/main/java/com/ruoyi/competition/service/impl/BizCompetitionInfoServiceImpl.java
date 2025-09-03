@@ -78,7 +78,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
     private static Map<String, String> convertDictDataToMap(String dictDataType) {
         List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
-        return dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
+        return dictDataList==null?new HashMap<>(): dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
     }
 
     /**
