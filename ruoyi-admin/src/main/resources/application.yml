@@ -293,10 +293,9 @@ ipfs:
 
 autoScore:
   docker:
-    modelScore:
-      # 资源路径
-      resourceDir: /app/model_workspace/
-      # 映射评分地址路径
-      targetDir: /data/examples/
+    # 资源路径
+    resourceDir: /app/model_workspace/
+    # 映射评分地址路径
+    targetDir: /data/examples/
   callBackUrl: http://192.168.1.203:18080/api/competition/score/callBackUrl
   submitUrl: http://192.168.1.203:13501/submit
