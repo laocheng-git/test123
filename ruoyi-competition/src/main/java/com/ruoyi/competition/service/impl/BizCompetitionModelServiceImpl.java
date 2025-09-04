@@ -2,9 +2,11 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.http.HttpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
@@ -14,6 +16,7 @@ import com.ruoyi.common.utils.DoubleUtils;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
+import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
@@ -22,12 +25,25 @@ import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
+import com.ruoyi.competition.repository.CompetitionDatasetInfoRepository;
 import com.ruoyi.competition.service.*;
 import com.ruoyi.system.repository.SysUserRepository;
+import io.ipfs.api.IPFS;
+import io.ipfs.multihash.Multihash;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -38,6 +54,7 @@ import java.util.stream.Collectors;
  * @author ruoyi
  * @date 2025-08-01
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BizCompetitionModelServiceImpl implements IBizCompetitionModelService {
@@ -48,6 +65,10 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private final IBizCompetitionTeamService bizCompetitionTeamService;
     private final IBizCompetitionApplyService bizCompetitionApplyService;
     private final IBizCompetitionTeamUserService bizCompetitionTeamUserService;
+    private final CompetitionDatasetInfoRepository competitionDatasetInfoRepository;
+
+    private static final String IPFS_URL = "http://192.168.1.203:5001"; // IPFS node address
+    private static final String RESOURCE_DIR = "/app/model_workspace/";
 
     /**
      * 查询模型
@@ -205,6 +226,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
+        String ipfsCid = bo.getFileHash();
 
         // todo:根据文件下载地址
 
@@ -227,6 +249,23 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         if (bizCompetitionTeamUserVoList.isEmpty()) {
             throw new RuntimeException("队伍成员不存在");
         }
+
+        try {
+            String folderName = bo.getCompetitionId() + "_" + bo.getTeamId() + "_" + System.currentTimeMillis();
+            // 处理模型信息
+            String taskId = this.processFile(ipfsCid, modelFileUrl, bo.getCompetitionId(), folderName);
+            log.info("处理模型taskId {}", taskId);
+
+            // todo: submit 请求autoScore
+            Map<String,Object> autoScoreSubmitReq = new HashMap<>();
+            autoScoreSubmitReq.put("workspace",RESOURCE_DIR+  folderName);
+            autoScoreSubmitReq.put("callback_url","http://192.168.1.203:18080/api/competition/score/callBackUrl");
+            HttpUtil.post("http://192.168.1.203:13501/submit", autoScoreSubmitReq);
+        } catch (Exception e) {
+
+        }
+
+
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
         List<SysUser> sysUsers = userRepository.selectUserListByIds(userIdList);
         List<BizSysUserVo> sysUserVos = BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
@@ -262,8 +301,193 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         return baseMapper.insert(model)>0;
     }
 
+    /**
+     * 处理 文件
+     * @param ipfsCid
+     * @param modelFileUrl
+     * @param competitionId
+     * @param folderName
+     * @return
+     */
+    private String processFile(String ipfsCid, String modelFileUrl, Long competitionId, String folderName) throws Exception{
+        String hashVal = toSHA256(folderName);
+        String dirPath = RESOURCE_DIR + folderName +"/";
+        // 0 创建文件夹
+        File uniqueFolder = createUniqueFolder(folderName);
+        // 1、ipfs下载文件
+        File ipfsFile = downloadFileFromIPFS(ipfsCid, dirPath);
+        // 2、处理压缩文件
+        File extractedFolder = extractTarFile(ipfsFile, dirPath);
+        renameImageFile(extractedFolder);
+        // 3、处理标准集结果
+        File standardSetFile = downloadFileFromMinIO(competitionId, dirPath);
+
+        // Step 5: Copy files into the unique folder structure
+        File inputDir = new File(uniqueFolder, "input");
+        File outputDir = new File(uniqueFolder, "output");
+        inputDir.mkdirs();
+        outputDir.mkdirs();
+
+        // Copy the extracted image into input directory
+        Files.copy(new File(extractedFolder, "image.tar").toPath(), new File(inputDir, "image.tar").toPath());
+
+        // Copy the standard set file into the resource directory
+        Files.copy(standardSetFile.toPath(), new File(inputDir, standardSetFile.getName()).toPath());
+
+        // Step 6: Generate meta.json file
+        generateMetaJson(uniqueFolder, folderName, hashVal);
+        return hashVal;
+
+    }
+
+    private void generateMetaJson(File uniqueFolder, String folerName, String hashVal) throws IOException {
+        AutoScoreMetaJson.Resources resources = new AutoScoreMetaJson.Resources();
+        resources.setCpu(1);
+        resources.setMemory("1Gi");
+        resources.setGpus(0);
+        // Create container object
+        AutoScoreMetaJson.Container container = new AutoScoreMetaJson.Container();
+        container.setImage("image.tar");
+        container.setCmd(Arrays.asList(
+            "python",
+            "-c",
+            "import csv,os;os.makedirs('output',exist_ok=True);open('output/pred.csv','w',encoding='utf-8').write(open('output/pred.csv','r',encoding='utf-8').read() if os.path.exists('output/pred.csv') else \"id,report\n1,今天天气晴朗，适合开展社区活动。\n2,报告指出项目进展顺利，后续将进行用户测试。\n\")"
+        ));
+
+        // Create the JobMeta object
+        AutoScoreMetaJson jobMeta = new AutoScoreMetaJson();
+        jobMeta.setJob_id(hashVal);
+        jobMeta.setTask_type("text");
+        jobMeta.setScorer("text_event_analysis");
+        jobMeta.setInput_uri("file://./input");
+        jobMeta.setOutput_uri("file://./output");
+        jobMeta.setTime_limit(60);
+        jobMeta.setResources(resources);
+        jobMeta.setContainer(container);
+
+        // Write to file using Jackson
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new File(uniqueFolder, "meta.json"), jobMeta);
+
+        System.out.println("meta.json file has been created.");
+    }
+
+    private File createUniqueFolder(String hashVal) {
+        File uniqueFolder = new File(RESOURCE_DIR + hashVal);
+
+        if (!uniqueFolder.exists()) {
+            uniqueFolder.mkdirs();
+        }
+
+        return uniqueFolder;
+    }
+
+    private File downloadFileFromMinIO(Long competitionId, String dirPath) {
+        BizCompetitionDatasetInfo useDatasetInfo = competitionDatasetInfoRepository.getUseDatasetInfo(competitionId);
+        String fileName = useDatasetInfo.getFileName();
+        String fileUrl = useDatasetInfo.getOssUrl();
+        File file = null;
+        try {
+            // 创建 URL 对象
+            URL url = new URL(fileUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+            // 设置请求方法为 GET
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);  // 设置连接超时
+            connection.setReadTimeout(5000);  // 设置读取超时
+
+            // 连接到 URL
+            connection.connect();
+            file = new File(dirPath + fileName);
+            // 获取文件内容的输入流
+            InputStream inputStream = connection.getInputStream();
+            FileOutputStream outputStream = new FileOutputStream(file);
+
+            // 读取字节并写入本地文件
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+
+            // 关闭流
+            inputStream.close();
+            outputStream.close();
+
+            log.info("File downloaded to: " + dirPath + fileName);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return file;
+    }
+
+    private void renameImageFile(File extractedFolder) {
+        File imageFile = new File(extractedFolder, "image.tar");
+        if (imageFile.exists()) {
+            File renamedFile = new File(extractedFolder, "image.tar");
+            imageFile.renameTo(renamedFile);
+        }
+    }
+
+    private File extractTarFile(File tarFile, String dirPath) throws IOException {
+        File destDir = new File(dirPath+"extracted");
+        if (!destDir.exists()) destDir.mkdirs();
+
+        ProcessBuilder processBuilder = new ProcessBuilder("tar", "-xvf", tarFile.getAbsolutePath(), "-C", destDir.getAbsolutePath());
+        processBuilder.start();
+        return destDir;
+    }
+
+    private File downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
+        IPFS ipfs = new IPFS(IPFS_URL);
+        // 将字符串 CID 转换为 Multihash 对象
+        Multihash fileHash = Multihash.fromBase58(ipfsCid);
+        byte[] fileData = ipfs.cat(fileHash);
+
+        // 创建目标文件路径
+        String fileName = "aaa.tar";
+        String filePath = dirPath+fileName;
+        File ipfsFile = new File(filePath);
+
+        // 确保目录存在
+        if (!ipfsFile.getParentFile().exists()) {
+            ipfsFile.getParentFile().mkdirs();
+        }
+
+        // 将数据写入文件
+        try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
+            fos.write(fileData);
+        }
+        return ipfsFile;
+    }
+
+    /**
+     * 使用 SHA-256 对字符串进行哈希处理
+     * @param input 输入字符串
+     * @return SHA-256 哈希值的十六进制表示
+     */
+    private String toSHA256(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(input.getBytes());
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) {
+                    hexString.append('0');
+                }
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 算法不可用", e);
+        }
+    }
+
     @Override
-    public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) {
+    public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo)  {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new RuntimeException("赛事信息不存在");
@@ -300,8 +524,25 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
+        String ipfsCid = bo.getFileHash();
 
         // todo:根据文件下载地址
+
+        try {
+            String folderName = bo.getCompetitionId() + "_" + LoginHelper.getUserId() + "_" + System.currentTimeMillis();
+            // 处理模型信息
+            this.processFile(ipfsCid, modelFileUrl, bo.getCompetitionId(), folderName);
+            log.info("处理模型");
+
+            // todo: submit 请求autoScore
+            Map<String,Object> autoScoreSubmitReq = new HashMap<>();
+            autoScoreSubmitReq.put("workspace",RESOURCE_DIR+  folderName);
+            autoScoreSubmitReq.put("callback_url","http://192.168.1.203:18081/api/competition/score/callBackUrl");
+            String taskIdResult = HttpUtil.post("http://192.168.1.203:13501/submit", autoScoreSubmitReq);
+        } catch (Exception e) {
+
+        }
+
 
       /*  Long runFileUrlId = bo.getRunFileUrlId();
         SysOssVo runFileOss = sysOssService.getById(runFileUrlId);

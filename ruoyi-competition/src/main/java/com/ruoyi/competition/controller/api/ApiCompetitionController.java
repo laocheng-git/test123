@@ -1,20 +1,20 @@
 package com.ruoyi.competition.controller.api;
 
+import cn.hutool.http.HttpUtil;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
-import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
+import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
 import com.ruoyi.competition.service.IBizCompetitionResultService;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +24,7 @@ import java.util.List;
 /**
  * @author zhangyd
  */
+@Slf4j
 @Tag(name = "用户端接口————赛事Controller", description = "用户端接口————赛事")
 @Validated
 @RequiredArgsConstructor
@@ -143,5 +144,22 @@ public class ApiCompetitionController extends BaseController {
     public R<CompetitionTeamDetailVo> getDetailInfo(@PathVariable Long competitionId,
                                                     @PathVariable Long teamId) {
         return R.ok(iBizCompetitionTeamService.getApiDetailInfo(competitionId, teamId));
+    }
+
+    /**
+     * 获取评分标准
+     */
+    @GetMapping("/autoScore/scores")
+    public R<AutoScoreRespVO.Scorers> autoScoreScores() {
+        String result = HttpUtil.get("http://192.168.1.203:13501/scorers");
+        AutoScoreRespVO autoScoreRespVO = JsonUtils.parseObject(result, AutoScoreRespVO.class);
+        AutoScoreRespVO.Scorers scorers = autoScoreRespVO.getData().getScorers();
+        return R.ok(scorers);
+    }
+
+    @PostMapping("/score/callBackUrl")
+    public R<Void> scoreCallBackUrl() {
+        log.info("scoreCallBackUrl>>>>>>>>>>");
+        return R.ok();
     }
 }
