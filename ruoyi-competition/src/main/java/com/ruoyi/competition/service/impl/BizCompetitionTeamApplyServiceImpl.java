@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.BizCompetitionTeam;
 import com.ruoyi.competition.domain.BizCompetitionTeamApply;
@@ -146,21 +147,21 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
 
         BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = baseMapper.selectVoById(bo.getApplyId());
         if (bizCompetitionTeamApplyVo == null) {
-            throw new RuntimeException("申请不存在");
+            throw new ValidateParamException("申请不存在");
         }
 
         // 检查申请是否已经被处理过
         if (!bizCompetitionTeamApplyVo.getStatus().equals(CompetitionApplyApprovalStatusEnum.WAIT.getCode())) {
-            throw new RuntimeException("非审核状态");
+            throw new ValidateParamException("非审核状态");
         }
 
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bizCompetitionTeamApplyVo.getTeamId());
         if (bizCompetitionTeamVo == null) {
-            throw new RuntimeException("队伍不存在");
+            throw new ValidateParamException("队伍不存在");
         }
 
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("没有权限移除队员");
+            throw new ValidateParamException("非队长没有审批权限");
         }
 
         BizCompetitionTeamApply bizCompetitionTeamApply = new BizCompetitionTeamApply();
@@ -200,16 +201,16 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
     public Boolean applyRefuse(ApiTeamReqBo.ApplyRefuseBo bo) {
         BizCompetitionTeamApplyVo bizCompetitionTeamApplyVo = baseMapper.selectVoById(bo.getApplyId());
         if (bizCompetitionTeamApplyVo == null) {
-            throw new RuntimeException("申请不存在");
+            throw new ValidateParamException("申请不存在");
         }
 
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bizCompetitionTeamApplyVo.getTeamId());
         if (bizCompetitionTeamVo == null) {
-            throw new RuntimeException("队伍不存在");
+            throw new ValidateParamException("队伍不存在");
         }
 
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("没有权限移除队员");
+            throw new ValidateParamException("非队长没有审批权限");
         }
 
         BizCompetitionTeamApply bizCompetitionTeamApply = new BizCompetitionTeamApply();

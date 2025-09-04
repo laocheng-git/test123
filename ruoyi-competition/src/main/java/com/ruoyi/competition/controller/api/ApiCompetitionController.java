@@ -1,20 +1,23 @@
 package com.ruoyi.competition.controller.api;
 
+import cn.hutool.http.HttpUtil;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.JsonUtils;
+import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
-import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionPersonResultVo;
-import com.ruoyi.competition.domain.vo.BizCompetitionTeamResultVo;
-import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
+import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.enums.AutoScoreTaskStatusEnums;
 import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
+import com.ruoyi.competition.service.IBizCompetitionModelService;
 import com.ruoyi.competition.service.IBizCompetitionResultService;
 import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +27,7 @@ import java.util.List;
 /**
  * @author zhangyd
  */
+@Slf4j
 @Tag(name = "用户端接口————赛事Controller", description = "用户端接口————赛事")
 @Validated
 @RequiredArgsConstructor
@@ -34,6 +38,7 @@ public class ApiCompetitionController extends BaseController {
     private final IBizCompetitionInfoService bizCompetitionInfoService;
     private final IBizCompetitionResultService iBizCompetitionResultService;
     private final IBizCompetitionTeamService iBizCompetitionTeamService;
+    private final IBizCompetitionModelService bizCompetitionModelService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -143,5 +148,56 @@ public class ApiCompetitionController extends BaseController {
     public R<CompetitionTeamDetailVo> getDetailInfo(@PathVariable Long competitionId,
                                                     @PathVariable Long teamId) {
         return R.ok(iBizCompetitionTeamService.getApiDetailInfo(competitionId, teamId));
+    }
+
+    /**
+     * 获取评分标准
+     */
+    @GetMapping("/autoScore/scores")
+    public R<AutoScoreRespVO.Scorers> autoScoreScores() {
+        String result = HttpUtil.get("http://192.168.1.203:13501/scorers");
+        AutoScoreRespVO autoScoreRespVO = JsonUtils.parseObject(result, AutoScoreRespVO.class);
+        AutoScoreRespVO.Scorers scorers = autoScoreRespVO.getData().getScorers();
+        return R.ok(scorers);
+    }
+
+    /**
+     * 回调接口 无权限验证
+     * @param taskRespVo
+     * @return
+     */
+    @PostMapping("/score/callBackUrl")
+    public R<Void> scoreCallBackUrl(@RequestBody AutoScoreGetTaskCallBackRespVo taskRespVo) {
+        log.info("scoreCallBackUrl>>>>>>>>>> {}", JsonUtils.toJsonString(taskRespVo) );
+
+        if (taskRespVo.getOk()) {
+            String task_id = taskRespVo.getMeta().getTask_id();
+            BizCompetitionModelVo modelVo = bizCompetitionModelService.selectByTaskId(task_id);
+            if (modelVo == null) {
+                log.error(" {}模型信息不存在", task_id);
+            } else {
+                Boolean ok = taskRespVo.getData().getResult().getOk();
+                if (ok) {
+                    AutoScoreGetTaskCallBackRespVo.Summary summary = taskRespVo.getData().getResult().getResult().getSummary();
+                    Double score = summary.getScore();
+                    BizCompetitionModel model = new BizCompetitionModel();
+                    model.setId(modelVo.getId());
+                    model.setScore(score*100);
+                    model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.SUCCESS.getCode());
+                    model.setAutoScoreRemark("回调 自动评分任务成功");
+                    model.setAutoScoreCallback(JsonUtils.toJsonString(taskRespVo));
+                    bizCompetitionModelService.updateById(model);
+                } else {
+                    BizCompetitionModel model = new BizCompetitionModel();
+                    model.setId(modelVo.getId());
+                    model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.FAIL.getCode());
+                    model.setAutoScoreCallback(JsonUtils.toJsonString(taskRespVo));
+                    model.setAutoScoreRemark("回调 自动评分任务失败");
+                    bizCompetitionModelService.updateById(model);
+                }
+            }
+
+        }
+        return R.ok();
     }
 }

@@ -2,6 +2,7 @@ package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
 import com.ruoyi.competition.domain.bo.PersonalHighScoreModelReqBo;
 import com.ruoyi.competition.domain.bo.TeamHighScoreModelReqBo;
@@ -49,9 +50,9 @@ public interface IBizCompetitionModelService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo);
+    Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) ;
 
-    Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo);
+    Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) ;
 
     List<BizCompetitionModelVo> queryScoreList(ApiUserReqBo.ScoreBo bo);
 
@@ -61,4 +62,8 @@ public interface IBizCompetitionModelService {
 
     List<CompetitionTeamHighScoreModelVo> getTeamHighScoreList(TeamHighScoreModelReqBo bo);
     List<CompetitionPersonalHighScoreModelVo> getPersonalHighScoreList(PersonalHighScoreModelReqBo bo);
+
+    BizCompetitionModelVo selectByTaskId(String task_id);
+
+    void updateById(BizCompetitionModel model);
 }

@@ -60,6 +60,11 @@ public class ApiUserReqBo {
 
         @NotNull(message = "团队ID不能为空")
         private Long teamId;
+
+        /**
+         * 文件hash
+         */
+        private String fileHash;
     }
 
     @Data
@@ -90,6 +95,11 @@ public class ApiUserReqBo {
          */
         @NotBlank(message = "模型文件地址不能为空")
         private String modelFileUrl;
+
+        /**
+         * 文件hash
+         */
+        private String fileHash;
     }
 
     @Data
