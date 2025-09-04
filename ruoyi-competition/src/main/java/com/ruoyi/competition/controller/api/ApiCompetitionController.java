@@ -158,8 +158,8 @@ public class ApiCompetitionController extends BaseController {
     }
 
     @PostMapping("/score/callBackUrl")
-    public R<Void> scoreCallBackUrl() {
-        log.info("scoreCallBackUrl>>>>>>>>>>");
+    public R<Void> scoreCallBackUrl(@RequestBody AutoScoreGetTaskRespVo taskRespVo) {
+        log.info("scoreCallBackUrl>>>>>>>>>> {}", JsonUtils.toJsonString(taskRespVo) );
         return R.ok();
     }
 }

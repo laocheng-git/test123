@@ -17,7 +17,7 @@ public class CompetitionDatasetInfoRepository {
     public BizCompetitionDatasetInfo getUseDatasetInfo(Long competitionId) {
         return datasetInfoMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
             .eq(BizCompetitionDatasetInfo::getBizId, competitionId)
-            .eq(BizCompetitionDatasetInfo::getBizType, CompetitionDataSetTypeEnum.STANDARD.getCode())
+            .eq(BizCompetitionDatasetInfo::getDataType, CompetitionDataSetTypeEnum.STANDARD.getCode())
             .eq(BizCompetitionDatasetInfo::getUseFlag, CommonYesOrNoEnum.YES.getCode())
             .last("limit 1")
         );
