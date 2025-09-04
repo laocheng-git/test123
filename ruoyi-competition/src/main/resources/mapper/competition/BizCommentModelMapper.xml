@@ -33,6 +33,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="modelFileUserName" column="model_file_user_name"/>
         <result property="modelFilePassword" column="model_file_password"/>
         <result property="modelFileRemark" column="model_file_remark"/>
+        <result property="autoScoreDirPath" column="auto_score_dir_path"/>
+        <result property="autoScoreTaskId" column="auto_score_task_id"/>
+        <result property="autoScoreTaskStatus" column="auto_score_task_status"/>
+        <result property="autoScoreTaskResult" column="auto_score_task_result"/>
+        <result property="autoScoreRemark" column="auto_score_remark"/>
+        <result property="autoScoreCallback" column="auto_score_callback"/>
     </resultMap>
 
 

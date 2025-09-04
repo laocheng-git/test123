@@ -23,7 +23,7 @@ captcha:
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
-  port: 8080
+  port: 18080
   servlet:
     # 应用的访问路径
     context-path: /
@@ -45,7 +45,7 @@ server:
 # 日志配置
 logging:
   level:
-    com.ruoyi: @logging.level@
+    com.ruoyi: info
     org.springframework: warn
   config: classpath:logback-plus.xml
 
@@ -66,7 +66,7 @@ spring:
     # 国际化资源文件路径
     basename: i18n/messages
   profiles:
-    active: @profiles.active@
+    active: dev
   # 文件上传
   servlet:
     multipart:
@@ -138,11 +138,11 @@ security:
     - /actuator/**
     - /swagger-ui/
     # 竞赛新闻
-    - /api/news/list
-    - /api/news/detail/**
+    - /api/news/**
     # 公共赛事
     - /api/competition/list
     - /api/competition/detail/**
+    - /api/competition/score/**
     # 评论
     - /api/comment/treeList
     # 字典控制
@@ -281,3 +281,22 @@ management:
       show-details: ALWAYS
     logfile:
       external-file: ./logs/sys-console.log
+
+# ipfs 配置
+ipfs:
+  url: 192.168.1.203
+  port: 5001
+  ip4Url: /ip4/192.168.1.203/tcp/5001
+
+
+
+
+autoScore:
+  docker:
+    modelScore:
+      # 资源路径
+      resourceDir: /app/model_workspace/
+      # 映射评分地址路径
+      targetDir: /data/examples/
+  callBackUrl: http://192.168.1.203:18080/api/competition/score/callBackUrl
+  submitUrl: http://192.168.1.203:13501/submit

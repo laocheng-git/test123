@@ -126,4 +126,11 @@ public class BizCompetitionModel extends BaseEntity {
      * 模型作品备注
      */
     private String modelFileRemark;
+
+    private String autoScoreDirPath;
+    private String autoScoreTaskId;
+    private Long autoScoreTaskStatus;
+    private String autoScoreTaskResult;
+    private String autoScoreRemark;
+    private String autoScoreCallback;
 }
