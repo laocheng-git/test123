@@ -28,6 +28,11 @@ public interface INeeProcedureInfoService {
     TableDataInfo<NeeProcedureInfoVo> queryPageList(NeeProcedureInfoBo bo, PageQuery pageQuery);
 
     /**
+     * 需求任务管理列表
+     */
+    List<NeeProcedureInfoVo> demandTaskList(NeeProcedureInfoBo bo);
+
+    /**
      * 获取整合需求流程状态
      * */
     Long getIntegrateDemandState(List<Long> ids);
@@ -61,6 +66,11 @@ public interface INeeProcedureInfoService {
      * 需求迭代
      */
     Boolean demandIterate(NeeProcedureInfoBo bo);
+
+    /**
+     * 撤销需求
+     */
+    Boolean cancelDemand(Long id);
 
     /**
      * 修改需求流程审批

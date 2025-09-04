@@ -110,6 +110,14 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             neeProcedureInfoVo.setListApiCommunityTreeVo(treeList);
         }
 
+        //需求开发开发人员信息
+        List<NeeDemandDeveloperInfo> neeDemandDeveloperInfoList = neeDemandDeveloperInfoMapper.selectList(new LambdaQueryWrapper<NeeDemandDeveloperInfo>()
+            .eq(NeeDemandDeveloperInfo::getDemandId, id)
+        );
+        if(treeList != null){
+            neeProcedureInfoVo.setNeeDemandDeveloperInfoList(neeDemandDeveloperInfoList);
+        }
+
         //赛事需求
         List<BizCompetitionInfoVo> listBizCompetitionInfo = bizCompetitionInfoMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionInfo>()
             .eq(BizCompetitionInfo::getNeedId, id)
@@ -148,6 +156,30 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.orderByDesc(NeeProcedureInfo::getCreateTime);
         Page<NeeProcedureInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
+    }
+
+    /**
+     * 需求任务管理列表
+     */
+    @Override
+    public List<NeeProcedureInfoVo> demandTaskList(NeeProcedureInfoBo bo) {
+        LambdaQueryWrapper<NeeProcedureInfo> lqw = buildQueryWrapper(bo);
+        lqw.orderByDesc(NeeProcedureInfo::getCreateTime);
+        List<NeeProcedureInfoVo> npiList = baseMapper.selectVoList(lqw);
+        List<NeeProcedureInfoVo> finalyList = new ArrayList<>();
+        Long id= LoginHelper.getUserId();
+        //过滤调非当前开发人员的需求数据
+        for (NeeProcedureInfoVo neeProcedureInfoVo : npiList) {
+            Long demandId = neeProcedureInfoVo.getId();
+            List<NeeDemandDeveloperInfo> neeDemandDeveloperInfo = neeDemandDeveloperInfoMapper.selectList(new LambdaQueryWrapper<NeeDemandDeveloperInfo>()
+                .eq(NeeDemandDeveloperInfo::getDemandId, demandId)
+                .eq(NeeDemandDeveloperInfo::getDevelopId, LoginHelper.getUserId())
+            );
+            if (!neeDemandDeveloperInfo.isEmpty()){
+                finalyList.add(neeProcedureInfoVo);
+            }
+        }
+        return finalyList;
     }
 
     /**
@@ -238,7 +270,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.like(StringUtils.isNotBlank(bo.getDemandName()), NeeProcedureInfo::getDemandName, bo.getDemandName());
         lqw.eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeProcedureInfo::getTechniqueClass, bo.getTechniqueClass());
         lqw.eq(StringUtils.isNotBlank(bo.getReleaseScope()), NeeProcedureInfo::getReleaseScope, bo.getReleaseScope());
-        lqw.like(StringUtils.isNotBlank(bo.getKeyWords()), NeeProcedureInfo::getKeyWords, bo.getKeyWords());
+        lqw.eq(StringUtils.isNotBlank(bo.getKeyWords()), NeeProcedureInfo::getKeyWords, bo.getKeyWords());
         lqw.eq(bo.getDeadline() != null, NeeProcedureInfo::getDeadline, bo.getDeadline());
         lqw.eq(bo.getDemandFileId() != null, NeeProcedureInfo::getDemandFileId, bo.getDemandFileId());
         lqw.eq(bo.getDataSetId() != null, NeeProcedureInfo::getDataSetId, bo.getDataSetId());
@@ -493,8 +525,25 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             throw new RuntimeException("需求信息不存在。");
         }
         BeanUtils.copyProperties(npi, neeProcedureInfoBo);
-        flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.COMPLETED);//需求已完成
-        log.info("需求已被迭代（修改需求状态为:已完成），需求id: {}", iteratedDemandId);
+        flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.CANCEL_NEED);//原需求已取消
+        log.info("需求已被迭代（修改原需求状态为:已取消），需求id: {}", iteratedDemandId);
+        return flag;
+    }
+
+    /**
+     * 撤销需求
+     */
+    @Override
+    public Boolean cancelDemand(Long id){
+        Boolean flag;
+        NeeProcedureInfo npi = baseMapper.selectById(id);
+        if(!Objects.equals(npi.getUserId(), LoginHelper.getUserId())){
+            throw new RuntimeException("非需求创建人操作，不可撤销。");
+        }
+        NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
+        BeanUtils.copyProperties(npi, neeProcedureInfoBo);
+        flag = updateByBo(neeProcedureInfoBo , DemandUpdateType.CANCEL_NEED);
+        log.info("需求已撤销（修改需求状态为:已取消），需求id: {}", id);
         return flag;
     }
 
@@ -540,7 +589,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 }
                 break;
             case DemandUpdateType.WAIT_ISSUE://需求审批
-                if (Objects.equals(bo.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+                NeeProcedureInfo npi = baseMapper.selectById(bo.getId());
+                if (Objects.equals(npi.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
                     throw new RuntimeException("需求状态已撤回，请知悉。");
                 }
                 if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.REJECTED.getCode())) { // 驳回
@@ -558,7 +608,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 break;
             case DemandUpdateType.DEVELOPING://需求下发
                 //需求下发提交处理时，应再校验一下需求状态是否撤回，如果已撤回则提示审核人员
-                if (Objects.equals(bo.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+                NeeProcedureInfo npi1 = baseMapper.selectById(bo.getId());
+                if (Objects.equals(npi1.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
                     throw new RuntimeException("需求状态已撤回，请知悉。");
                 }
                 update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode()); //开发中
@@ -591,7 +642,8 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     public Boolean batchApproval(List<NeeProcedureInfoBo> boList) {
         List<NeeProcedureInfo> updateList = new ArrayList<>();
         boList.forEach(item -> {
-            if (Objects.equals(item.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
+            NeeProcedureInfo npi = baseMapper.selectById(item.getId());
+            if (Objects.equals(npi.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
                 log.info("需求状态已撤回,id: {}", item.getId());
                 return;  // 对已撤回的需求不做处理，跳过当前 item
             }

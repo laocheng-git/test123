@@ -48,6 +48,15 @@ public class NeeProcedureInfoController extends BaseController {
     }
 
     /**
+     * 需求任务管理列表
+     */
+//    @SaCheckPermission("demand:procedureInfo:list")
+    @GetMapping("/demandTaskList")
+    public R<List<NeeProcedureInfoVo>> demandTaskList(NeeProcedureInfoBo bo) {
+        return R.ok(iNeeProcedureInfoService.demandTaskList(bo));
+    }
+
+    /**
      * 获取整合需求流程状态
      */
     @GetMapping("/getIntegrateDemandState/{ids}")
@@ -132,6 +141,17 @@ public class NeeProcedureInfoController extends BaseController {
         @PostMapping("/demandIterate")
     public R<Void> demandIterate(@RequestBody NeeProcedureInfoBo bo) {
         return toAjax(iNeeProcedureInfoService.demandIterate(bo));
+    }
+
+    /**
+     * 撤销需求
+     */
+//    @SaCheckPermission("demand:procedureInfo:add")
+    @Log(title = "撤销需求", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/cancelDemand/{id}")
+    public R<Void> cancelDemand(@NotNull @PathVariable Long id) {
+        return toAjax(iNeeProcedureInfoService.cancelDemand(id));
     }
 
     /**

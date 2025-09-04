@@ -5,6 +5,7 @@ import java.util.Date;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.NeeDemandDeveloperInfo;
 import com.ruoyi.competition.domain.NeeSelectionModelInof;
 import com.ruoyi.competition.domain.NeeStateTracing;
 import lombok.Data;
@@ -218,6 +219,11 @@ public class NeeProcedureInfoVo implements Serializable {
      * 需求遴选模型数据
      * */
     private List<NeeSelectionModelInof> listNeeSelectionModelInfoVo;
+
+    /**
+     * 需求开发者信息
+     * */
+    private List<NeeDemandDeveloperInfo> neeDemandDeveloperInfoList;
 
     /**
      * 赛事需求详情数据---参赛人员信息
