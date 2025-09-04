@@ -85,16 +85,20 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         // 模型反馈
         bizModelFeedbackEvaluationVo.setModelItemList(modelItemList);
         bizModelFeedbackEvaluationVo.setScore(finalScore);*/
+        Long modelField = bizModelFeedbackEvaluationVo.getModelField();
+        bizModelFeedbackEvaluationVo.setModelFieldDesc(modelFieldMap.get(modelField+""));
+        Long techClass = bizModelFeedbackEvaluationVo.getTechClass();
+        bizModelFeedbackEvaluationVo.setTechClassDesc(techClassMap.get(techClass+""));
         return bizModelFeedbackEvaluationVo;
     }
 
     private List<ModelFeedbackEvaluationScoreVo> convertModelItemScoreLevel(List<BizModelFeedbackEvaluationItemVo> itemVoList, long levelNum) {
         BizModelFeedbackEvaluationItemVo qualityItemVo = itemVoList.stream().filter(item -> item.getNodeLevel() == levelNum
-                                                && item.getIndicatorClass() == IndicatorClassEnum.MODEL_QUALITY.getCode()).findFirst().get();
+                                                && item.getIndicatorClass() == IndicatorClassEnum.MODEL_QUALITY.getCode()).findFirst().orElse(null);
         BizModelFeedbackEvaluationItemVo contributionItemVo = itemVoList.stream().filter(item -> item.getNodeLevel() == levelNum
-            && item.getIndicatorClass() == IndicatorClassEnum.MODEL_CONTRIBUTION.getCode()).findFirst().get();
+            && item.getIndicatorClass() == IndicatorClassEnum.MODEL_CONTRIBUTION.getCode()).findFirst().orElse(null);
         BizModelFeedbackEvaluationItemVo fidelityItemVo = itemVoList.stream().filter(item -> item.getNodeLevel() == levelNum
-            && item.getIndicatorClass() == IndicatorClassEnum.MODEL_FIDELITY.getCode()).findFirst().get();
+            && item.getIndicatorClass() == IndicatorClassEnum.MODEL_FIDELITY.getCode()).findFirst().orElse(null);
 
         List<ModelFeedbackEvaluationScoreVo> resultList = new ArrayList<>();
         if (qualityItemVo != null) {
