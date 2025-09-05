@@ -124,11 +124,37 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             }
         }
 
-        // 报名结束 -> 已公布
-        List<BizCompetitionInfo> registrationEndedList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_ENDED.getCode())).collect(Collectors.toList());
-        if (!CollectionUtil.isEmpty(registrationEndedList)) {
-            for (BizCompetitionInfo bizCompetitionInfo : registrationEndedList) {
-                if (bizCompetitionInfo.getPublishResultStartTime().getTime() < System.currentTimeMillis()) {
+        // 报名结束 -> 结束(到了需求提交阶段没有人提交作品)
+        List<BizCompetitionInfo> registrationEndedList1 = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_ENDED.getCode())).collect(Collectors.toList());
+        if (!CollectionUtil.isEmpty(registrationEndedList1)) {
+            for (BizCompetitionInfo bizCompetitionInfo : registrationEndedList1) {
+                if (bizCompetitionInfo.getSubmitEndTime().getTime() < System.currentTimeMillis()) {
+                    // 直接验证是否有参与作品，如果没有则直接结束掉赛事
+                    List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
+                        .eq(BizCompetitionModel::getCompetitionId, bizCompetitionInfo.getId())
+                        .eq(BizCompetitionModel::getBizType, bizCompetitionInfo.getModelTypeId())
+                    );
+                    if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
+                        BizCompetitionInfo bizCompetitionInfoUp = new BizCompetitionInfo();
+                        bizCompetitionInfoUp.setStatus(CompetitionStatusEnum.FINISH.getCode());
+                        competitionInfoRepository.updateById(bizCompetitionInfoUp);
+                        // 维护赛事状态
+                        this.addLog(new BizCompetitionStatusLog()
+                            .setCompetitionId(bizCompetitionInfo.getId())
+                            .setStatusId(CompetitionLogStatusEnum.FINISH.getCode())
+                            .setStatusName(CompetitionLogStatusEnum.FINISH.getMsg())
+                        );
+
+//                        Long needId = bizCompetitionInfo.getNeedId();
+//                        if (needId != null) {
+//                            neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
+//                            //同步状态追踪数据
+//                            this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());
+//                        }
+                    }
+                }
+                // 报名结束 -> 已公布
+                else if (bizCompetitionInfo.getPublishResultStartTime().getTime() < System.currentTimeMillis()) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.RESULT_PUBLISHED.getCode());
                     competitionInfoRepository.updateById(bizCompetitionInfo);
 
@@ -147,6 +173,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                 }
             }
         }
+
 
         // 已公布——> 结束
         List<BizCompetitionInfo> publishList = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.RESULT_PUBLISHED.getCode())).collect(Collectors.toList());
@@ -187,7 +214,15 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             return;
         }
 
-
+        Long scoreNullSize = modelMapper.selectCount(new LambdaQueryWrapper<BizCompetitionModel>()
+            .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
+            .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId())
+            .isNull(BizCompetitionModel::getScore)
+        );
+        if (scoreNullSize >0) {
+            log.info("{} 存在未评分的模型, 无需再次生成结果", competitionInfo.getId());
+            return;
+        }
 
         List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
