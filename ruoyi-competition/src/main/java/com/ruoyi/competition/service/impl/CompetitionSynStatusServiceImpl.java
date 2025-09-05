@@ -180,6 +180,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
      */
     private void autoPublishResult(BizCompetitionInfo competitionInfo) {
 
+        log.info("开始自动公布结果任务 {}", competitionInfo.getId());
         Long aLong = bizCompetitionResultMapper.selectCount(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionInfo.getId()));
         if (aLong > 0) {
             log.info("{} 已经产生结果, 无需再次生成结果");

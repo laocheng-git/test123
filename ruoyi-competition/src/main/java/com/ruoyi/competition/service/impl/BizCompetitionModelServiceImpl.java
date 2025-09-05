@@ -712,6 +712,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             // 空集合
             return Collections.emptyList();
         }
+
+        for (BizCompetitionModelVo modelVo : bizCompetitionModelList) {
+            Double score = modelVo.getScore();
+            if (score == null) {
+                throw new RuntimeException("存在模型还没有自动分数,请稍后操作");
+            }
+        }
         // 获取每个人的最高分， 并给最后结果从高到底排序
         Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
             .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
