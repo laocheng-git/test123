@@ -188,7 +188,9 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
         }
         List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
-            .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId()));
+            .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId())
+            .isNotNull(BizCompetitionModel::getScore)
+        );
 
         if (CompetitionModelTypeEnum.TEAM.getCode().equals(competitionInfo.getModelTypeId())) {
             List<CompetitionTeamHighScoreModelVo> highResultList = new ArrayList<>();

@@ -2,6 +2,7 @@ package com.ruoyi.competition.strategy.dataset.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
@@ -41,12 +42,12 @@ public class DatasetHandler extends AbstractDatasetHandler {
         Long competitionId = bo.getBizId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
 
         Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
         if (!applyUserId.equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("非赛事申请人");
+            throw new ValidateParamException("非赛事申请人");
         }
 
         Long status = bizCompetitionInfoVo.getStatus();
@@ -54,18 +55,18 @@ public class DatasetHandler extends AbstractDatasetHandler {
             CompetitionStatusEnum.PASS.getCode(),
             CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
         ).contains(status)) {
-            throw new RuntimeException("该赛事状态不能进行操数据集");
+            throw new ValidateParamException("该赛事状态不能进行操数据集");
         }
 
         BizCompetitionDatasetInfo add = BeanUtil.toBean(bo, BizCompetitionDatasetInfo.class);
         Long ossId = add.getOssId();
         SysOssVo sysOssVo = sysOssService.getById(ossId);
         if (sysOssVo == null) {
-            throw new RuntimeException("文件信息不存在");
+            throw new ValidateParamException("文件信息不存在");
         }
         String fileType = DatasetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
         if (fileType == null) {
-            throw new RuntimeException("文件类型不符合数据集要求");
+            throw new ValidateParamException("文件类型不符合数据集要求");
         }
 
         Long lastVersion = getLastVersion(competitionId, bo.getDataType());
@@ -96,17 +97,17 @@ public class DatasetHandler extends AbstractDatasetHandler {
     public Boolean apply(BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo) {
         Long useFlag = bizCompetitionDatasetInfoVo.getUseFlag();
         if (useFlag == 1L) {
-            throw new RuntimeException("赛事数据集正在应用中");
+            throw new ValidateParamException("赛事数据集正在应用中");
         }
 
         Long competitionId = bizCompetitionDatasetInfoVo.getBizId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
         if (!applyUserId.equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("非赛事申请人");
+            throw new ValidateParamException("非赛事申请人");
         }
         BizCompetitionDatasetInfo useDataSet = baseMapper.selectOne(new LambdaQueryWrapper<BizCompetitionDatasetInfo>()
             .eq(BizCompetitionDatasetInfo::getBizId, bizCompetitionDatasetInfoVo.getBizId())

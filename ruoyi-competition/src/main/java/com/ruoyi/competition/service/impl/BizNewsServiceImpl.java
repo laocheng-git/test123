@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizNews;
@@ -103,7 +104,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
 
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getBelongCompetitionId());
         if (bizCompetitionInfoVo==null) {
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         add.setBelongCompetitionName(bizCompetitionInfoVo.getCompetitionName());
         add.setCompetitionScopeId(bizCompetitionInfoVo.getPublishScopeId());
@@ -143,7 +144,7 @@ public class BizNewsServiceImpl implements IBizNewsService {
         for (Long id : ids) {
             BizNewsVo bizNewsVo = baseMapper.selectVoById(id);
             if (!bizNewsVo.getStatus().equals(NewsStatusEnum.INVALID.getCode())) {
-                throw new RuntimeException("请先作废该新闻【"+id+"】");
+                throw new ValidateParamException("请先作废该新闻【"+id+"】");
             }
         }
         return baseMapper.deleteBatchIds(ids) > 0;

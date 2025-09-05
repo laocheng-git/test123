@@ -9,6 +9,7 @@ import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
@@ -182,7 +183,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
 
     private void validateNodeItemList(List<BizIndicatorSystemItemAddBo> itemAddBoList) {
         if (CollectionUtils.isEmpty(itemAddBoList)) {
-            throw new RuntimeException("子节点不能为空");
+            throw new ValidateParamException("子节点不能为空");
         }
 
         // 校验本层节点
@@ -208,25 +209,25 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
 
     private void validateNodeItem(BizIndicatorSystemItemAddBo node) {
         if (node == null) {
-            throw new RuntimeException("指标体系不能为空");
+            throw new ValidateParamException("指标体系不能为空");
         }
         if (StringUtils.isBlank(node.getNodeName())) {
-            throw new RuntimeException("指标体系名称不能为空");
+            throw new ValidateParamException("指标体系名称不能为空");
         }
         if (node.getNodeLevel() == null) {
-            throw new RuntimeException("指标体系级别不能为空");
+            throw new ValidateParamException("指标体系级别不能为空");
         }
         if (node.getIndicatorClass() == null) {
-            throw new RuntimeException("指标分类不能为空");
+            throw new ValidateParamException("指标分类不能为空");
         }
        /* if (node.getNodeParent() == null && node.getNodeLevel() != 1) {
             throw new RuntimeException("非根节点必须有父节点");
         }*/
         if (node.getCalcMethod() == null && node.getNodeLevel() != 1) {
-            throw new RuntimeException("计算方法不能为空");
+            throw new ValidateParamException("计算方法不能为空");
         }
         if (node.getNodeLevel() !=1 && (node.getIndicatorWeight() == null || node.getIndicatorWeight() <= 0)) {
-            throw new RuntimeException("指标体系权重不能为空或小于等于0");
+            throw new ValidateParamException("指标体系权重不能为空或小于等于0");
         }
     }
 
@@ -279,7 +280,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
             .eq(BizIndicatorSystem::getOperatorId, LoginHelper.getUserId())
         );
         if (delete < 1) {
-            throw new RuntimeException("指标体系不存在或已应用删除失败");
+            throw new ValidateParamException("指标体系不存在或已应用删除失败");
         }
         return delete > 0;
     }
@@ -298,7 +299,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
 //            .eq(BizIndicatorSystem::getOperatorId, LoginHelper.getUserId())
             .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.NOT_APPLY.getCode()));
         if (update < 1) {
-            throw new RuntimeException("指标体系不存在或应用失败");
+            throw new ValidateParamException("指标体系不存在或应用失败");
         }
         return update > 0;
     }

@@ -70,7 +70,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     public BizCompetitionTeamVo queryApiById(Long id){
         BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(id);
         if (bizCompetitionTeamVo == null) {
-            throw new RuntimeException("队伍不存在");
+            throw new ValidateParamException("队伍不存在");
         }
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
 //            .eq(BizCompetitionTeamUser::getLeader, 0L)

@@ -10,6 +10,7 @@ import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.competition.domain.BizModelFeedbackEvaluation;
@@ -323,21 +324,21 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         List<BizModelFeedbackEvaluationItemVo> bfeedbackEvaluationItemList = modelFeedbackEvaluationItemMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluationItem>()
                                                                                 .eq(BizModelFeedbackEvaluationItem::getEvaluationId, id));
         if (CollectionUtils.isEmpty(bfeedbackEvaluationItemList)) {
-            throw new RuntimeException("评价项不能为空");
+            throw new ValidateParamException("评价项不能为空");
         }
         Double score = bo.getScore();
         if (score == null) {
-            throw new RuntimeException("分数不能为空");
+            throw new ValidateParamException("分数不能为空");
         }
         if (score < 0 || score > 100) {
-            throw new RuntimeException("分数必须在0-100之间");
+            throw new ValidateParamException("分数必须在0-100之间");
         }
         ModelFeedbackEvaluationCorrectItemBo qualityData = bo.getQualityData();
         ModelFeedbackEvaluationCorrectItemBo contributionData = bo.getContributionData();
         ModelFeedbackEvaluationCorrectItemBo realismData = bo.getRealismData();
 
         if (qualityData==null || contributionData==null || realismData==null) {
-            throw new RuntimeException("参数不能为空");
+            throw new ValidateParamException("参数不能为空");
         }
 
         this.validateDetailData(qualityData, bfeedbackEvaluationItemList);
@@ -358,16 +359,16 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
     @Override
     public FeedbackEvaluationCompareVO compare(String ids) {
         if(ids==null) {
-            throw new RuntimeException("参数不能为空");
+            throw new ValidateParamException("参数不能为空");
         }
         String[] idArr = ids.split(",");
         List<BizModelFeedbackEvaluationVo> evaluationVoList = baseMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluation>().in(BizModelFeedbackEvaluation::getId, idArr));
         if (CollectionUtil.isEmpty(evaluationVoList)) {
-            throw new RuntimeException("参数不能为空");
+            throw new ValidateParamException("参数不能为空");
         }
         long count = evaluationVoList.stream().map(BizModelFeedbackEvaluationVo::getSystemId).distinct().count();
         if (count<2) {
-                throw new RuntimeException("对比分析只能对比两个及以上系统");
+                throw new ValidateParamException("对比分析只能对比两个及以上系统");
         }
 
         List<BizModelFeedbackEvaluationItemVo> evaluationItemVoList
@@ -478,16 +479,16 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
             for (EvaluationCorrectItemDetailBo itemDetailBo : detailList) {
                 BizModelFeedbackEvaluationItemVo dataBaseData = bfeedbackEvaluationItemList.stream().filter(item -> item.getId().equals(itemDetailBo.getId())).findFirst().orElse(null);
                 if (dataBaseData == null) {
-                    throw new RuntimeException("评价项不存在");
+                    throw new ValidateParamException("评价项不存在");
                 }
                 if (!itemDetailBo.getSystemScore().equals(dataBaseData.getSystemScore())) {
-                    throw new RuntimeException("系统分数不一致");
+                    throw new ValidateParamException("系统分数不一致");
                 }
                 if (itemDetailBo.getCheckScore() == null) {
-                    throw new RuntimeException("检查分数不能为空");
+                    throw new ValidateParamException("检查分数不能为空");
                 }
                 if (itemDetailBo.getCheckScore() > dataBaseData.getSystemScore()) {
-                    throw new RuntimeException("检查分数不能大于系统分数");
+                    throw new ValidateParamException("检查分数不能大于系统分数");
                 }
             }
         }

@@ -9,6 +9,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.domain.vo.SysUserAvatarVo;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -182,7 +183,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         for (String id : idArr) {
             BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(Long.valueOf(id));
             if (bizCompetitionApply == null) {
-                throw new RuntimeException(id+"赛事报名信息不存在");
+                throw new ValidateParamException(id+"赛事报名信息不存在");
             }
             list.add(bizCompetitionApply);
         }
@@ -283,7 +284,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
         for (String id : idArr) {
             BizCompetitionApplyVo bizCompetitionApply = baseMapper.selectVoById(Long.valueOf(id));
             if (bizCompetitionApply == null) {
-                throw new RuntimeException(id+"赛事报名信息不存在");
+                throw new ValidateParamException(id+"赛事报名信息不存在");
             }
             list.add(bizCompetitionApply);
         }
