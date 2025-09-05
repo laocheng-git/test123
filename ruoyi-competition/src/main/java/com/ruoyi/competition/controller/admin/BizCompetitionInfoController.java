@@ -14,6 +14,7 @@ import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.excel.ExcelResult;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.redis.CacheUtils;
@@ -22,6 +23,7 @@ import com.ruoyi.competition.domain.vo.BizCompetitionInfoApprovalDetailVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
 import com.ruoyi.competition.domain.vo.CompetitionInfoNameVo;
 import com.ruoyi.competition.enums.CommonYesOrNoEnum;
+import com.ruoyi.competition.enums.CompetitionModelTypeEnum;
 import com.ruoyi.competition.enums.CompetitionStatusEnum;
 import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
@@ -316,7 +318,7 @@ public class BizCompetitionInfoController extends BaseController {
             List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, "dict_competition_type");
             SysDictData dictData = dictDataList.stream().filter(d -> d.getDictLabel().equals(typeName)).findFirst().orElse(null);
             if (dictData == null) {
-                return R.fail("赛事类型不存在！");
+                throw new ValidateParamException("赛事类型不存在！");
             }
             competitionInfoBo.setTypeId(Long.valueOf(dictData.getDictValue()));
         }
@@ -326,7 +328,7 @@ public class BizCompetitionInfoController extends BaseController {
             List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, "publish_scope");
             SysDictData dictData = dictDataList.stream().filter(d -> d.getDictLabel().equals(publishScopeName)).findFirst().orElse(null);
             if (dictData == null) {
-                return R.fail("发布范围不存在！");
+                throw new ValidateParamException("发布范围不存在！");
             }
             competitionInfoBo.setPublishScopeId(Long.valueOf(dictData.getDictValue()));
         }
@@ -336,9 +338,16 @@ public class BizCompetitionInfoController extends BaseController {
             List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, "competition_mode");
             SysDictData dictData = dictDataList.stream().filter(d -> d.getDictLabel().equals(modelTypeName)).findFirst().orElse(null);
             if (dictData == null) {
-                return R.fail("赛事模式不存在！");
+                throw new ValidateParamException("赛事模式不存在！");
             }
             competitionInfoBo.setModelTypeId(Long.valueOf(dictData.getDictValue()));
+        }
+
+        if (competitionInfoBo.getModelTypeId().equals(CompetitionModelTypeEnum.PERSONAL.getCode())) {
+            Long teamNum = competitionInfoBo.getTeamNum();
+            if (teamNum > 1) {
+                throw new ValidateParamException("个人赛事队伍人数只能为1");
+            }
         }
 
         String submitSourceCode = bizCompetitionInfoImportExcelBo.getIsSubmitSourceCode();
