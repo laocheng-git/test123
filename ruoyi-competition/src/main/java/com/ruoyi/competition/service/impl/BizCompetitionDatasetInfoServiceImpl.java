@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
@@ -122,7 +123,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     public Boolean apply(Long id) {
         BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo = baseMapper.selectVoById(id);
         if (bizCompetitionDatasetInfoVo == null) {
-            throw new RuntimeException("赛事数据集不存在");
+            throw new ValidateParamException("赛事数据集不存在");
         }
 
         Long dataType = bizCompetitionDatasetInfoVo.getDataType();
@@ -135,22 +136,22 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
     public Boolean deleteById(Long id) {
         BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo = baseMapper.selectVoById(id);
         if (bizCompetitionDatasetInfoVo == null) {
-            throw new RuntimeException("赛事数据集不存在");
+            throw new ValidateParamException("赛事数据集不存在");
         }
 
         Long competitionId = bizCompetitionDatasetInfoVo.getBizId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
         if (!applyUserId.equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("非赛事申请人");
+            throw new ValidateParamException("非赛事申请人");
         }
 
         Long useFlag = bizCompetitionDatasetInfoVo.getUseFlag();
         if (useFlag == 1L) {
-            throw new RuntimeException("赛事数据集正在应用中，不允许删除");
+            throw new ValidateParamException("赛事数据集正在应用中，不允许删除");
         }
         return baseMapper.deleteById(id)>0;
     }
@@ -162,12 +163,12 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
         Long competitionId = batchAddBo.getCompetitionId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
 
         Long applyUserId = bizCompetitionInfoVo.getApplyUserId();
         if (!applyUserId.equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("非赛事申请人");
+            throw new ValidateParamException("非赛事申请人");
         }
 
         this.insertByBo(new BizCompetitionDatasetInfoBo().setBizId(batchAddBo.getCompetitionId())

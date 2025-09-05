@@ -479,7 +479,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         Long status = bizCompetitionInfoVo.getStatus();
         if (!CompetitionStatusEnum.APPROVAL_ING.getCode().equals(status)) {
-            throw new RuntimeException("非赛事审核状态");
+            throw new ValidateParamException("非赛事审核状态");
         }
 
         BizCompetitionInfo update = new BizCompetitionInfo();
@@ -509,11 +509,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     public Boolean approvalReject(BizCompetitionInfoApprovalBo bo) {
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(bo.getId());
         if (bizCompetitionInfoVo == null) {
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
 
         if (!CompetitionStatusEnum.APPROVAL_ING.getCode().equals(bizCompetitionInfoVo.getStatus())) {
-            throw new RuntimeException("非赛事审核状态");
+            throw new ValidateParamException("非赛事审核状态");
         }
 
         BizCompetitionInfo update = new BizCompetitionInfo();
@@ -868,7 +868,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         Long status = bizCompetitionInfoVo.getStatus();
         if (!CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(status)) {
-            throw new RuntimeException("非赛事报名时间");
+            throw new ValidateParamException("非赛事报名时间");
         }
 
         if (bo.getApplyFileId() == null && bizCompetitionInfoVo.getSubmitCompetitionInformation()==1L) {
@@ -1006,7 +1006,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         Long status = bizCompetitionInfoVo.getStatus();
         if (!CompetitionLogStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(status)) {
-            throw new RuntimeException("非赛事报名时间");
+            throw new ValidateParamException("非赛事报名时间");
         }
 
         if (bo.getApplyFileId() == null && bizCompetitionInfoVo.getSubmitCompetitionInformation()==1L) {

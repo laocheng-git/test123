@@ -11,6 +11,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -87,7 +88,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public BizCompetitionModelVo queryById(Long id){
         BizCompetitionModelVo bizCompetitionModelVo = baseMapper.selectVoById(id);
         if (bizCompetitionModelVo == null) {
-            throw new RuntimeException("模型不存在");
+            throw new ValidateParamException("模型不存在");
         }
         Long bizType = bizCompetitionModelVo.getBizType();
         String memberJson = bizCompetitionModelVo.getMemberJson();
@@ -200,37 +201,37 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
         if (!CompetitionInfoApprovalStatusEnum.PASS.getCode().equals(approvalStatus)) {
-            throw new RuntimeException("赛事未通过审核");
+            throw new ValidateParamException("赛事未通过审核");
         }
 
         if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
-            throw new RuntimeException("非赛事提交时间段");
+            throw new ValidateParamException("非赛事提交时间段");
         }
 
         if (bizCompetitionInfoVo.getSubmitStartTime().getTime()>=System.currentTimeMillis() || bizCompetitionInfoVo.getSubmitEndTime().getTime()<=System.currentTimeMillis()) {
-            throw new RuntimeException("非赛事提交时间段");
+            throw new ValidateParamException("非赛事提交时间段");
         }
 
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(bo.getTeamId());
         if (bizCompetitionTeamVo == null) {
-            throw new RuntimeException("队伍不存在");
+            throw new ValidateParamException("队伍不存在");
         }
 
         BizCompetitionApply lastApply = bizCompetitionApplyService.selectLastByCompetitionIdAndBizId(bizCompetitionInfoVo.getId(),CompetitionModelTypeEnum.TEAM.getCode(), bo.getTeamId());
 
         if (lastApply == null) {
-            throw new RuntimeException("未报名");
+            throw new ValidateParamException("未报名");
         }
         if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(lastApply.getApprovalStatus())) {
-            throw new RuntimeException("报名未通过审核");
+            throw new ValidateParamException("报名未通过审核");
         }
 
         if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
-            throw new RuntimeException("只有队长可以提交");
+            throw new ValidateParamException("只有队长可以提交");
         }
 
         String userName = bo.getUserName();
@@ -256,7 +257,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserService.selectVoListByTeamId(bo.getTeamId());
         if (bizCompetitionTeamUserVoList.isEmpty()) {
-            throw new RuntimeException("队伍成员不存在");
+            throw new ValidateParamException("队伍成员不存在");
         }
 
         // todo: 校验IPFS文件是否存在
@@ -561,35 +562,35 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo)  {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         Long approvalStatus = bizCompetitionInfoVo.getApprovalStatus();
         if (!CompetitionInfoApprovalStatusEnum.PASS.getCode().equals(approvalStatus)) {
-            throw new RuntimeException("赛事未通过审核");
+            throw new ValidateParamException("赛事未通过审核");
         }
 
         if (!CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
-            throw new RuntimeException("非赛事提交时间段");
+            throw new ValidateParamException("非赛事提交时间段");
         }
 
         if (bizCompetitionInfoVo.getSubmitStartTime().getTime()>=System.currentTimeMillis()
                         || bizCompetitionInfoVo.getSubmitEndTime().getTime()<=System.currentTimeMillis()) {
-            throw new RuntimeException("非赛事提交时间段");
+            throw new ValidateParamException("非赛事提交时间段");
         }
 
         BizCompetitionApply lastApply = bizCompetitionApplyService.selectLastByCompetitionIdAndBizId(bo.getCompetitionId(), CompetitionModelTypeEnum.PERSONAL.getCode(),LoginHelper.getUserId());
 
         if (lastApply==null) {
-            throw new RuntimeException("未报名");
+            throw new ValidateParamException("未报名");
         }
         if (!CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(lastApply.getApprovalStatus())) {
-            throw new RuntimeException("报名未通过审核");
+            throw new ValidateParamException("报名未通过审核");
         }
 
         Long userId = LoginHelper.getUserId();
         SysUser sysUser = userRepository.selectById(userId);
         if (sysUser == null) {
-            throw new RuntimeException("用户不存在");
+            throw new ValidateParamException("用户不存在");
         }
 
         String userName = bo.getUserName();
@@ -671,7 +672,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         Long teamId = bizCompetitionModelVo.getBizId();
         BizCompetitionTeamVo bizCompetitionTeamVo = bizCompetitionTeamService.queryById(teamId);
         if (bizCompetitionTeamVo == null) {
-            throw new RuntimeException("队伍不存在");
+            throw new ValidateParamException("队伍不存在");
         }
         String memberJson = bizCompetitionModelVo.getMemberJson();
         TeamInfoVO memberVos = JsonUtils.parseObject(memberJson, TeamInfoVO.class);
@@ -699,7 +700,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public List<CompetitionTeamHighScoreModelVo> getTeamHighScoreList(TeamHighScoreModelReqBo bo) {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         String teamName = bo.getTeamName();
         //todo:校验过了公布结束时间
@@ -711,6 +712,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
             // 空集合
             return Collections.emptyList();
+        }
+
+        for (BizCompetitionModelVo modelVo : bizCompetitionModelList) {
+            Double score = modelVo.getScore();
+            if (score == null) {
+                throw new ValidateParamException("存在模型还没有自动分数,请稍后操作");
+            }
         }
         // 获取每个人的最高分， 并给最后结果从高到底排序
         Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
@@ -739,7 +747,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     public List<CompetitionPersonalHighScoreModelVo> getPersonalHighScoreList(PersonalHighScoreModelReqBo bo) {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         String userName = bo.getUserName();
         String workPlace = bo.getWorkPlace();

@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionResult;
 import com.ruoyi.competition.domain.BizCompetitionTeamUser;
@@ -22,6 +23,7 @@ import com.ruoyi.competition.service.IProxyCompetitionApi;
 import com.ruoyi.system.repository.SysUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -135,10 +137,10 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
     public List<BizCompetitionTeamResultVo> getTeamResult(Long competitionId) {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(competitionId);
         if(bizCompetitionInfoVo == null){
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         if(!CompetitionModelTypeEnum.TEAM.getCode().equals(bizCompetitionInfoVo.getModelTypeId())){
-            throw new RuntimeException("非团队赛事");
+            throw new ValidateParamException("非团队赛事");
         }
         List<BizCompetitionResultVo> bizCompetitionResultVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId));
         List<BizCompetitionTeamResultVo> resultVoList = bizCompetitionResultVos.stream().map(item -> {
@@ -164,10 +166,10 @@ public class BizCompetitionResultServiceImpl implements IBizCompetitionResultSer
     public List<BizCompetitionPersonResultVo> getPersonalResult(Long competitionId) {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(competitionId);
         if(bizCompetitionInfoVo == null){
-            throw new RuntimeException("赛事信息不存在");
+            throw new ValidateParamException("赛事信息不存在");
         }
         if(!CompetitionModelTypeEnum.PERSONAL.getCode().equals(bizCompetitionInfoVo.getModelTypeId())){
-            throw new RuntimeException("非个人赛事");
+            throw new ValidateParamException("非个人赛事");
         }
         List<BizCompetitionResultVo> bizCompetitionResultVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionId));
         List<BizCompetitionPersonResultVo> resultVoList = bizCompetitionResultVos.stream().map(item-> {

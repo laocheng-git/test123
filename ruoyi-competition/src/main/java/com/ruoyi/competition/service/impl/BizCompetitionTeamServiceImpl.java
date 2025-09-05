@@ -9,6 +9,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysTeamUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
@@ -70,7 +71,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     public BizCompetitionTeamVo queryApiById(Long id){
         BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(id);
         if (bizCompetitionTeamVo == null) {
-            throw new RuntimeException("队伍不存在");
+            throw new ValidateParamException("队伍不存在");
         }
         List<BizCompetitionTeamUserVo> bizCompetitionTeamUserVoList = bizCompetitionTeamUserMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamUser>()
 //            .eq(BizCompetitionTeamUser::getLeader, 0L)
@@ -552,6 +553,25 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         String messageContent = "%s成为%s队伍的队长";
         messageContent = String.format(messageContent, sysUser.getUserName(), bizCompetitionTeamVo.getTeamName());
         eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队长移交通知", messageContent, competitionTeamUser.getUserId(), LoginHelper.getUsername()));
+
+        // 移交队长后，将历史申请消息进行删除，新增申请通知新的队长
+        List<BizCompetitionTeamApply> bizCompetitionTeamApplies = bizCompetitionTeamApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeamApply>()
+            .eq(BizCompetitionTeamApply::getUserId, LoginHelper.getUserId())
+            .eq(BizCompetitionTeamApply::getStatus, CompetitionApplyApprovalStatusEnum.WAIT.getCode())
+        );
+
+        if (CollectionUtil.isNotEmpty(bizCompetitionTeamApplies)) {
+            List<BizCompetitionTeamApply> newApplyList = BeanUtil.copyToList(bizCompetitionTeamApplies, BizCompetitionTeamApply.class);
+            List<Long> delIdList = bizCompetitionTeamApplies.stream().map(BizCompetitionTeamApply::getId).collect(Collectors.toList());
+            bizCompetitionTeamApplyMapper.deleteBatchIds(delIdList);
+
+            for (BizCompetitionTeamApply bizCompetitionTeamApply : newApplyList) {
+                bizCompetitionTeamApply.setStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
+                bizCompetitionTeamApply.setUserId(bo.getUserId());
+                bizCompetitionTeamApply.setId(null);
+                bizCompetitionTeamApplyMapper.insert(bizCompetitionTeamApply);
+            }
+        }
 
         return true;
     }

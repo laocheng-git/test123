@@ -180,14 +180,42 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
      */
     private void autoPublishResult(BizCompetitionInfo competitionInfo) {
 
+        log.info("开始自动公布结果任务 {}", competitionInfo.getId());
         Long aLong = bizCompetitionResultMapper.selectCount(new LambdaQueryWrapper<BizCompetitionResult>().eq(BizCompetitionResult::getCompetitionId, competitionInfo.getId()));
         if (aLong > 0) {
             log.info("{} 已经产生结果, 无需再次生成结果");
             return;
         }
+
+
+
         List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
-            .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId()));
+            .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId())
+            .isNotNull(BizCompetitionModel::getScore)
+        );
+        // 如果没有参赛作品那么直接结束
+        if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
+            BizCompetitionInfo competitionInfoUpdate = new BizCompetitionInfo();
+            competitionInfoUpdate.setId(competitionInfo.getId());
+            competitionInfoUpdate.setStatus(CompetitionStatusEnum.FINISH.getCode());
+            competitionInfoRepository.updateById(competitionInfoUpdate);
+            // 维护赛事状态
+            this.addLog(new BizCompetitionStatusLog()
+                .setCompetitionId(competitionInfoUpdate.getId())
+                .setStatusId(CompetitionLogStatusEnum.FINISH.getCode())
+                .setStatusName(CompetitionLogStatusEnum.FINISH.getMsg())
+            );
+
+            // 完成后更新需求状态更新为已完成
+            Long needId = competitionInfo.getNeedId();
+            if (needId != null) {
+                neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
+                //同步状态追踪数据
+                this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());//已完成
+            }
+            return;
+        }
 
         if (CompetitionModelTypeEnum.TEAM.getCode().equals(competitionInfo.getModelTypeId())) {
             List<CompetitionTeamHighScoreModelVo> highResultList = new ArrayList<>();
