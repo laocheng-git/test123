@@ -553,6 +553,25 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         messageContent = String.format(messageContent, sysUser.getUserName(), bizCompetitionTeamVo.getTeamName());
         eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队长移交通知", messageContent, competitionTeamUser.getUserId(), LoginHelper.getUsername()));
 
+        // 移交队长后，将历史申请消息进行删除，新增申请通知新的队长
+        List<BizCompetitionTeamApply> bizCompetitionTeamApplies = bizCompetitionTeamApplyMapper.selectList(new LambdaQueryWrapper<BizCompetitionTeamApply>()
+            .eq(BizCompetitionTeamApply::getUserId, LoginHelper.getUserId())
+            .eq(BizCompetitionTeamApply::getStatus, CompetitionApplyApprovalStatusEnum.WAIT.getCode())
+        );
+
+        if (CollectionUtil.isNotEmpty(bizCompetitionTeamApplies)) {
+            List<BizCompetitionTeamApply> newApplyList = BeanUtil.copyToList(bizCompetitionTeamApplies, BizCompetitionTeamApply.class);
+            List<Long> delIdList = bizCompetitionTeamApplies.stream().map(BizCompetitionTeamApply::getId).collect(Collectors.toList());
+            bizCompetitionTeamApplyMapper.deleteBatchIds(delIdList);
+
+            for (BizCompetitionTeamApply bizCompetitionTeamApply : newApplyList) {
+                bizCompetitionTeamApply.setStatus(CompetitionApplyApprovalStatusEnum.WAIT.getCode());
+                bizCompetitionTeamApply.setUserId(bo.getUserId());
+                bizCompetitionTeamApply.setId(null);
+                bizCompetitionTeamApplyMapper.insert(bizCompetitionTeamApply);
+            }
+        }
+
         return true;
     }
 
