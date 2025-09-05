@@ -219,7 +219,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         if (node.getNodeLevel() == null) {
             throw new ValidateParamException("指标体系级别不能为空");
         }
-        if (node.getIndicatorClass() == null) {
+        if (node.getNodeLevel() != 1 && node.getIndicatorClass() == null) {
             throw new ValidateParamException("指标分类不能为空");
         }
        /* if (node.getNodeParent() == null && node.getNodeLevel() != 1) {
