@@ -9,6 +9,7 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.vo.BizSysTeamUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
