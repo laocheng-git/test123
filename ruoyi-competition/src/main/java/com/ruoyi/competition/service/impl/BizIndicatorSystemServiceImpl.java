@@ -139,6 +139,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         add.setCreateTime(new Date());
         add.setCreateBy(LoginHelper.getUsername());
         add.setOperatorId(LoginHelper.getUserId());
+        add.setId(null);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
@@ -157,6 +158,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         entity.setCreateTime(new Date());
         entity.setCreateBy(LoginHelper.getUsername());
         entity.setOperatorId(LoginHelper.getUserId());
+        entity.setId(null);
         systemItemRepository.insert(entity);
         // 2. 如果有子节点，继续递归保存
         if (CollectionUtils.isNotEmpty(item.getChildItemAddList())) {
