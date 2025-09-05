@@ -270,7 +270,17 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.like(StringUtils.isNotBlank(bo.getDemandName()), NeeProcedureInfo::getDemandName, bo.getDemandName());
         lqw.eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeProcedureInfo::getTechniqueClass, bo.getTechniqueClass());
         lqw.eq(StringUtils.isNotBlank(bo.getReleaseScope()), NeeProcedureInfo::getReleaseScope, bo.getReleaseScope());
-        lqw.eq(StringUtils.isNotBlank(bo.getKeyWords()), NeeProcedureInfo::getKeyWords, bo.getKeyWords());
+        if(StringUtils.isNotBlank(bo.getKeyWords())){
+            String[] keywordArray = bo.getKeyWords().split("[,\\s]+");
+            lqw.and(wrapper -> {
+                for (String keyword : keywordArray) {
+                    if (StringUtils.isNotBlank(keyword)) {
+                        wrapper.or().like(NeeProcedureInfo::getKeyWords, keyword.trim());
+                    }
+                }
+            });
+        }
+//        lqw.eq(StringUtils.isNotBlank(bo.getKeyWords()), NeeProcedureInfo::getKeyWords, bo.getKeyWords());
         lqw.eq(bo.getDeadline() != null, NeeProcedureInfo::getDeadline, bo.getDeadline());
         lqw.eq(bo.getDemandFileId() != null, NeeProcedureInfo::getDemandFileId, bo.getDemandFileId());
         lqw.eq(bo.getDataSetId() != null, NeeProcedureInfo::getDataSetId, bo.getDataSetId());

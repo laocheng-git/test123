@@ -45,6 +45,7 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
     @Override
     public TableDataInfo<NeeDeveloperInfoBeforeVo> queryPageList(NeeDeveloperInfoBeforeBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<NeeDeveloperInfoBefore> lqw = buildQueryWrapper(bo);
+        lqw.orderByDesc(NeeDeveloperInfoBefore::getAbilityEvaluation);
         Page<NeeDeveloperInfoBeforeVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
