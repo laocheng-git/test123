@@ -610,7 +610,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
             return;
         }
         modelFeedbackEvaluationItemMapper.update(null, new LambdaUpdateWrapper<BizModelFeedbackEvaluationItem>()
-            .set(BizModelFeedbackEvaluationItem::getCheckScore, qualityData.getScore())
+            .set(BizModelFeedbackEvaluationItem::getCheckScore, qualityData.getCheckScore())
             .eq(BizModelFeedbackEvaluationItem::getId, qualityData.getId()));
 
         List<EvaluationCorrectItemDetailBo> detailList = qualityData.getDetailList();
