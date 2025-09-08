@@ -167,7 +167,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         lqw.orderByDesc(NeeProcedureInfo::getCreateTime);
         List<NeeProcedureInfoVo> npiList = baseMapper.selectVoList(lqw);
         List<NeeProcedureInfoVo> finalyList = new ArrayList<>();
-        Long id= LoginHelper.getUserId();
         //过滤调非当前开发人员的需求数据
         for (NeeProcedureInfoVo neeProcedureInfoVo : npiList) {
             Long demandId = neeProcedureInfoVo.getId();
