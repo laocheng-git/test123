@@ -135,6 +135,9 @@ public class IndicatorSystemFacadeService {
             .setNodeId(itemVo.getId())
             .setNodeName(parentNodeName)
             .setNodeLevel(levelNum-1)
+            .setSystemScore(parentIndicatorWeight)
+            .setCheckScore(parentIndicatorWeight)
+            .setIndicatorClass(indicatorClass)
             .setParentNodeId(itemVo.getNodeParent())
             .setParentNodeName("模型反馈评价体系")
             .setIndicatorWeight(parentIndicatorWeight);
@@ -156,11 +159,13 @@ public class IndicatorSystemFacadeService {
                 .setSystemId(systemId)
                 .setSystemVersion(systemVersion)
                 .setNodeId(id)
+                .setIndicatorClass(indicatorClass)
                 .setNodeName(nodeName)
                 .setNodeLevel(nodeLevel)
                 .setParentNodeId(parentNodeId)
                 .setParentNodeName(parentNodeName)
                 .setIndicatorWeight(indicatorWeight)
+                .setCheckScore(score)
                 .setSystemScore(score);
 
             item.setCreateBy(loginUser.getUsername());

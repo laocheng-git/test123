@@ -21,7 +21,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.concurrent.ForkJoinPool;
@@ -102,7 +101,7 @@ public class BizIndicatorSystemController extends BaseController {
     // @SaCheckPermission("competition:indicatorSystem:remove")
     @Log(title = "指标体系", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+    public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long id) {
 //        return toAjax(iBizIndicatorSystemService.deleteWithValidByIds(Arrays.asList(ids), true));
         return toAjax(iBizIndicatorSystemService.deleteWithValidById(id, true));

@@ -42,7 +42,7 @@ public class BizModelFeedbackEvaluationBo extends BaseEntity {
      * 模型领域
      */
     @NotNull(message = "模型领域不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long modelField;
+    private String modelField;
 
     /**
      * 技术分类

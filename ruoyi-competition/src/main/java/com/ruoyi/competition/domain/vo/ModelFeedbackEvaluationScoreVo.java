@@ -20,10 +20,18 @@ public class ModelFeedbackEvaluationScoreVo {
     /**
      * 分数
      */
-    private Double score;
+    private Double systemScore;
 
     /**
      * 百分比
      */
     private Double percentage;
+
+    /**
+     * 人工校正分数
+     */
+    private Double checkScore;
+
+
+    private Long id;
 }

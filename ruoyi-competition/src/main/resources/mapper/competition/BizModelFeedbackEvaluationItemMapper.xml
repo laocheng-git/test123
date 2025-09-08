@@ -22,6 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="systemId" column="system_id"/>
         <result property="systemVersion" column="system_version"/>
         <result property="indicatorWeight" column="indicator_weight"/>
+        <result property="indicatorClass" column="indicator_class"/>
     </resultMap>
 
 

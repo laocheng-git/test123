@@ -12,7 +12,7 @@ public class ModelFeedbackEvaluationCorrectItemBo {
     private Double indicatorWeight;
     private Long indicatorClassId;
     private String indicatorClassName;
-    private Double score;
+    private Double checkScore;
     private Long id;
 
     private List<EvaluationCorrectItemDetailBo> detailList;

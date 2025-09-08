@@ -113,6 +113,11 @@ public class BizModelFeedbackEvaluationVo implements Serializable {
     private Double checkScore;
 
     /**
+     * 关键词
+     */
+    private String keywords;
+
+    /**
      * 模型反馈
      */
     private List<ModelFeedbackEvaluationScoreVo> modelItemList;

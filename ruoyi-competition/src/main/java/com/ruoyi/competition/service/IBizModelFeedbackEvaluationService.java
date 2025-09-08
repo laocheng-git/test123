@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.BizModelFeedbackEvaluation;
 import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
@@ -66,4 +67,15 @@ public interface IBizModelFeedbackEvaluationService {
      * @return
      */
     FeedbackEvaluationCompareVO compare(String ids);
+
+    /**
+     * 自动计算分数
+     * @param id
+     */
+    void calcScore(Long id, LoginUser loginUser);
+
+    /**
+     * 计算分数
+     */
+    void autoCalcScore();
 }

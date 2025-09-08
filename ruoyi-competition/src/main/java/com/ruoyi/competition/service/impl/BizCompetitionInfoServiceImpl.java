@@ -345,8 +345,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
                 CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
                 CompetitionStatusEnum.REGISTRATION_ENDED.getCode(),
-                CompetitionStatusEnum.RESULT_PUBLISHED.getCode(),
-                CompetitionStatusEnum.FINISH.getCode()
+                CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
+//                ,CompetitionStatusEnum.FINISH.getCode()
             )));
        if (useNum >0) {
            throw new RuntimeException("需求已关联其他赛事");
