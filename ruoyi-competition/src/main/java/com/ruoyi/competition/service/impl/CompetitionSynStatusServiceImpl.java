@@ -128,6 +128,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
         List<BizCompetitionInfo> registrationEndedList1 = bizCompetitionInfoList.stream().filter(item -> item.getStatus().equals(CompetitionStatusEnum.REGISTRATION_ENDED.getCode())).collect(Collectors.toList());
         if (!CollectionUtil.isEmpty(registrationEndedList1)) {
             for (BizCompetitionInfo bizCompetitionInfo : registrationEndedList1) {
+                boolean continueFlag = true;
                 if (bizCompetitionInfo.getSubmitEndTime().getTime() < System.currentTimeMillis()) {
                     // 直接验证是否有参与作品，如果没有则直接结束掉赛事
                     List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
@@ -136,6 +137,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                     );
                     if (CollectionUtil.isEmpty(bizCompetitionModelList)) {
                         BizCompetitionInfo bizCompetitionInfoUp = new BizCompetitionInfo();
+                        bizCompetitionInfoUp.setId(bizCompetitionInfo.getId());
                         bizCompetitionInfoUp.setStatus(CompetitionStatusEnum.FINISH.getCode());
                         competitionInfoRepository.updateById(bizCompetitionInfoUp);
                         // 维护赛事状态
@@ -144,17 +146,11 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
                             .setStatusId(CompetitionLogStatusEnum.FINISH.getCode())
                             .setStatusName(CompetitionLogStatusEnum.FINISH.getMsg())
                         );
-
-//                        Long needId = bizCompetitionInfo.getNeedId();
-//                        if (needId != null) {
-//                            neeProcedureInfoMapper.updateById(new NeeProcedureInfo().setId(needId).setDemandCheckState(NeedStatusEnum.COMPLETED.getCode()));
-//                            //同步状态追踪数据
-//                            this.syncStateTracing(needId, "", NeedLogStatusEnum.FINISHED.getCode());
-//                        }
+                        continueFlag = false;
                     }
                 }
                 // 报名结束 -> 已公布
-                else if (bizCompetitionInfo.getPublishResultStartTime().getTime() < System.currentTimeMillis()) {
+                if (bizCompetitionInfo.getPublishResultStartTime().getTime() < System.currentTimeMillis() && continueFlag) {
                     bizCompetitionInfo.setStatus(CompetitionStatusEnum.RESULT_PUBLISHED.getCode());
                     competitionInfoRepository.updateById(bizCompetitionInfo);
 
@@ -214,7 +210,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
             return;
         }
 
-        Long scoreNullSize = modelMapper.selectCount(new LambdaQueryWrapper<BizCompetitionModel>()
+       /* Long scoreNullSize = modelMapper.selectCount(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
             .eq(BizCompetitionModel::getBizType, competitionInfo.getModelTypeId())
             .isNull(BizCompetitionModel::getScore)
@@ -222,7 +218,7 @@ public class CompetitionSynStatusServiceImpl implements ICompetitionSynStatusSer
         if (scoreNullSize >0) {
             log.info("{} 存在未评分的模型, 无需再次生成结果", competitionInfo.getId());
             return;
-        }
+        }*/
 
         List<BizCompetitionModelVo> bizCompetitionModelList = modelMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionModel>()
             .eq(BizCompetitionModel::getCompetitionId, competitionInfo.getId())
