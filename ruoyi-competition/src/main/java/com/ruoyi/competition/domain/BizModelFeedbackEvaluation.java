@@ -94,4 +94,9 @@ public class BizModelFeedbackEvaluation extends BaseEntity {
      */
     private Long systemVersion;
 
+    /**
+     * 关键词
+     */
+    private String keywords;
+
 }

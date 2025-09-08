@@ -78,4 +78,6 @@ public class BizModelFeedbackEvaluationItem extends BaseEntity {
 
     private Long systemVersion;
 
+    private Long indicatorClass;
+
 }

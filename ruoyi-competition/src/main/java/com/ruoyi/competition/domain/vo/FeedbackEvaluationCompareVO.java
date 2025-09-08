@@ -21,7 +21,7 @@ public class FeedbackEvaluationCompareVO {
         /**
          * 模型领域
          */
-        private Long modelField;
+        private String modelField;
         private String modelFieldDesc;
 
         private String name;

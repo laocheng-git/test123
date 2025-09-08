@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
@@ -24,6 +25,7 @@ import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
 import com.ruoyi.competition.mapper.BizIndicatorSystemMapper;
 import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
 import com.ruoyi.competition.service.IBizIndicatorSystemService;
+import com.ruoyi.competition.service.IBizModelFeedbackEvaluationService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -44,6 +46,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
 
     private final BizIndicatorSystemMapper baseMapper;
     private final IndicatorSystemItemRepository systemItemRepository;
+    private final IBizModelFeedbackEvaluationService bizModelFeedbackEvaluationService;
 
 
     private static Map<String, String> modelFieldMap = new HashMap<>();
@@ -130,9 +133,17 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
      */
     @Override
     public Boolean insertByBo(BizIndicatorSystemBo bo) {
+
+        String modelField = bo.getModelField();
+        Long aLong = baseMapper.selectCount(new LambdaQueryWrapper<BizIndicatorSystem>().in(BizIndicatorSystem::getModelField, modelField));
+        if (aLong > 0) {
+            throw new ValidateParamException("该模型领域已存在指标体系");
+        }
+
         BizIndicatorSystem add = BeanUtil.toBean(bo, BizIndicatorSystem.class);
         BizIndicatorSystemItemAddBo systemItemAddBo = bo.getSystemItemAddBo();
         validEntityBeforeSave(add);
+
         validateItemData(systemItemAddBo);
         add.setStatus(IndicatorSystemStatusEnum.NOT_APPLY.getCode());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -175,6 +186,10 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
     private void validateItemData(BizIndicatorSystemItemAddBo node) {
         if (node == null) {
             throw new RuntimeException("指标体系数据不能为空");
+        }
+        List<BizIndicatorSystemItemAddBo> childItemAddList = node.getChildItemAddList();
+        if (CollectionUtils.isEmpty(childItemAddList)) {
+            throw new ValidateParamException("指标体系数据不能为空");
         }
         validateNodeItem(node);
 
@@ -304,6 +319,15 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         if (update < 1) {
             throw new ValidateParamException("指标体系不存在或应用失败");
         }
+
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        // todo: 应用时要对评价进行结果计算
+//        ForkJoinPool.commonPool().submit(() -> {
+//            bizModelFeedbackEvaluationService.calcScore(id, loginUser);
+//        });
+
+//        bizModelFeedbackEvaluationService.calcScore(id, loginUser);
+
         return update > 0;
     }
 }

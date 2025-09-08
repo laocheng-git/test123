@@ -35,7 +35,7 @@ public class BizIndicatorSystemBo extends BaseEntity {
     /**
      * 模型领域
      */
-    @NotNull(message = "模型领域不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "模型领域不能为空", groups = { AddGroup.class, EditGroup.class })
     private String modelField;
 
     /**
