@@ -31,4 +31,7 @@ public class ModelFeedbackEvaluationScoreVo {
      * 人工校正分数
      */
     private Double checkScore;
+
+
+    private Long id;
 }

@@ -116,6 +116,8 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
                 .setPercentage(qualityItemVo.getIndicatorWeight()/100)
                 .setIndicatorWeight(qualityItemVo.getIndicatorWeight())
                 .setSystemScore(qualityItemVo.getSystemScore())
+                .setCheckScore(qualityItemVo.getCheckScore())
+                .setId(qualityItemVo.getId())
             );
         }
         if (contributionItemVo != null) {
@@ -123,6 +125,8 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
                 .setPercentage(contributionItemVo.getIndicatorWeight()/100)
                 .setIndicatorWeight(contributionItemVo.getIndicatorWeight())
                 .setSystemScore(contributionItemVo.getSystemScore())
+                .setCheckScore(contributionItemVo.getCheckScore())
+                .setId(contributionItemVo.getId())
             );
         }
         if (fidelityItemVo != null) {
@@ -130,6 +134,8 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
                 .setPercentage(fidelityItemVo.getIndicatorWeight()/100)
                 .setIndicatorWeight(fidelityItemVo.getIndicatorWeight())
                 .setSystemScore(fidelityItemVo.getSystemScore())
+                .setCheckScore(fidelityItemVo.getCheckScore())
+                .setId(fidelityItemVo.getId())
             );
         }
         return resultList;
@@ -233,6 +239,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
             ModelFeedbackEvaluationScoreVo scoreVo = new ModelFeedbackEvaluationScoreVo();
             scoreVo.setTargetName(item.getNodeName());
             scoreVo.setIndicatorWeight(item.getIndicatorWeight());
+            scoreVo.setId(item.getId());
             scoreVo.setSystemScore(item.getSystemScore()!=null?item.getSystemScore():item.getSystemScore());
             scoreVo.setCheckScore(item.getCheckScore()!=null?item.getCheckScore():item.getSystemScore());
             scoreVo.setPercentage(item.getIndicatorWeight() /100);
@@ -395,7 +402,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         ModelFeedbackEvaluationCorrectItemBo contributionData = bo.getContributionData();
         ModelFeedbackEvaluationCorrectItemBo realismData = bo.getRealismData();
 
-        if (qualityData==null || contributionData==null || realismData==null) {
+        if (qualityData==null && contributionData==null && realismData==null) {
             throw new ValidateParamException("参数不能为空");
         }
 

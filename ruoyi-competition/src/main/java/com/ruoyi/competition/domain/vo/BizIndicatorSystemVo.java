@@ -87,4 +87,6 @@ public class BizIndicatorSystemVo implements Serializable {
      * 版本号
      */
     private Long version;
+
+    private String keywords;
 }
