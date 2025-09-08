@@ -73,4 +73,9 @@ public interface IBizModelFeedbackEvaluationService {
      * @param id
      */
     void calcScore(Long id, LoginUser loginUser);
+
+    /**
+     * 计算分数
+     */
+    void autoCalcScore();
 }
