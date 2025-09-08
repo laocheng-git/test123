@@ -284,6 +284,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         if (delete < 1) {
             throw new ValidateParamException("指标体系不存在或已应用删除失败");
         }
+        systemItemRepository.deleteSystemItemBySystemId(id);
         return delete > 0;
     }
 
