@@ -56,4 +56,9 @@ public class BizIndicatorSystem extends BaseEntity {
      */
     private Long operatorId;
 
+    /**
+     * 版本号
+     */
+    private Long version;
+
 }

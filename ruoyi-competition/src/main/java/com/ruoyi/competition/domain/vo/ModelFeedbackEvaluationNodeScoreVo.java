@@ -30,7 +30,9 @@ public class ModelFeedbackEvaluationNodeScoreVo {
     private Long nodeId;
     private String nodeName;
     private Long parentNodeId;
+    private String parentNodeName;
 
     private Long indicatorClass;
+    private Long nodeLevel;
 //    private String parentNodeName;
 }

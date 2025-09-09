@@ -8,7 +8,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
@@ -151,6 +150,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         add.setCreateBy(LoginHelper.getUsername());
         add.setOperatorId(LoginHelper.getUserId());
         add.setId(null);
+        add.setVersion(0L);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
@@ -256,6 +256,8 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
     public Boolean updateByBo(BizIndicatorSystemBo bo) {
         BizIndicatorSystem update = BeanUtil.toBean(bo, BizIndicatorSystem.class);
         validEntityBeforeSave(update);
+        Long newVersion = baseMapper.selectVoById(update.getId()).getVersion()+1L;
+        update.setVersion(newVersion);
         validateItemData(bo.getSystemItemAddBo());
         int updateResult = baseMapper.updateById(update);
         if (updateResult > 0) {
@@ -314,19 +316,10 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         int update = baseMapper.update(null, new LambdaUpdateWrapper<BizIndicatorSystem>()
             .set(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode())
             .eq(BizIndicatorSystem::getId, id)
-//            .eq(BizIndicatorSystem::getOperatorId, LoginHelper.getUserId())
             .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.NOT_APPLY.getCode()));
         if (update < 1) {
             throw new ValidateParamException("指标体系不存在或应用失败");
         }
-
-        LoginUser loginUser = LoginHelper.getLoginUser();
-        // todo: 应用时要对评价进行结果计算
-//        ForkJoinPool.commonPool().submit(() -> {
-//            bizModelFeedbackEvaluationService.calcScore(id, loginUser);
-//        });
-
-//        bizModelFeedbackEvaluationService.calcScore(id, loginUser);
 
         return update > 0;
     }
