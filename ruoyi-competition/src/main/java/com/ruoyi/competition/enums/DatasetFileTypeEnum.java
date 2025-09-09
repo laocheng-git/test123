@@ -11,6 +11,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum DatasetFileTypeEnum {
 
+    JSON(".json","JSON"),
+    CSV(".csv","CSV"),
     ZIP(".zip","ZIP");
 
     private final String code;
