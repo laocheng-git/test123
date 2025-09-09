@@ -432,8 +432,8 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
             throw new ValidateParamException("参数不能为空");
         }
         long count = evaluationVoList.stream().map(BizModelFeedbackEvaluationVo::getSystemId).distinct().count();
-        if (count<2) {
-                throw new ValidateParamException("对比分析只能对比两个及以上系统");
+        if (count>1) {
+                throw new ValidateParamException("对比分析只能对比同一领域的反馈评价结果");
         }
 
         List<BizModelFeedbackEvaluationItemVo> evaluationItemVoList
