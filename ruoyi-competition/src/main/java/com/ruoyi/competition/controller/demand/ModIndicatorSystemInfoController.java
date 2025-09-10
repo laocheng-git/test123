@@ -103,4 +103,16 @@ public class ModIndicatorSystemInfoController extends BaseController {
                           @PathVariable Long[] ids) {
         return toAjax(iModIndicatorSystemInfoService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
+
+    /**
+     * 应用模型遴选指标体系
+     *
+     * @param id 主键
+     */
+    @Log(title = "模型遴选指标体系", businessType = BusinessType.UPDATE)
+    @PutMapping("applayIndicatorSystem/{id}")
+    public R<Void> applayIndicatorSystem(@NotNull(message = "请选择要应用的指标体系")
+                          @PathVariable Long id) {
+        return toAjax(iModIndicatorSystemInfoService.applayIndicatorSystem(id));
+    }
 }

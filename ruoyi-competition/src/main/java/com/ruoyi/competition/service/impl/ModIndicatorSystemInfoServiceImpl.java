@@ -15,6 +15,7 @@ import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
 import com.ruoyi.competition.mapper.ModIndicatorInfoMapper;
 import lombok.RequiredArgsConstructor;
+import org.bouncycastle.math.raw.Mod;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.ModIndicatorSystemInfoBo;
 import com.ruoyi.competition.domain.vo.ModIndicatorSystemInfoVo;
@@ -140,5 +141,32 @@ public class ModIndicatorSystemInfoServiceImpl implements IModIndicatorSystemInf
         modIndicatorInfoMapper.delete(new LambdaQueryWrapper<ModIndicatorInfo>()
             .in(ModIndicatorInfo::getIndicatorSystemId, ids));
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    /**
+     * 应用模型遴选指标体系
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean applayIndicatorSystem(Long id) {
+        ModIndicatorSystemInfo modIndicatorSystemInfo = baseMapper.selectOne(
+            new LambdaQueryWrapper<ModIndicatorSystemInfo>()
+                .eq(ModIndicatorSystemInfo::getState, 1L)//应用状态
+                .last("LIMIT 1")
+        );
+        if(modIndicatorSystemInfo != null){
+            ModIndicatorSystemInfo modIndicatorSystemInfoOld = new ModIndicatorSystemInfo();
+            modIndicatorSystemInfoOld.setId(modIndicatorSystemInfo.getId())
+                .setState(0L)//未应用
+                .setUpdateBy(LoginHelper.getUsername())
+                .setUpdateTime(new Date());
+            baseMapper.updateById(modIndicatorSystemInfoOld);
+        }
+        ModIndicatorSystemInfo modIndicatorSystemInfoNew = new ModIndicatorSystemInfo();
+        modIndicatorSystemInfoNew.setId(id)
+            .setState(1L)
+            .setUpdateBy(LoginHelper.getUsername())
+            .setUpdateTime(new Date());
+        return baseMapper.updateById(modIndicatorSystemInfoNew) > 0;
     }
 }

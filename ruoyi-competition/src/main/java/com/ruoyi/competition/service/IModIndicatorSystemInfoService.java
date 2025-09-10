@@ -45,4 +45,10 @@ public interface IModIndicatorSystemInfoService {
      * 校验并批量删除模型遴选指标体系信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+
+    /**
+     * 应用模型遴选指标体系
+     */
+    Boolean applayIndicatorSystem(Long id);
 }
