@@ -20,6 +20,7 @@ import com.ruoyi.competition.domain.bo.BizIndicatorSystemItemAddBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.enums.IndicatorSystemBizTypeEnum;
 import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
 import com.ruoyi.competition.mapper.BizIndicatorSystemMapper;
 import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
@@ -124,6 +125,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         lqw.eq(bo.getSumMethod() != null, BizIndicatorSystem::getSumMethod, bo.getSumMethod());
         lqw.eq(bo.getStatus() != null, BizIndicatorSystem::getStatus, bo.getStatus());
         lqw.eq(bo.getOperatorId() != null, BizIndicatorSystem::getOperatorId, bo.getOperatorId());
+        lqw.eq(bo.getBizType() != null, BizIndicatorSystem::getBizType, bo.getBizType());
         return lqw;
     }
 
@@ -155,12 +157,12 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         if (flag) {
             bo.setId(add.getId());
 
-            this.saveSystemItem(systemItemAddBo, add.getId(), null);
+            this.saveSystemItem(systemItemAddBo, add.getId(), null, add.getBizType());
         }
         return flag;
     }
 
-    private void saveSystemItem(BizIndicatorSystemItemAddBo item, Long systemId, Long parentId) {
+    private void saveSystemItem(BizIndicatorSystemItemAddBo item, Long systemId, Long parentId, Long bizType) {
 
         BizIndicatorSystemItem entity = BeanUtil.copyProperties(item, BizIndicatorSystemItem.class);
         entity.setSystemId(systemId);
@@ -169,12 +171,13 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         entity.setCreateTime(new Date());
         entity.setCreateBy(LoginHelper.getUsername());
         entity.setOperatorId(LoginHelper.getUserId());
+        entity.setBizType(bizType);
         entity.setId(null);
         systemItemRepository.insert(entity);
         // 2. 如果有子节点，继续递归保存
         if (CollectionUtils.isNotEmpty(item.getChildItemAddList())) {
             for (BizIndicatorSystemItemAddBo child : item.getChildItemAddList()) {
-                saveSystemItem(child, systemId, entity.getId());
+                saveSystemItem(child, systemId, entity.getId(), bizType);
             }
         }
     }
@@ -262,7 +265,7 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         int updateResult = baseMapper.updateById(update);
         if (updateResult > 0) {
             systemItemRepository.deleteSystemItemBySystemId(bo.getId());
-            this.saveSystemItem(bo.getSystemItemAddBo(), bo.getId(), null);
+            this.saveSystemItem(bo.getSystemItemAddBo(), bo.getId(), null, bo.getBizType());
         }
         return updateResult > 0;
     }
@@ -322,5 +325,24 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
         }
 
         return update > 0;
+    }
+
+    @Override
+    public BizIndicatorSystemVo selectSelectByField(String fieldAdvantage) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<BizIndicatorSystem>()
+            .eq(BizIndicatorSystem::getModelField, fieldAdvantage)
+            .eq(BizIndicatorSystem::getBizType, IndicatorSystemBizTypeEnum.DEVELOPER_SELECT.getCode())
+            .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode())
+            .last("limit 1")
+        );
+    }
+
+    @Override
+    public BizIndicatorSystemVo querySelectDataByBizType() {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<BizIndicatorSystem>()
+            .eq(BizIndicatorSystem::getBizType, IndicatorSystemBizTypeEnum.DEVELOPER_SELECT.getCode())
+            .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode())
+            .last("limit 1")
+        );
     }
 }

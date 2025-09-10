@@ -66,4 +66,10 @@ public class BizIndicatorSystemBo extends BaseEntity {
      * 指标体系
      */
     private BizIndicatorSystemItemAddBo systemItemAddBo;
+
+    /**
+     * 指标体系业务类型
+     */
+    @NotNull(message = "指标体系业务类型不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
 }

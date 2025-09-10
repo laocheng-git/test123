@@ -79,6 +79,9 @@ public class BizIndicatorSystemItemVo implements Serializable {
      */
     private Long indicatorClass;
 
+
+    private Long bizType;
+
     /**
      * 子指标体系
      */

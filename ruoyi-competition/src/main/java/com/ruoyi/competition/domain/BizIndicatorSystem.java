@@ -60,5 +60,8 @@ public class BizIndicatorSystem extends BaseEntity {
      * 版本号
      */
     private Long version;
-
+    /**
+     * 指标体系业务类型
+     */
+    private Long bizType;
 }
