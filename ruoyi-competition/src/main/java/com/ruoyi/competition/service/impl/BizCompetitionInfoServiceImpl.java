@@ -153,6 +153,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             }
 
             if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+                bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.YES.getCode());
                 if (bizCompetitionInfoVo.getSubmitStartTime().getTime()<System.currentTimeMillis() && bizCompetitionInfoVo.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
                     bizCompetitionInfoVo.setShowSubmitModelButton(true);
                 }
@@ -823,7 +824,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                             && CompetitionApplyApprovalStatusEnum.PASS.getCode().equals(bizCompetitionApply.getApprovalStatus())) {
                 if (bizCompetitionApply !=null) {
                     if (record.getSubmitStartTime().getTime()<System.currentTimeMillis() && record.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
-                        record.setShowSubmitModelButton(true);
+                        record.setShowModelScoreButton(true);
                     }
                     if (bizCompetitionApply.getApplyUserId().equals(userId)) {
                         if (record.getSubmitStartTime().getTime()<System.currentTimeMillis() && record.getSubmitEndTime().getTime()>System.currentTimeMillis()) {

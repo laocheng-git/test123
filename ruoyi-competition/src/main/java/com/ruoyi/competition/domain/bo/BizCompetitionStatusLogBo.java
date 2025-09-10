@@ -72,7 +72,7 @@ public class BizCompetitionStatusLogBo extends BaseEntity {
     /**
      * 审核意见
      */
-    @NotBlank(message = "审核意见不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotBlank(message = "审核意见不能为空", groups = { AddGroup.class, EditGroup.class })
     private String auditOpinion;
 
 
