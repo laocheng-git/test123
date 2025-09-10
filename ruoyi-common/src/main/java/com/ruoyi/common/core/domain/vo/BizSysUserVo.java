@@ -78,6 +78,11 @@ public class BizSysUserVo {
     private Long teamUserId;
 
     /**
+     * 用户点位
+     */
+    private String location;
+
+    /**
      * 出生日期
      */
     @JsonFormat(pattern = "yyyy-MM-dd")

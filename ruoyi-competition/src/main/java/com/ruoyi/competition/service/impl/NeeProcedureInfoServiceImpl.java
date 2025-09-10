@@ -592,6 +592,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                     log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.MANAGER_REJECT.getDesc());
                 } else if (Objects.equals(bo.getApprovalStatus(), CompetitionInfoApprovalStatusEnum.PASS.getCode())) { // 同意
                     update.setDemandCheckState(NeedStatusEnum.WAIT_APPROVE.getCode()); //待审核
+                    update.setApplicationTime(new Date());//审核申请时间
                     //同步状态追踪数据
                     this.syncStateTracing(update, bo.getDemandOpinion(), NeedLogStatusEnum.ALREADY_CONFIRM.getCode());//已确认
                     log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.WAIT_APPROVE.getDesc());
@@ -702,10 +703,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     @Override
     public NeeDemandStatisticsVo DemandStatistics(NeeProcedureInfoBo bo) {
+        //获取登录人员信息
+        BizSysUserVo userData= this.getUserData(LoginHelper.getUserId());
 
         NeeDemandStatisticsVo neeDemandStatisticsVo = new NeeDemandStatisticsVo();
         //总需求数量
         Long totalDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
+            .eq(NeeProcedureInfo::getReleaseScope, userData.getLocation())
             .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
         );
         if(totalDemandQuantity != null){
@@ -714,6 +718,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         //新妍需求数量
         Long newDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
             .eq(NeeProcedureInfo::getDemandType, NeedClassEnum.NEW.getCode())
+            .eq(NeeProcedureInfo::getReleaseScope, userData.getLocation())
             .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
         );
         if(newDemandQuantity != null){
@@ -722,6 +727,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         //迭代需求数量
         Long iterativeDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
             .eq(NeeProcedureInfo::getDemandType, NeedClassEnum.ITERATIVE.getCode())
+            .eq(NeeProcedureInfo::getReleaseScope, userData.getLocation())
             .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
         );
         if(iterativeDemandQuantity != null){
@@ -730,12 +736,13 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         //赛事需求数量
         Long matchDemandQuantity = baseMapper.selectCount(new LambdaQueryWrapper<NeeProcedureInfo>()
             .eq(NeeProcedureInfo::getDemandType, NeedClassEnum.MATCH.getCode())
+            .eq(NeeProcedureInfo::getReleaseScope, userData.getLocation())
             .eq(NeeProcedureInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
         );
         if(matchDemandQuantity != null){
             neeDemandStatisticsVo.setMatchDemandQuantity(matchDemandQuantity);
         }
-
+        bo.setReleaseScope(userData.getLocation());//当前用户所处点位
         //需求数量
         List<NeeDemandQuantityVo> neeDemandQuantityList =  baseMapper.selectDemandQuantityList(bo);
         if(!neeDemandQuantityList.isEmpty()){

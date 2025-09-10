@@ -173,6 +173,11 @@ public class NeeProcedureInfo extends BaseEntity {
     private String demandDept;
 
     /**
+     * 审核申请时间
+     * */
+    private Date applicationTime;
+
+    /**
      * 删除标识
      */
     @TableLogic

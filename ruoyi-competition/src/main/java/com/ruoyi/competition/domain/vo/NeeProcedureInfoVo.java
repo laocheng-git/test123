@@ -260,5 +260,10 @@ public class NeeProcedureInfoVo implements Serializable {
      * */
     private Long integrateState;
 
+    /**
+     * 审核申请时间
+     * */
+    private Date applicationTime;
+
 
 }
