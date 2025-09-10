@@ -97,6 +97,8 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
         lqw.eq(bo.getStatus() != null, BizIndicatorSystem::getStatus, bo.getStatus());
         lqw.eq(bo.getOperatorId() != null, BizIndicatorSystem::getOperatorId, bo.getOperatorId());
         lqw.eq(bo.getBizType() != null, BizIndicatorSystem::getBizType, bo.getBizType());
+        lqw.ge(bo.getStartTime() != null, BizIndicatorSystem::getCreateTime, bo.getStartTime());
+        lqw.le(bo.getEndTime() != null, BizIndicatorSystem::getCreateTime, bo.getEndTime());
         return lqw;
     }
 

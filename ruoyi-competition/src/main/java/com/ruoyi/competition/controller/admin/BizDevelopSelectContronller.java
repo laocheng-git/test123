@@ -23,6 +23,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 后台管理—————开发者遴选
+ *
+ * @author ruoyi
+ * @date 2025-08-01
+ */
 @Slf4j
 @Validated
 @RequiredArgsConstructor
@@ -54,6 +60,9 @@ public class BizDevelopSelectContronller {
         return R.ok(resultList);
     }
 
+    /**
+     * 获取人员详情
+     */
     @GetMapping("/detail/{userId}")
     public R<DevelopSelectDetailRespVo> detail(@PathVariable Long userId) {
         DevelopSelectDetailRespVo detailRespVo = new DevelopSelectDetailRespVo();

@@ -13,7 +13,6 @@ import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.competition.domain.bo.BizIndicatorSystemBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.enums.IndicatorSystemBizTypeEnum;
-import com.ruoyi.competition.facade.IndicatorSystemFacadeService;
 import com.ruoyi.competition.service.IBizIndicatorSystemService;
 import com.ruoyi.competition.strategy.indicatorSystem.SystemHandler;
 import com.ruoyi.competition.strategy.indicatorSystem.SystemHandlerHolder;
@@ -36,7 +35,7 @@ import javax.validation.constraints.NotNull;
 public class BizIndicatorSystemController extends BaseController {
 
     private final IBizIndicatorSystemService iBizIndicatorSystemService;
-    private final IndicatorSystemFacadeService systemFacadeService;
+
     /**
      * 查询指标体系列表
      */
