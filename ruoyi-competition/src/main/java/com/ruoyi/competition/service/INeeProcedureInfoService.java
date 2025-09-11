@@ -28,6 +28,11 @@ public interface INeeProcedureInfoService {
     TableDataInfo<NeeProcedureInfoVo> queryPageList(NeeProcedureInfoBo bo, PageQuery pageQuery);
 
     /**
+     * 需求整合下发列表
+     */
+    List<NeeProcedureInfoVo> demandIntegrationList(NeeProcedureInfoBo bo);
+
+    /**
      * 需求任务管理列表
      */
     List<NeeProcedureInfoVo> demandTaskList(NeeProcedureInfoBo bo);
