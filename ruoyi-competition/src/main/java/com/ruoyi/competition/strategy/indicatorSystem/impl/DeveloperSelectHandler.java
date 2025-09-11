@@ -23,7 +23,6 @@ import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.IndicatorSystemBizTypeEnum;
 import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
-import com.ruoyi.competition.facade.IndicatorSystemFacadeService;
 import com.ruoyi.competition.mapper.BizIndicatorSystemMapper;
 import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
 import com.ruoyi.competition.strategy.indicatorSystem.AbstractSystemHandler;
@@ -41,11 +40,10 @@ import java.util.stream.Collectors;
 public class DeveloperSelectHandler extends AbstractSystemHandler {
     private final BizIndicatorSystemMapper baseMapper;
     private final IndicatorSystemItemRepository systemItemRepository;
-    private final IndicatorSystemFacadeService systemFacadeService;
 
     @Override
     public String getBizType() {
-        return IndicatorSystemBizTypeEnum.FEEDBACK_EVALUATION.getName();
+        return IndicatorSystemBizTypeEnum.DEVELOPER_SELECT.getName();
     }
 
     private static Map<String, String> belongFieldMap = new HashMap<>();
