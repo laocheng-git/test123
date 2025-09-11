@@ -194,27 +194,6 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             }
         }
 
-        /*Long[] userIds = createBo.getUserIds();
-        Set<Long> longSet = new HashSet<Long>();
-        if (userIds!=null && userIds.length>0) {
-            longSet = Arrays.stream(userIds)
-                .filter(Objects::nonNull)                // 过滤 null
-                .collect(Collectors.toSet());
-            if (longSet != null && !longSet.isEmpty()) {
-                for (Long userId : longSet) {
-                    SysUser sysUser = userRepository.selectById(userId);
-                    if (sysUser==null) {
-                        throw new RuntimeException("用户【"+userId+"】不存在");
-                    }
-
-                    if (userId.equals(LoginHelper.getUserId())) {
-                        throw new RuntimeException("不能邀请自己加入");
-                    }
-                    inviteNum++;
-                }
-            }
-        }*/
-
         Long count = baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionTeam>()
                             .eq(BizCompetitionTeam::getTeamName, createBo.getName()));
         if (count>0) {
@@ -225,11 +204,10 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         addBo.setTeamName(createBo.getName());
         addBo.setTeamDesc(createBo.getDesc());
         addBo.setLeaderUserId(LoginHelper.getUserId());
-        addBo.setLeaderUserName(LoginHelper.getUsername());
+        addBo.setLeaderUserName(LoginHelper.getNickName());
         addBo.setCreateBy(LoginHelper.getUsername());
         addBo.setCreateTime(new Date());
         addBo.setDelFlag(DelFlagEnum.NORMAL.getCode());
-        addBo.setLeaderUserName(LoginHelper.getUsername());
         addBo.setTeamNum(inviteNum+1L);
         baseMapper.insert(addBo);
 
@@ -242,7 +220,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                 teamUser.setTeamId(teamId);
                 teamUser.setTeamName(addBo.getTeamName());
                 teamUser.setUserId(userId);
-                teamUser.setUserName(sysUser.getUserName());
+                teamUser.setUserName(sysUser.getNickName());
                 teamUser.setCreateBy(LoginHelper.getUsername());
                 teamUser.setCreateTime(new Date());
                 teamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -254,7 +232,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         leadUser.setTeamId(teamId);
         leadUser.setTeamName(createBo.getName());
         leadUser.setUserId(LoginHelper.getUserId());
-        leadUser.setUserName(LoginHelper.getUsername());
+        leadUser.setUserName(LoginHelper.getNickName());
         leadUser.setCreateBy(LoginHelper.getUsername());
         leadUser.setCreateTime(new Date());
         leadUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -312,7 +290,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         addBo.setCreateBy(LoginHelper.getUsername());
         addBo.setCreateTime(new Date());
         addBo.setStatus(0L);
-        addBo.setUserName(LoginHelper.getUsername());
+        addBo.setUserName(LoginHelper.getNickName());
         addBo.setDelFlag(DelFlagEnum.NORMAL.getCode());
         return bizCompetitionTeamApplyMapper.insert(addBo) > 0;
     }
@@ -354,7 +332,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                     continue;
                 }
                 String messageContent = "%s解散了%s队伍";
-                messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
+                messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
                 eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队伍解散通知", messageContent, userId, LoginHelper.getUsername()));
             }
         }
@@ -444,7 +422,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         baseMapper.updateById(bizCompetitionTeam);
 
         String messageContent = "%s将你从%s队伍中移除";
-        messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
+        messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
         eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "移除退伍成员", messageContent, bizCompetitionTeamUserVo.getUserId(), LoginHelper.getUsername()));
         return flag;
     }
@@ -522,7 +500,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
         bizCompetitionTeam.setId(bo.getTeamId());
         bizCompetitionTeam.setLeaderUserId(competitionTeamUser.getUserId());
-        bizCompetitionTeam.setLeaderUserName(sysUser.getUserName());
+        bizCompetitionTeam.setLeaderUserName(sysUser.getNickName());
         bizCompetitionTeam.setUpdateTime(new Date());
         bizCompetitionTeam.setUpdateBy(LoginHelper.getUsername());
         baseMapper.updateById(bizCompetitionTeam);
@@ -721,7 +699,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             if (sysUser == null) {
                 throw new ValidateParamException("用户不存在");
             }
-            userNameMap.put(aLong, sysUser.getUserName());
+            userNameMap.put(aLong, sysUser.getNickName());
         }
         BizCompetitionTeamUserVo teamUserVo = bizCompetitionTeamUserMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionTeamUser>().eq(BizCompetitionTeamUser::getTeamId, teamId)
             .in(BizCompetitionTeamUser::getUserId, longSet));
@@ -750,7 +728,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         if(result) {
             for (Long aLong : longSet) {
                 String messageContent = "%s邀请你加入%s队伍";
-                messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
+                messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
                 eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "队伍邀请通知", messageContent, aLong, LoginHelper.getUsername()));
             }
         }

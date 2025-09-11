@@ -91,6 +91,11 @@ public class LoginUser implements Serializable {
     private String username;
 
     /**
+     * 昵称
+     */
+    private String nickName;
+
+    /**
      * 角色对象
      */
     private List<RoleDTO> roles;

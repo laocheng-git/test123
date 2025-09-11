@@ -134,6 +134,10 @@ public class LoginHelper {
         return UserType.getUserType(loginType);
     }
 
+    public static String getNickName() {
+        return getLoginUser().getNickName();
+    }
+
     /**
      * 是否为管理员
      *
