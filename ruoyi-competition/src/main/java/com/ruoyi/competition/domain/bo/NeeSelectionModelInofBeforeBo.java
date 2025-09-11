@@ -1,5 +1,6 @@
 package com.ruoyi.competition.domain.bo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import lombok.Data;
@@ -82,6 +83,17 @@ public class NeeSelectionModelInofBeforeBo extends BaseEntity {
      */
     @NotNull(message = "模型id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long modelId;
+
+    /**
+     * 技术分类  java\python\c\c++
+     */
+    @NotNull(message = "技术分类", groups = { AddGroup.class, EditGroup.class })
+    private String techniqueClass;
+    /**
+     * 所属领域  H、L、K、HJJ
+     */
+    @NotNull(message = "所属领域", groups = { AddGroup.class, EditGroup.class })
+    private String belongingField;
 
 
 }

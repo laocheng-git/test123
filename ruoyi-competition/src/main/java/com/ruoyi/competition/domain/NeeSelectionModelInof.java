@@ -68,4 +68,13 @@ public class NeeSelectionModelInof extends BaseEntity {
     @TableLogic
     private Long delFlag;
 
+    /**
+     * 技术分类  java\python\c\c++
+     */
+    private String techniqueClass;
+    /**
+     * 所属领域  H、L、K、HJJ
+     */
+    private String belongingField;
+
 }

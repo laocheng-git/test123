@@ -116,6 +116,7 @@ public class ModIndicatorSystemInfoServiceImpl implements IModIndicatorSystemInf
      * 修改模型遴选指标体系
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Boolean updateByBo(ModIndicatorSystemInfoBo bo) {
         ModIndicatorSystemInfoVo modIndicatorSystemInfoVo = baseMapper.selectVoById(bo.getId());
         if(Objects.equals(modIndicatorSystemInfoVo.getState(), IndicatorSystemStatusEnum.APPLYING.getCode())){
@@ -127,16 +128,21 @@ public class ModIndicatorSystemInfoServiceImpl implements IModIndicatorSystemInf
         validEntityBeforeSave(update);
         boolean flag = baseMapper.updateById(update) > 0;
         if (flag) {
+            modIndicatorInfoMapper.delete(new LambdaQueryWrapper<ModIndicatorInfo>().eq(ModIndicatorInfo::getIndicatorSystemId, update.getId()));
             List<ModIndicatorInfoBo> modIndicatorInfoBoList = bo.getModIndicatorInfoBoList();
-            List<ModIndicatorInfo> modIndicatorInfoList = new ArrayList<>();
+            List<ModIndicatorInfo> addList = new ArrayList<>();
             if(!modIndicatorInfoBoList.isEmpty()){
                 modIndicatorInfoBoList.forEach(item -> {
+                    item.setIndicatorSystemId(update.getId());     //关联指标体系id
                     ModIndicatorInfo modIndicatorInfo = BeanUtil.toBean(item, ModIndicatorInfo.class);
-                    modIndicatorInfo.setUpdateBy(LoginHelper.getUsername())
-                        .setUpdateTime(new Date());
-                    modIndicatorInfoList.add(modIndicatorInfo);
+                    modIndicatorInfo.setDelFlag(DelFlagEnum.NORMAL.getCode())
+                        .setCreateBy(LoginHelper.getUsername())
+                        .setCreateTime(new Date());
+                    addList.add(modIndicatorInfo);
                 });
-                modIndicatorInfoMapper.updateBatchById(modIndicatorInfoList);
+                if(!addList.isEmpty()){
+                    modIndicatorInfoMapper.insertBatch(addList);
+                }
             }
         }
         return flag;

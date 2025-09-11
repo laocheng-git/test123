@@ -79,5 +79,15 @@ public class NeeSelectionModelInofVo implements Serializable {
     @ExcelProperty(value = "提交时间")
     private Date subTime;
 
+    /**
+     * 技术分类  java\python\c\c++
+     */
+    @ExcelProperty(value = "技术分类")
+    private String techniqueClass;
+    /**
+     * 所属领域  H、L、K、HJJ
+     */
+    @ExcelProperty(value = "所属领域")
+    private String belongingField;
 
 }

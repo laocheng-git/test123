@@ -81,5 +81,16 @@ public class NeeSelectionModelInofBo extends BaseEntity {
     @NotNull(message = "提交时间不能为空", groups = { AddGroup.class, EditGroup.class })
     private Date subTime;
 
+    /**
+     * 技术分类  java\python\c\c++
+     */
+    @NotNull(message = "技术分类", groups = { AddGroup.class, EditGroup.class })
+    private String techniqueClass;
+    /**
+     * 所属领域  H、L、K、HJJ
+     */
+    @NotNull(message = "所属领域", groups = { AddGroup.class, EditGroup.class })
+    private String belongingField;
+
 
 }
