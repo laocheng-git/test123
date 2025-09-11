@@ -11,13 +11,17 @@ import com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.domain.vo.DevelopSelectDetailRespVo;
+import com.ruoyi.competition.enums.DevlopClassEnum;
 import com.ruoyi.competition.service.IBizIndicatorSystemItemService;
 import com.ruoyi.competition.service.IBizIndicatorSystemService;
+import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +43,7 @@ public class BizDevelopSelectContronller {
     private final ISysUserService userService;
     private final IBizIndicatorSystemService bizIndicatorSystemService;
     private final IBizIndicatorSystemItemService bizIndicatorSystemItemService;
+    private final ISysDictDataService dictDataService;
 
     private static Map<String, String> belongFieldMap = new HashMap<>();
 
@@ -73,6 +78,7 @@ public class BizDevelopSelectContronller {
             return R.ok(detailRespVo);
         }
 
+
         BizIndicatorSystemVo bizIndicatorSystemVo = bizIndicatorSystemService.querySelectDataByBizType();
        /* BizIndicatorSystemVo bizIndicatorSystemVo = bizIndicatorSystemService.selectSelectByField(userByAccount.getFieldAdvantage());
         if (bizIndicatorSystemVo==null) {
@@ -85,9 +91,13 @@ public class BizDevelopSelectContronller {
             log.info("{} 未找到指标体系下的指标项", bizIndicatorSystemVo.getId());
             return R.ok(detailRespVo);
         }
+        SysDictData dictDataQ = new SysDictData();
+        dictDataQ.setDictType("technical_classification");
+        List<SysDictData> dictDataList = dictDataService.selectDictDataList(dictDataQ);
+
 
         List<BizIndicatorSystemItemVo> level2List = itemVoList.stream().filter(item -> item.getNodeLevel() == 2L).collect(Collectors.toList());
-        List<DevelopSelectDetailRespVo.Level2NodeVO> level2NodeList = this.convertToLevel2(level2List);
+        List<DevelopSelectDetailRespVo.Level2NodeVO> level2NodeList = this.convertToLevel2(level2List, userByAccount, dictDataList.size());
         detailRespVo.setLevel2Nodes(level2NodeList);
         List<DevelopSelectDetailRespVo.Level2_3NodeVO> level2_3NodeList = this.convertToLevel2_3(itemVoList);
         detailRespVo.setLevel2_3Nodes(level2_3NodeList);
@@ -113,12 +123,13 @@ public class BizDevelopSelectContronller {
             nodeVO.setLevel3NodeName(item.getNodeName());
             nodeVO.setIndicatorClassId(item.getIndicatorClass());
             nodeVO.setIndicatorClassName(belongFieldMap.get(item.getIndicatorClass()+""));
+            nodeVO.setScore(item.getIndicatorWeight());
             return nodeVO;
         }).collect(Collectors.toList());
     }
 
-    private List<DevelopSelectDetailRespVo.Level2NodeVO> convertToLevel2(List<BizIndicatorSystemItemVo> list) {
-        return list.stream().map(item -> {
+    private List<DevelopSelectDetailRespVo.Level2NodeVO> convertToLevel2(List<BizIndicatorSystemItemVo> list, BizSysUserVo userByAccount, int technicalSize) {
+       /* return list.stream().map(item -> {
             DevelopSelectDetailRespVo.Level2NodeVO nodeVO = new DevelopSelectDetailRespVo.Level2NodeVO();
             nodeVO.setLevel2Node(item.getId());
             nodeVO.setLevel2NodeName(item.getNodeName());
@@ -126,6 +137,31 @@ public class BizDevelopSelectContronller {
             nodeVO.setIndicatorWeight(item.getIndicatorWeight());
             nodeVO.setIndicatorClassName(belongFieldMap.get(item.getIndicatorClass()+""));
             return nodeVO;
-        }).collect(Collectors.toList());
+        }).collect(Collectors.toList());*/
+        List<DevelopSelectDetailRespVo.Level2NodeVO> resultList = new ArrayList<>();
+        for (BizIndicatorSystemItemVo item : list) {
+            DevelopSelectDetailRespVo.Level2NodeVO nodeVO = new DevelopSelectDetailRespVo.Level2NodeVO();
+            nodeVO.setLevel2Node(item.getId());
+            nodeVO.setLevel2NodeName(item.getNodeName());
+            nodeVO.setIndicatorClassId(item.getIndicatorClass());
+            nodeVO.setIndicatorWeight(item.getIndicatorWeight());
+            nodeVO.setIndicatorClassName(belongFieldMap.get(item.getIndicatorClass()+""));
+
+            String nodeName = item.getNodeName();
+            if(DevlopClassEnum.TECHNICAL_SPECIALITY.getMsg().equals(nodeName)) {
+                String fieldAdvantage = userByAccount.getFieldAdvantage();
+                if (StringUtils.isBlank(fieldAdvantage)) {
+                    nodeVO.setScore(0D);
+                }
+                int advantageLen = fieldAdvantage.split(",").length;
+                nodeVO.setScore(item.getIndicatorWeight() * advantageLen / technicalSize);
+            } else if (DevlopClassEnum.DEVELOPMENT_EFFICIENCY.getMsg().equals(nodeName)) {
+
+            } else {
+                nodeVO.setScore(item.getIndicatorWeight());
+            }
+            resultList.add(nodeVO);
+        }
+        return resultList;
     }
 }
