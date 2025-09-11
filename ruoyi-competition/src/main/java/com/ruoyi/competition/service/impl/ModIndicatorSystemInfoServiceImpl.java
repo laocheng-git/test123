@@ -117,9 +117,29 @@ public class ModIndicatorSystemInfoServiceImpl implements IModIndicatorSystemInf
      */
     @Override
     public Boolean updateByBo(ModIndicatorSystemInfoBo bo) {
+        ModIndicatorSystemInfoVo modIndicatorSystemInfoVo = baseMapper.selectVoById(bo.getId());
+        if(Objects.equals(modIndicatorSystemInfoVo.getState(), IndicatorSystemStatusEnum.APPLYING.getCode())){
+            throw new RuntimeException("当前指标体系应用中不可修改。");
+        }
         ModIndicatorSystemInfo update = BeanUtil.toBean(bo, ModIndicatorSystemInfo.class);
+        update.setUpdateBy(LoginHelper.getUsername())
+                .setUpdateTime(new Date());
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        boolean flag = baseMapper.updateById(update) > 0;
+        if (flag) {
+            List<ModIndicatorInfoBo> modIndicatorInfoBoList = bo.getModIndicatorInfoBoList();
+            List<ModIndicatorInfo> modIndicatorInfoList = new ArrayList<>();
+            if(!modIndicatorInfoBoList.isEmpty()){
+                modIndicatorInfoBoList.forEach(item -> {
+                    ModIndicatorInfo modIndicatorInfo = BeanUtil.toBean(item, ModIndicatorInfo.class);
+                    modIndicatorInfo.setUpdateBy(LoginHelper.getUsername())
+                        .setUpdateTime(new Date());
+                    modIndicatorInfoList.add(modIndicatorInfo);
+                });
+                modIndicatorInfoMapper.updateBatchById(modIndicatorInfoList);
+            }
+        }
+        return flag;
     }
 
     /**

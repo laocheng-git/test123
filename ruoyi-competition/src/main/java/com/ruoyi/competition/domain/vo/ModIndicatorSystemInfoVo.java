@@ -9,6 +9,7 @@ import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -52,6 +53,16 @@ public class ModIndicatorSystemInfoVo implements Serializable {
      */
     @ExcelProperty(value = "应用状态")
     private Long state;
+
+    /**
+     * 创建人
+     */
+    private String createBy;
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
 
 
     /**
