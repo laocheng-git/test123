@@ -67,13 +67,11 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private static Map<String, String> competitionTypeMap = new HashMap<>();
     private static Map<String, String> publishScopeMap = new HashMap<>();
     private static Map<String, String> competitionModeMap = new HashMap<>();
-    private static Map<String, String> technicalClassificationMap = new HashMap<>();
 
     static {
         competitionTypeMap = convertDictDataToMap("dict_competition_type");
         publishScopeMap = convertDictDataToMap("publish_scope");
         competitionModeMap = convertDictDataToMap("competition_mode");
-        technicalClassificationMap = convertDictDataToMap("technical_classification");
     }
 
     private static Map<String, String> convertDictDataToMap(String dictDataType) {
@@ -374,8 +372,8 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         // 所属领域
         bizRelateNeedVo.setBelongField(needVo.getBelongingField());
         // 技术分类 techniqueClass
-        bizRelateNeedVo.setTechnicalClassId(needVo.getTechniqueClass()==null?null:Long.valueOf(needVo.getTechniqueClass()));
-        bizRelateNeedVo.setTechnicalClass(needVo.getTechniqueClass()==null?null:technicalClassificationMap.get(needVo.getTechniqueClass()));
+//        bizRelateNeedVo.setTechnicalClassId(needVo.getTechniqueClass()==null?null:Long.valueOf(needVo.getTechniqueClass()));
+        bizRelateNeedVo.setTechnicalClass(needVo.getTechniqueClass());
         // 关键词
         bizRelateNeedVo.setKeyWords(needVo.getKeyWords());
 

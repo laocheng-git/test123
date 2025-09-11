@@ -2,6 +2,8 @@ package com.ruoyi.competition.domain.vo;
 
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -17,10 +19,15 @@ public class DevelopSelectDetailRespVo {
         private String level2NodeName;
         private Long indicatorClassId;
         private String indicatorClassName;
+        private Double score;
         /**
          * 权重
          */
         private Double indicatorWeight;
+        /**
+         * 百分占比
+         */
+        private BigDecimal percentage;
     }
 
     @Data
@@ -42,5 +49,6 @@ public class DevelopSelectDetailRespVo {
          * 权重
          */
         private Double indicatorWeight;
+        private Double score;
     }
 }
