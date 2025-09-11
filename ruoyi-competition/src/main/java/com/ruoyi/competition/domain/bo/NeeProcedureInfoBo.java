@@ -218,4 +218,9 @@ public class NeeProcedureInfoBo extends BaseEntity {
      * */
     private Long iteratedDemandId;
 
+    /**
+     * 处理状态 0：未处理   1：已处理
+     * */
+    private Long processingState;
+
 }

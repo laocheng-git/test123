@@ -48,6 +48,14 @@ public class NeeProcedureInfoController extends BaseController {
     }
 
     /**
+     * 需求整合下发列表
+     */
+    @GetMapping("/demandIntegrationList")
+    public R<List<NeeProcedureInfoVo>> demandIntegrationList(NeeProcedureInfoBo bo) {
+        return R.ok(iNeeProcedureInfoService.demandIntegrationList(bo));
+    }
+
+    /**
      * 需求任务管理列表
      */
 //    @SaCheckPermission("demand:procedureInfo:list")

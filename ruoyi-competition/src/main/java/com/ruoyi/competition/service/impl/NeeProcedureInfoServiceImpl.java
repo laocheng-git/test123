@@ -159,6 +159,34 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     /**
+     * 需求整合下发列表
+     */
+    @Override
+    public List<NeeProcedureInfoVo> demandIntegrationList(NeeProcedureInfoBo bo) {
+        LambdaQueryWrapper<NeeProcedureInfo> lqw = buildQueryWrapper(bo);
+        lqw.orderByDesc(NeeProcedureInfo::getCreateTime);
+        List<NeeProcedureInfoVo> npiList = baseMapper.selectVoList(lqw);
+        List<NeeProcedureInfoVo> finalyList = new ArrayList<>();
+        //赛事需求逻辑单独处理
+        if(bo.getProcessingState() == 0L){//未处理
+            for (NeeProcedureInfoVo neeProcedureInfoVo : npiList) {
+                if("ss".equals(neeProcedureInfoVo.getDemandType()) && NeedStatusEnum.WAIT_ISSUE.getCode().equals(neeProcedureInfoVo.getDemandCheckState())){//赛事需求 待下发
+                    continue;
+                }
+                finalyList.add(neeProcedureInfoVo);
+            }
+        }
+        if(bo.getProcessingState() == 1L){//已处理
+            List<NeeProcedureInfoVo> waitIssuList = baseMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
+                    .eq(NeeProcedureInfo::getDemandType, "ss")
+                .eq(NeeProcedureInfo::getDemandCheckState, NeedStatusEnum.WAIT_ISSUE.getCode()));
+            finalyList.addAll(npiList);
+            finalyList.addAll(waitIssuList);
+        }
+        return finalyList;
+    }
+
+    /**
      * 需求任务管理列表
      */
     @Override
