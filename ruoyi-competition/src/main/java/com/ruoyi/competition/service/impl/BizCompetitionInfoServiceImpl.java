@@ -63,6 +63,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysUserRepository userRepository;
     private final BizCompetitionResultMapper bizCompetitionResultMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
+    private final NeeStateTracingMapper stateTracingMapper;
 
     private static Map<String, String> competitionTypeMap = new HashMap<>();
     private static Map<String, String> publishScopeMap = new HashMap<>();
@@ -261,7 +262,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo add = BeanUtil.toBean(bo, BizCompetitionInfo.class);
         validEntityBeforeSave(add);
-        add.setCreateBy(LoginHelper.getUsername());
+        add.setCreateBy(LoginHelper.getNickName());
         add.setApplyUserId(LoginHelper.getUserId());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -332,8 +333,30 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode());
             neeProcedureInfoMapper.update(update, new LambdaUpdateWrapper<NeeProcedureInfo>()
                 .eq(NeeProcedureInfo::getId, needVo.getId()));
+
+            syncStateTracing(needId, null,  NeedStatusEnum.DEVELOPING.getCode());
         }
         return add.getId();
+    }
+
+    /**
+     * 同步状态追踪数据
+     * */
+    public void syncStateTracing(Long demandId , String opinion , Long demandState){
+        try {
+            NeeStateTracing neeStateTracing = new NeeStateTracing();
+            neeStateTracing.setDemandId(demandId)
+                .setUserId(LoginHelper.getUserId())
+                .setDemandState(demandState)
+                .setOperationalBy(LoginHelper.getUsername())
+                .setOperationalDatetime(new Date())
+                .setOperationalOpinion(opinion)
+                .setCreateBy(LoginHelper.getUsername())
+                .setCreateTime(new Date());
+            stateTracingMapper.insert(neeStateTracing);
+        } catch (Exception e) {
+            log.error("同步状态追踪数据异常", e);
+        }
     }
 
     private void checkNeedUse(Long needId) {
