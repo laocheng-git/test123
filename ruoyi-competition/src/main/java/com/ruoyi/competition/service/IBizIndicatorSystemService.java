@@ -53,4 +53,8 @@ public interface IBizIndicatorSystemService {
      * @return
      */
     Boolean apply(Long id);
+
+    BizIndicatorSystemVo selectSelectByField(String fieldAdvantage);
+
+    BizIndicatorSystemVo querySelectDataByBizType();
 }

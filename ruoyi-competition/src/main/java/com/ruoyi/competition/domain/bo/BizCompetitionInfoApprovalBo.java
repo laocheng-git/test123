@@ -21,6 +21,6 @@ public class BizCompetitionInfoApprovalBo implements Serializable {
     /**
      * 意见
      */
-    @NotEmpty(message = "意见不能为空")
+//    @NotEmpty(message = "意见不能为空")
     private String opinion;
 }

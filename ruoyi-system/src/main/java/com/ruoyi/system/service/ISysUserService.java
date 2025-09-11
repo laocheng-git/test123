@@ -228,4 +228,6 @@ public interface ISysUserService {
     BizSysUserVo getUserByAccount(String account, boolean containSelfFlag);
 
     List<SysUser> selectUserListByIds(List<Long> userIdList);
+
+    List<BizSysUserVo> selectUserListByCondition(String userName, String sex, String workPlace, String deptName, String location, String technicalAdvantage, String fieldAdvantage);
 }

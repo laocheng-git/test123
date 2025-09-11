@@ -39,10 +39,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -580,5 +577,22 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     @Override
     public List<SysUser> selectUserListByIds(List<Long> userIdList) {
         return baseMapper.selectList(new LambdaQueryWrapper<SysUser>().in(SysUser::getUserId, userIdList));
+    }
+
+    @Override
+    public List<BizSysUserVo> selectUserListByCondition(String userName, String sex, String workPlace, String deptName, String location, String technicalAdvantage, String fieldAdvantage) {
+        List<SysUser> sysUsers = baseMapper.selectList(new LambdaQueryWrapper<SysUser>()
+            .like(StringUtils.isNotBlank(userName), SysUser::getUserName, userName)
+            .eq(StringUtils.isNotBlank(sex), SysUser::getSex, sex)
+            .like(StringUtils.isNotBlank(workPlace), SysUser::getWorkPlace, workPlace)
+            .like(StringUtils.isNotBlank(deptName), SysUser::getDeptName, deptName)
+            .eq(StringUtils.isNotBlank(location), SysUser::getLocation, location)
+            .eq(StringUtils.isNotBlank(technicalAdvantage), SysUser::getTechnicalAdvantage, technicalAdvantage)
+            .eq(StringUtils.isNotBlank(fieldAdvantage), SysUser::getFieldAdvantage, fieldAdvantage)
+        );
+        if (CollUtil.isEmpty(sysUsers)) {
+            return Collections.emptyList();
+        }
+        return BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
     }
 }

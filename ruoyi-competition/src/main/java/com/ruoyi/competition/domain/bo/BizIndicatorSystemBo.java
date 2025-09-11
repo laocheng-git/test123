@@ -5,9 +5,11 @@ import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.Date;
 
 /**
  * 指标体系业务对象 biz_indicator_system
@@ -66,4 +68,18 @@ public class BizIndicatorSystemBo extends BaseEntity {
      * 指标体系
      */
     private BizIndicatorSystemItemAddBo systemItemAddBo;
+
+    /**
+     * 指标体系业务类型
+     */
+    @NotNull(message = "指标体系业务类型不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long bizType;
+
+    /**
+     * 创建时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date startTime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date endTime;
 }

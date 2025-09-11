@@ -68,4 +68,6 @@ public class BizIndicatorSystemItem extends BaseEntity {
      */
     private Long indicatorClass;
 
+
+    private Long bizType;
 }
