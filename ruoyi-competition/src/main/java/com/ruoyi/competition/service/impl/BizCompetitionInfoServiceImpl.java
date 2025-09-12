@@ -730,8 +730,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                         }
                     }
                 }
-
-
             }
         });
         return TableDataInfo.build(result);
