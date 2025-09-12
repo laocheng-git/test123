@@ -14,14 +14,14 @@ public enum CompetitionLogStatusEnum {
     CREATED(0L, "已创建"),
     APPROVAL_ING(1L, "审核中"),
     PASS(2L, "审核通过"),
-    NOT_PASS(3L, "驳回"),
+    NOT_PASS(3L, "已驳回"),
     WAIT_FOR_REGISTRATION(4L, "即将报名"),
     REGISTRATION_IN_PROGRESS(5L, "正在报名"),
     REGISTRATION_ENDED(6L, "报名结束"),
     RESULT_PUBLISHED(7L, "已经公示"),
     FINISH(8L, "已结束"),
-    CANCELED(-1L, "取消"),
-    INVALID(-1L, "已作废");
+    CANCELED(-1L, "已取消"),
+    INVALID(-2L, "已作废");
 
     private final  Long code;
     private final  String msg;

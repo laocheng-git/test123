@@ -136,10 +136,10 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
     @Override
     public Boolean addData(BizIndicatorSystemBo bo) {
         String modelField = bo.getModelField();
-        Long aLong = baseMapper.selectCount(new LambdaQueryWrapper<BizIndicatorSystem>().in(BizIndicatorSystem::getModelField, modelField));
+     /*   Long aLong = baseMapper.selectCount(new LambdaQueryWrapper<BizIndicatorSystem>().in(BizIndicatorSystem::getModelField, modelField));
         if (aLong > 0) {
             throw new ValidateParamException("该模型领域已存在指标体系");
-        }
+        }*/
 
         BizIndicatorSystem add = BeanUtil.toBean(bo, BizIndicatorSystem.class);
         BizIndicatorSystemItemAddBo systemItemAddBo = bo.getSystemItemAddBo();
