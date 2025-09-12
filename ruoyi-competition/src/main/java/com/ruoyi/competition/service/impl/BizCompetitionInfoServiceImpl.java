@@ -1456,11 +1456,16 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     @Override
     public List<CompetitionInfoNameVo> getNameList(String competitionName) {
         LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
-            .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+            .in(BizCompetitionInfo::getStatus, Arrays.asList(
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
                 CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
                 CompetitionStatusEnum.REGISTRATION_ENDED.getCode(),
-                CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
+                CompetitionStatusEnum.RESULT_PUBLISHED.getCode(),
+                CompetitionStatusEnum.FINISH.getCode(),
+                CompetitionStatusEnum.CANCELED.getCode(),
+                CompetitionStatusEnum.INVALID.getCode()
                 ))
+            .eq(BizCompetitionInfo::getApplyUserId, LoginHelper.getUserId())
             .like(StringUtils.isNotBlank(competitionName),BizCompetitionInfo::getCompetitionName, competitionName)
             .select(BizCompetitionInfo::getId,BizCompetitionInfo::getCompetitionName);
         List<BizCompetitionInfoVo> bizCompetitionInfoVos = competitionInfoRepository.selectVoList(lqw);
