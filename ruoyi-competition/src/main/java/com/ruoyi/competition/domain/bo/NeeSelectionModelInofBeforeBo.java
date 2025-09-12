@@ -1,17 +1,14 @@
 package com.ruoyi.competition.domain.bo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import javax.validation.constraints.*;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.Date;
-
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 模型遴选数据(前）业务对象 nee_selection_model_inof_before
@@ -96,4 +93,12 @@ public class NeeSelectionModelInofBeforeBo extends BaseEntity {
     private String belongingField;
 
 
+    /**
+     * 任务场景
+     */
+    private Long taskScene;
+    /**
+     * 任务方向
+     */
+    private Long taskDirection;
 }
