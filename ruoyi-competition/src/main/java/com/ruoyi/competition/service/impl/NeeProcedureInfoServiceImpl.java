@@ -706,13 +706,15 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     private void validEntityBeforeSave(NeeProcedureInfo entity){
         //校验需求文件类型
-        SysOssVo sysOssVo = sysOssService.getById(entity.getDemandFileId());
-        if (sysOssVo == null) {
-            throw new RuntimeException("文件信息不存在");
-        }
-        String fileType = DemandFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
-        if (fileType == null) {
-            throw new RuntimeException("文件类型不符合要求");
+        if (entity.getDemandFileId()!=null) {
+            SysOssVo sysOssVo = sysOssService.getById(entity.getDemandFileId());
+            if (sysOssVo == null) {
+                throw new RuntimeException("文件信息不存在");
+            }
+            String fileType = DemandFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+            if (fileType == null) {
+                throw new RuntimeException("文件类型不符合要求");
+            }
         }
     }
 
