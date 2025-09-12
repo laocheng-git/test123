@@ -263,7 +263,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             .eq(BizCompetitionTeam::getTeamName, joinBo.getName())
             .last("limit 1")
         );
-        boolean checkFlag = this.validateRelateCompetition(bizCompetitionTeamVo.getId(), CompetitionBizTypeEnum.TEAM.getCode(), true);
+        boolean checkFlag = this.validateRelateCompetition(bizCompetitionTeamVo.getId(), CompetitionBizTypeEnum.TEAM.getCode(), false);
         if (!checkFlag) {
             throw new ValidateParamException("团队存在关联比赛不可加入");
         }
@@ -318,6 +318,9 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             throw new ValidateParamException("团队存在关联比赛,不允许解散队伍");
         }
 
+        // 如果存在报名审核中的赛事，则直接删除
+        this.delApprovalApplyCompetition(dismissBo.getTeamId());
+
         baseMapper.deleteById(dismissBo.getTeamId());
 
 
@@ -340,6 +343,18 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
 
         return true;
+    }
+
+    /**
+     * 删除待审批数据
+     * @param teamId
+     */
+    private void delApprovalApplyCompetition(Long teamId) {
+        bizCompetitionApplyMapper.delete(new LambdaQueryWrapper<BizCompetitionApply>()
+            .eq(BizCompetitionApply::getBizId, teamId)
+            .eq(BizCompetitionApply::getBizType, CompetitionBizTypeEnum.TEAM.getCode())
+            .in(BizCompetitionApply::getApprovalStatus, Arrays.asList(CompetitionApplyApprovalStatusEnum.WAIT.getCode()))
+            .eq(BizCompetitionApply::getDelFlag, DelFlagEnum.NORMAL.getCode()));
     }
 
     /**
@@ -373,7 +388,8 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         if (CollectionUtil.isNotEmpty(bizCompetitionApplyVoList)) {
             List<Long> competitionIdList = bizCompetitionApplyVoList.stream().map(BizCompetitionApplyVo::getCompetitionId).collect(Collectors.toList());
-            long runningCount = competitionInfoRepository.selectCountByIdsAndModelType(competitionIdList, bizType, CompetitionStatusEnum.FINISH.getCode());
+            List<Long> notStatusList = Arrays.asList(CompetitionStatusEnum.CANCELED.getCode(), CompetitionStatusEnum.FINISH.getCode());
+            long runningCount = competitionInfoRepository.selectCountByIdsAndModelType(competitionIdList, bizType, notStatusList);
             if (runningCount > 0) {
                 return false;
             }

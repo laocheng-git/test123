@@ -593,7 +593,23 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
              .setStatusName(CompetitionLogStatusEnum.INVALID.getMsg())
         );
 
+        // 作废成功后，要将赛事从用户收藏列表移除
+        ForkJoinPool.commonPool().execute(()-> {
+            this.removeFavData(bo.getId());
+        });
+
         return true;
+    }
+
+    /**
+     * 作废成功后，要将赛事从用户收藏列表移除
+     * @param id
+     */
+    private void removeFavData(Long id) {
+        bizCompetitionCollectMapper.delete(new LambdaQueryWrapper<BizCompetitionCollect>()
+                                            .eq(BizCompetitionCollect::getBizId,id)
+                                            .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMPETITION.getCode())
+        );
     }
 
     private BizCompetitionInfoVo getCompetitionInfoById(Long id) {

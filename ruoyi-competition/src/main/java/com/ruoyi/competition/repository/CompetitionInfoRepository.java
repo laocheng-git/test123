@@ -58,10 +58,10 @@ public class CompetitionInfoRepository {
         return baseMapper.deleteBatchIds(ids);
     }
 
-    public long selectCountByIdsAndModelType(List<Long> competitionIdList, Long bizType, Long status) {
+    public long selectCountByIdsAndModelType(List<Long> competitionIdList, Long bizType, List<Long> status) {
         return baseMapper.selectCount(new LambdaQueryWrapper<BizCompetitionInfo>()
             .in(BizCompetitionInfo::getId, competitionIdList)
             .eq(BizCompetitionInfo::getModelTypeId, bizType)
-            .ne(BizCompetitionInfo::getStatus, status));
+            .notIn(BizCompetitionInfo::getStatus, status));
     }
 }
