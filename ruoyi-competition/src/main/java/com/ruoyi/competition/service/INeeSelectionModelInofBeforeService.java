@@ -28,6 +28,11 @@ public interface INeeSelectionModelInofBeforeService {
     List<NeeSelectionModelInofBeforeVo> queryPageList(NeeSelectionModelInofBeforeBo bo);
 
     /**
+     * 迭代模型列表(需求创建)
+     */
+    List<NeeSelectionModelInofBeforeVo> iterativeModellist(NeeSelectionModelInofBeforeBo bo);
+
+    /**
      * 查询模型遴选数据(前）列表
      */
     List<NeeSelectionModelInofBeforeVo> queryList(NeeSelectionModelInofBeforeBo bo);
