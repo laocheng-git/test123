@@ -18,6 +18,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="approvalOpinion" column="approval_opinion"/>
         <result property="userName" column="user_name"/>
         <result property="teamName" column="team_name"/>
+        <result property="approvalUserId" column="approval_user_id"/>
     </resultMap>
 
 

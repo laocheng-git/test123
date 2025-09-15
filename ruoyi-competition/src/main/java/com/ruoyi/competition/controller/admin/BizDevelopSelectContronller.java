@@ -12,6 +12,7 @@ import com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.domain.vo.DevelopSelectDetailRespVo;
+import com.ruoyi.competition.domain.vo.NeeDeveloperInfoBeforeVo;
 import com.ruoyi.competition.enums.DevlopClassEnum;
 import com.ruoyi.competition.service.*;
 import com.ruoyi.system.service.ISysDictDataService;
@@ -62,10 +63,14 @@ public class BizDevelopSelectContronller {
      * 人员匹配
      */
     @PostMapping("/matchUser")
-    public R<List<BizSysUserVo>> matchUser(@RequestBody DevelopSelectMatchReqBo reqBo) {
-
+    public R<List<NeeDeveloperInfoBeforeVo>> matchUser(@RequestBody DevelopSelectMatchReqBo reqBo) {
+/*
         List<BizSysUserVo> resultList = userService.selectUserListByCondition(reqBo.getUserName(), reqBo.getSex(), reqBo.getWorkPlace(), reqBo.getDeptName(), reqBo.getLocation(), reqBo.getTechnicalAdvantage(), reqBo.getFieldAdvantage());
-        return R.ok(resultList);
+        return R.ok(resultList);*/
+
+        List<NeeDeveloperInfoBeforeVo> developerInfoBeforeVoList = neeDeveloperInfoBeforeService.selectList(reqBo);
+//        List<NeeDeveloperInfoBeforeVo> developerInfoBeforeVoList = neeDeveloperInfoBeforeService.selectList(reqBo.getUserName(), reqBo.getSex(), reqBo.getWorkPlace(), reqBo.getDeptName(), reqBo.getLocation(), reqBo.getTechnicalAdvantage(), reqBo.getFieldAdvantage());
+        return R.ok(developerInfoBeforeVoList);
     }
 
     /**

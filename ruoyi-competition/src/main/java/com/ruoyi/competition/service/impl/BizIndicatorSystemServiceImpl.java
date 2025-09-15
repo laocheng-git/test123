@@ -243,9 +243,9 @@ public class BizIndicatorSystemServiceImpl implements IBizIndicatorSystemService
        /* if (node.getNodeParent() == null && node.getNodeLevel() != 1) {
             throw new RuntimeException("非根节点必须有父节点");
         }*/
-        if (node.getCalcMethod() == null && node.getNodeLevel() != 1) {
+      /*  if (node.getCalcMethod() == null && node.getNodeLevel() != 1) {
             throw new ValidateParamException("计算方法不能为空");
-        }
+        }*/
         if (node.getNodeLevel() !=1 && (node.getIndicatorWeight() == null || node.getIndicatorWeight() <= 0)) {
             throw new ValidateParamException("指标体系权重不能为空或小于等于0");
         }

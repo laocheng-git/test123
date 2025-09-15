@@ -68,6 +68,15 @@ public class SysUserController extends BaseController {
     }
 
     /**
+     * 获取用户点位信息
+     * @return
+     */
+    @GetMapping("/getLocation")
+    public R<Long> getLocation() {
+        return R.ok(userService.getLocation());
+    }
+
+    /**
      * 导出用户列表
      */
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)

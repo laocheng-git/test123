@@ -58,4 +58,9 @@ public class BizCompetitionTeamApplyVo implements Serializable {
      */
     @ExcelProperty(value = "申请时间")
     private Date applyTime;
+
+    /**
+     * 审核人员ID
+     */
+    private Long approvalUserId;
 }

@@ -236,6 +236,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
                 teamApply.setCreateTime(new Date());
                 teamApply.setDelFlag(DelFlagEnum.NORMAL.getCode());
                 teamApply.setStatus(TeamApplyStatusEnum.WAIT.getCode());
+                teamApply.setApprovalUserId(userId);
                 teamApplyList.add(teamApply);
             }
         }
@@ -300,6 +301,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         addBo.setTeamName(bizCompetitionTeamVo.getTeamName());
         addBo.setApplyTime(new Date());
         addBo.setUserId(LoginHelper.getUserId());
+        addBo.setApprovalUserId(bizCompetitionTeamVo.getLeaderUserId());
         addBo.setCreateBy(LoginHelper.getUsername());
         addBo.setCreateTime(new Date());
         addBo.setStatus(TeamApplyStatusEnum.WAIT.getCode());
@@ -767,6 +769,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             teamApply.setTeamId(teamId);
             teamApply.setTeamName(bizCompetitionTeamVo.getTeamName());
             teamApply.setUserId(aLong);
+            teamApply.setApprovalUserId(aLong);
             teamApply.setUserName(userNameMap.get(aLong));
             teamApply.setCreateBy(LoginHelper.getUsername());
             teamApply.setCreateTime(new Date());

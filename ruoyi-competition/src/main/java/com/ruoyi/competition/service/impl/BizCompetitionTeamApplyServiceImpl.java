@@ -1,7 +1,6 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -27,8 +26,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 参赛队伍申请信息Service业务层处理
@@ -127,7 +128,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
     @Override
     public List<BizCompetitionTeamApplyVo> applyList() {
 
-        List<BizCompetitionTeam> bizCompetitionTeams = bizCompetitionTeamService.queryLeadMeList(LoginHelper.getUserId());
+      /*  List<BizCompetitionTeam> bizCompetitionTeams = bizCompetitionTeamService.queryLeadMeList(LoginHelper.getUserId());
 
         if (CollectionUtil.isEmpty(bizCompetitionTeams)) {
             return Collections.emptyList();
@@ -135,7 +136,14 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
         List<Long> teamIds = bizCompetitionTeams.stream().map(BizCompetitionTeam::getId).collect(Collectors.toList());
 
         return baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamApply>().eq(BizCompetitionTeamApply::getStatus, 0)
-            .in(BizCompetitionTeamApply::getTeamId, teamIds).orderByDesc(BizCompetitionTeamApply::getApplyTime));
+            .in(BizCompetitionTeamApply::getTeamId, teamIds).orderByDesc(BizCompetitionTeamApply::getApplyTime));*/
+
+        List<BizCompetitionTeamApplyVo> bizCompetitionTeamApplyVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamApply>()
+            .eq(BizCompetitionTeamApply::getStatus, 0)
+            .eq(BizCompetitionTeamApply::getApprovalUserId, LoginHelper.getUserId())
+            .orderByDesc(BizCompetitionTeamApply::getApplyTime)
+        );
+        return bizCompetitionTeamApplyVos;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -157,7 +165,8 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new ValidateParamException("队伍不存在");
         }
 
-        if (!bizCompetitionTeamApplyVo.getUserId().equals(LoginHelper.getUserId())) {
+        // 如果
+        if (!bizCompetitionTeamApplyVo.getApprovalUserId().equals(LoginHelper.getUserId())) {
             throw new ValidateParamException("没有审批权限");
         }
 
@@ -217,7 +226,7 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new ValidateParamException("队伍不存在");
         }
 
-        if (!bizCompetitionTeamApplyVo.getUserId().equals(LoginHelper.getUserId())) {
+        if (!bizCompetitionTeamApplyVo.getApprovalUserId().equals(LoginHelper.getUserId())) {
             throw new ValidateParamException("没有审批权限");
         }
 
