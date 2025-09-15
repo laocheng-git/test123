@@ -30,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -134,10 +135,10 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
     @Override
     public Boolean addData(BizIndicatorSystemBo bo) {
         String modelField = bo.getModelField();
-        Long aLong = baseMapper.selectCount(new LambdaQueryWrapper<BizIndicatorSystem>().in(BizIndicatorSystem::getModelField, modelField));
+       /* Long aLong = baseMapper.selectCount(new LambdaQueryWrapper<BizIndicatorSystem>().in(BizIndicatorSystem::getModelField, modelField));
         if (aLong > 0) {
             throw new ValidateParamException("该模型领域已存在指标体系");
-        }
+        }*/
 
         BizIndicatorSystem add = BeanUtil.toBean(bo, BizIndicatorSystem.class);
         BizIndicatorSystemItemAddBo systemItemAddBo = bo.getSystemItemAddBo();
@@ -290,18 +291,31 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
      *
      * @param id
      */
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean apply(Long id) {
-        int update = baseMapper.update(null, new LambdaUpdateWrapper<BizIndicatorSystem>()
-            .set(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode())
-            .eq(BizIndicatorSystem::getId, id)
-            .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.NOT_APPLY.getCode()));
-        if (update < 1) {
-            throw new ValidateParamException("指标体系不存在或应用失败");
+
+        BizIndicatorSystemVo bizIndicatorSystemVo = baseMapper.selectVoById(id);
+        if (bizIndicatorSystemVo == null) {
+            throw new ValidateParamException("指标体系不存在");
+        }
+
+        if (bizIndicatorSystemVo.getStatus() != IndicatorSystemStatusEnum.NOT_APPLY.getCode()) {
+            throw new ValidateParamException("指标体系已应用");
         }
         baseMapper.update(null, new LambdaUpdateWrapper<BizIndicatorSystem>()
             .set(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.NOT_APPLY.getCode())
+            .eq(BizIndicatorSystem::getModelField, bizIndicatorSystemVo.getModelField())
+            .eq(BizIndicatorSystem::getBizType, IndicatorSystemBizTypeEnum.DEVELOPER_SELECT.getCode())
             .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode()));
+
+        int update = baseMapper.update(null, new LambdaUpdateWrapper<BizIndicatorSystem>()
+            .set(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode())
+            .eq(BizIndicatorSystem::getId, id));
+        if (update < 1) {
+            throw new ValidateParamException("指标体系不存在或应用失败");
+        }
+
         return update > 0;
     }
 }

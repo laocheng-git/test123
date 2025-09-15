@@ -63,6 +63,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private final SysUserRepository userRepository;
     private final BizCompetitionResultMapper bizCompetitionResultMapper;
     private final NeeProcedureInfoMapper neeProcedureInfoMapper;
+    private final NeeStateTracingMapper stateTracingMapper;
 
     private static Map<String, String> competitionTypeMap = new HashMap<>();
     private static Map<String, String> publishScopeMap = new HashMap<>();
@@ -261,7 +262,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
         BizCompetitionInfo add = BeanUtil.toBean(bo, BizCompetitionInfo.class);
         validEntityBeforeSave(add);
-        add.setCreateBy(LoginHelper.getUsername());
+        add.setCreateBy(LoginHelper.getNickName());
         add.setApplyUserId(LoginHelper.getUserId());
         add.setCreateTime(new Date());
         add.setDelFlag(DelFlagEnum.NORMAL.getCode());
@@ -332,8 +333,30 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode());
             neeProcedureInfoMapper.update(update, new LambdaUpdateWrapper<NeeProcedureInfo>()
                 .eq(NeeProcedureInfo::getId, needVo.getId()));
+
+            syncStateTracing(needId, null,  NeedStatusEnum.DEVELOPING.getCode());
         }
         return add.getId();
+    }
+
+    /**
+     * 同步状态追踪数据
+     * */
+    public void syncStateTracing(Long demandId , String opinion , Long demandState){
+        try {
+            NeeStateTracing neeStateTracing = new NeeStateTracing();
+            neeStateTracing.setDemandId(demandId)
+                .setUserId(LoginHelper.getUserId())
+                .setDemandState(demandState)
+                .setOperationalBy(LoginHelper.getUsername())
+                .setOperationalDatetime(new Date())
+                .setOperationalOpinion(opinion)
+                .setCreateBy(LoginHelper.getUsername())
+                .setCreateTime(new Date());
+            stateTracingMapper.insert(neeStateTracing);
+        } catch (Exception e) {
+            log.error("同步状态追踪数据异常", e);
+        }
     }
 
     private void checkNeedUse(Long needId) {
@@ -570,7 +593,23 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
              .setStatusName(CompetitionLogStatusEnum.INVALID.getMsg())
         );
 
+        // 作废成功后，要将赛事从用户收藏列表移除
+        ForkJoinPool.commonPool().execute(()-> {
+            this.removeFavData(bo.getId());
+        });
+
         return true;
+    }
+
+    /**
+     * 作废成功后，要将赛事从用户收藏列表移除
+     * @param id
+     */
+    private void removeFavData(Long id) {
+        bizCompetitionCollectMapper.delete(new LambdaQueryWrapper<BizCompetitionCollect>()
+                                            .eq(BizCompetitionCollect::getBizId,id)
+                                            .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMPETITION.getCode())
+        );
     }
 
     private BizCompetitionInfoVo getCompetitionInfoById(Long id) {
@@ -691,8 +730,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                         }
                     }
                 }
-
-
             }
         });
         return TableDataInfo.build(result);
@@ -1417,11 +1454,16 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     @Override
     public List<CompetitionInfoNameVo> getNameList(String competitionName) {
         LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
-            .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+            .in(BizCompetitionInfo::getStatus, Arrays.asList(
+                CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
                 CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
                 CompetitionStatusEnum.REGISTRATION_ENDED.getCode(),
-                CompetitionStatusEnum.RESULT_PUBLISHED.getCode()
+                CompetitionStatusEnum.RESULT_PUBLISHED.getCode(),
+                CompetitionStatusEnum.FINISH.getCode(),
+                CompetitionStatusEnum.CANCELED.getCode(),
+                CompetitionStatusEnum.INVALID.getCode()
                 ))
+            .eq(BizCompetitionInfo::getApplyUserId, LoginHelper.getUserId())
             .like(StringUtils.isNotBlank(competitionName),BizCompetitionInfo::getCompetitionName, competitionName)
             .select(BizCompetitionInfo::getId,BizCompetitionInfo::getCompetitionName);
         List<BizCompetitionInfoVo> bizCompetitionInfoVos = competitionInfoRepository.selectVoList(lqw);

@@ -16,10 +16,7 @@ import com.ruoyi.competition.domain.bo.BizCompetitionTeamApplyBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
-import com.ruoyi.competition.enums.CommonYesOrNoEnum;
-import com.ruoyi.competition.enums.CompetitionApplyApprovalStatusEnum;
-import com.ruoyi.competition.enums.CompetitionRemindModuleEnum;
-import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.event.LogEvent;
 import com.ruoyi.competition.mapper.BizCompetitionTeamApplyMapper;
 import com.ruoyi.competition.service.IBizCompetitionTeamApplyService;
@@ -160,13 +157,17 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new ValidateParamException("队伍不存在");
         }
 
-        if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
-            throw new ValidateParamException("非队长没有审批权限");
+        if (!bizCompetitionTeamApplyVo.getUserId().equals(LoginHelper.getUserId())) {
+            throw new ValidateParamException("没有审批权限");
         }
+
+       /* if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            throw new ValidateParamException("非队长没有审批权限");
+        }*/
 
         BizCompetitionTeamApply bizCompetitionTeamApply = new BizCompetitionTeamApply();
         bizCompetitionTeamApply.setId(bo.getApplyId());
-        bizCompetitionTeamApply.setStatus(CompetitionApplyApprovalStatusEnum.PASS.getCode());
+        bizCompetitionTeamApply.setStatus(TeamApplyStatusEnum.PASS.getCode());
         bizCompetitionTeamApply.setUpdateBy(LoginHelper.getUsername());
         bizCompetitionTeamApply.setUpdateTime(new Date());
         baseMapper.updateById(bizCompetitionTeamApply);
@@ -185,9 +186,16 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
         bizCompetitionTeam.setTeamNum(bizCompetitionTeamVo.getTeamNum() + 1);
         bizCompetitionTeamService.updateById(bizCompetitionTeam);
 
-        String messageContent = "%s同意你加入%s队伍";
-        messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
-        eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId(), LoginHelper.getUsername()));
+        if (bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            String messageContent = "%s同意你加入%s队伍";
+            messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
+            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId(), LoginHelper.getNickName()));
+        } else {
+            String messageContent = "%s已同意加入%s队伍";
+            messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
+            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeam.getLeaderUserId(), LoginHelper.getNickName()));
+        }
+
         return true;
     }
 
@@ -209,9 +217,13 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
             throw new ValidateParamException("队伍不存在");
         }
 
-        if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
-            throw new ValidateParamException("非队长没有审批权限");
+        if (!bizCompetitionTeamApplyVo.getUserId().equals(LoginHelper.getUserId())) {
+            throw new ValidateParamException("没有审批权限");
         }
+
+       /* if (!bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            throw new ValidateParamException("非队长没有审批权限");
+        }*/
 
         BizCompetitionTeamApply bizCompetitionTeamApply = new BizCompetitionTeamApply();
         bizCompetitionTeamApply.setId(bo.getApplyId());
@@ -220,11 +232,16 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
         bizCompetitionTeamApply.setUpdateTime(new Date());
         int result = baseMapper.updateById(bizCompetitionTeamApply);
 
-        String messageContent = "%s拒绝你加入%s队伍";
-        messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
-        eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(),
-            "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId(), LoginHelper.getUsername()));
-
+        if (bizCompetitionTeamVo.getLeaderUserId().equals(LoginHelper.getUserId())) {
+            String messageContent = "%s拒绝你加入%s队伍";
+            messageContent = String.format(messageContent, LoginHelper.getUsername(), bizCompetitionTeamVo.getTeamName());
+            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(),
+                "申请加入队伍结果通知", messageContent, bizCompetitionTeamApplyVo.getUserId(), LoginHelper.getUsername()));
+        } else {
+            String messageContent = "%s已拒绝加入%s队伍";
+            messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
+            eventPublisher.publishEvent(new LogEvent(this,CompetitionRemindModuleEnum.PERSONAL_TEAM_INFO.getCode(), "申请加入队伍结果通知", messageContent, bizCompetitionTeamVo.getLeaderUserId(), LoginHelper.getNickName()));
+        }
         return result > 0;
     }
 }

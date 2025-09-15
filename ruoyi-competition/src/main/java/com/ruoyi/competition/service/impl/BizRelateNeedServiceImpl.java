@@ -2,6 +2,7 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.competition.domain.BizCompetitionInfo;
 import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.domain.vo.BizCompetitionInfoVo;
@@ -39,6 +40,7 @@ public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
     public List<BizRelateNeedVo> getNameList() {
         List<NeeProcedureInfoVo> neeProcedureInfoVos = neeProcedureInfoMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
             .eq(NeeProcedureInfo::getDemandType, DemandTypeEnum.SS.getName())
+            .eq(NeeProcedureInfo::getUserId, LoginHelper.getUserId())
             .in(NeeProcedureInfo::getDemandCheckState, Arrays.asList(NeedStatusEnum.DEVELOPING.getCode() + "", NeedStatusEnum.WAIT_ISSUE.getCode() + ""))
             .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName));
         if (CollectionUtil.isEmpty(neeProcedureInfoVos)) {

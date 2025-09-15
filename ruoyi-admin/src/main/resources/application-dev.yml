@@ -19,7 +19,7 @@ spring:
           type: ${spring.datasource.type}
 #          type: com.alibaba.druid.pool.DruidDataSource
           driverClassName: dm.jdbc.driver.DmDriver
-          url: jdbc:dm://172.16.7.250:5236?schema=13x-model-zt&useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+          url: jdbc:dm://192.168.1.203:30236?schema=13x-model-zt&useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
 #          url: jdbc:dm://localhost:5236?schema=13x-model-zt&useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
           username: SYSDBA
           password: SYSDBA001

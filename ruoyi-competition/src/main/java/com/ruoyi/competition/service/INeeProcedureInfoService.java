@@ -2,6 +2,7 @@ package com.ruoyi.competition.service;
 
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
 import com.ruoyi.competition.domain.vo.NeeDemandStatisticsVo;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
@@ -96,4 +97,6 @@ public interface INeeProcedureInfoService {
      * 需求统计
      */
     NeeDemandStatisticsVo DemandStatistics(NeeProcedureInfoBo bo);
+
+    List<NeeProcedureInfo> queryRelationFinishNeeInfoList(Long userId);
 }

@@ -7,13 +7,13 @@ import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
+import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.domain.vo.DevelopSelectDetailRespVo;
 import com.ruoyi.competition.enums.DevlopClassEnum;
-import com.ruoyi.competition.service.IBizIndicatorSystemItemService;
-import com.ruoyi.competition.service.IBizIndicatorSystemService;
+import com.ruoyi.competition.service.*;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +44,9 @@ public class BizDevelopSelectContronller {
     private final IBizIndicatorSystemService bizIndicatorSystemService;
     private final IBizIndicatorSystemItemService bizIndicatorSystemItemService;
     private final ISysDictDataService dictDataService;
+    private final INeeProcedureInfoService procedureInfoService;
+    private final INeeDemandDeveloperInfoService neeDemandDeveloperInfoService;
+    private final INeeDeveloperInfoBeforeService neeDeveloperInfoBeforeService;
 
     private static Map<String, String> belongFieldMap = new HashMap<>();
 
@@ -129,15 +132,6 @@ public class BizDevelopSelectContronller {
     }
 
     private List<DevelopSelectDetailRespVo.Level2NodeVO> convertToLevel2(List<BizIndicatorSystemItemVo> list, BizSysUserVo userByAccount, int technicalSize) {
-       /* return list.stream().map(item -> {
-            DevelopSelectDetailRespVo.Level2NodeVO nodeVO = new DevelopSelectDetailRespVo.Level2NodeVO();
-            nodeVO.setLevel2Node(item.getId());
-            nodeVO.setLevel2NodeName(item.getNodeName());
-            nodeVO.setIndicatorClassId(item.getIndicatorClass());
-            nodeVO.setIndicatorWeight(item.getIndicatorWeight());
-            nodeVO.setIndicatorClassName(belongFieldMap.get(item.getIndicatorClass()+""));
-            return nodeVO;
-        }).collect(Collectors.toList());*/
         List<DevelopSelectDetailRespVo.Level2NodeVO> resultList = new ArrayList<>();
         for (BizIndicatorSystemItemVo item : list) {
             DevelopSelectDetailRespVo.Level2NodeVO nodeVO = new DevelopSelectDetailRespVo.Level2NodeVO();
@@ -156,7 +150,8 @@ public class BizDevelopSelectContronller {
                 int advantageLen = fieldAdvantage.split(",").length;
                 nodeVO.setScore(item.getIndicatorWeight() * advantageLen / technicalSize);
             } else if (DevlopClassEnum.DEVELOPMENT_EFFICIENCY.getMsg().equals(nodeName)) {
-
+                // 如果是赛事相关的查询赛事 ， 如果是新研、迭代看开发数据
+                List<NeeProcedureInfo> neeProcedureInfoList = procedureInfoService.queryRelationFinishNeeInfoList(userByAccount.getUserId());
             } else {
                 nodeVO.setScore(item.getIndicatorWeight());
             }

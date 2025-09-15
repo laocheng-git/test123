@@ -1,10 +1,10 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.NeeDemandDeveloperInfo;
-import com.ruoyi.competition.domain.vo.NeeDemandDeveloperInfoVo;
-import com.ruoyi.competition.domain.bo.NeeDemandDeveloperInfoBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.NeeProcedureInfo;
+import com.ruoyi.competition.domain.bo.NeeDemandDeveloperInfoBo;
+import com.ruoyi.competition.domain.vo.NeeDemandDeveloperInfoVo;
 
 import java.util.Collection;
 import java.util.List;

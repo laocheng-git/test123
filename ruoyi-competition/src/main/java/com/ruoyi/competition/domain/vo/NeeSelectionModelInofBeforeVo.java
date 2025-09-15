@@ -94,4 +94,14 @@ public class NeeSelectionModelInofBeforeVo implements Serializable {
     @ExcelProperty(value = "所属领域")
     private String belongingField;
 
+
+
+    /**
+     * 任务场景
+     */
+    private Long taskScene;
+    /**
+     * 任务方向
+     */
+    private Long taskDirection;
 }

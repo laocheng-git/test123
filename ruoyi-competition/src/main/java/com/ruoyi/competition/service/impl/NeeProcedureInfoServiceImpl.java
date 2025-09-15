@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -705,13 +706,15 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     private void validEntityBeforeSave(NeeProcedureInfo entity){
         //校验需求文件类型
-        SysOssVo sysOssVo = sysOssService.getById(entity.getDemandFileId());
-        if (sysOssVo == null) {
-            throw new RuntimeException("文件信息不存在");
-        }
-        String fileType = DemandFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
-        if (fileType == null) {
-            throw new RuntimeException("文件类型不符合要求");
+        if (entity.getDemandFileId()!=null) {
+            SysOssVo sysOssVo = sysOssService.getById(entity.getDemandFileId());
+            if (sysOssVo == null) {
+                throw new RuntimeException("文件信息不存在");
+            }
+            String fileType = DemandFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
+            if (fileType == null) {
+                throw new RuntimeException("文件类型不符合要求");
+            }
         }
     }
 
@@ -792,6 +795,21 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             neeDemandStatisticsVo.setDemandStateList(neeDemandStateList);
         }
         return neeDemandStatisticsVo;
+    }
+
+    @Override
+    public List<NeeProcedureInfo> queryRelationFinishNeeInfoList(Long userId) {
+        List<Long> totalNeedIdList = new ArrayList<>();
+        List<NeeDemandDeveloperInfoVo> neeDemandDeveloperInfoVos = neeDemandDeveloperInfoMapper.selectVoList(new LambdaQueryWrapper<NeeDemandDeveloperInfo>().eq(NeeDemandDeveloperInfo::getDevelopId, userId));
+        if (CollectionUtil.isNotEmpty(neeDemandDeveloperInfoVos)) {
+            List<Long> needIdList = neeDemandDeveloperInfoVos.stream().map(item -> item.getDemandId()).collect(Collectors.toList());
+            baseMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>().eq(NeeProcedureInfo::getDemandCheckState, NeedStatusEnum.COMPLETED.getCode())
+                .in(NeeProcedureInfo::getId, needIdList));
+        }
+
+
+
+        return null;
     }
 
     /**

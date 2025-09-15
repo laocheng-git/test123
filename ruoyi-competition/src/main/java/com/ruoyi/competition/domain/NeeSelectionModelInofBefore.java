@@ -1,19 +1,13 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.*;
-import com.ruoyi.common.core.validate.AddGroup;
-import com.ruoyi.common.core.validate.EditGroup;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
-import java.util.Date;
-import java.math.BigDecimal;
 
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.core.domain.BaseEntity;
-
-import javax.validation.constraints.NotNull;
 
 /**
  * 模型遴选数据(前）对象 nee_selection_model_inof_before
@@ -83,5 +77,16 @@ public class NeeSelectionModelInofBefore extends BaseEntity {
      * 所属领域  H、L、K、HJJ
      */
     private String belongingField;
+
+
+
+    /**
+     * 任务场景
+     */
+    private Long taskScene;
+    /**
+     * 任务方向
+     */
+    private Long taskDirection;
 
 }

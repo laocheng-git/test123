@@ -31,6 +31,7 @@ public class UserOnlineDTO implements Serializable {
      * 用户名称
      */
     private String userName;
+    private String nickName;
 
     /**
      * 登录IP地址
