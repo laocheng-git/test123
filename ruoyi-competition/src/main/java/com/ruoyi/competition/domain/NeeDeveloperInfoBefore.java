@@ -1,13 +1,13 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
-import java.util.Date;
-import java.math.BigDecimal;
 
-import com.ruoyi.common.core.domain.BaseEntity;
+import java.util.Date;
 
 /**
  * 需求开发者信息(前)对象 nee_developer_info_before
@@ -56,6 +56,7 @@ public class NeeDeveloperInfoBefore extends BaseEntity {
      * 性别
      */
     private String developSex;
+    private Long sex;
     /**
      * 技能专长
      */
@@ -73,4 +74,8 @@ public class NeeDeveloperInfoBefore extends BaseEntity {
      */
     private Long demandId;
 
+    /**
+     * 出生日期
+     */
+    private Date birthDate;
 }

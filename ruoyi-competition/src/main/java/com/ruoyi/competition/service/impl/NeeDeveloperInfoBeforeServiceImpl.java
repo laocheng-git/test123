@@ -7,6 +7,8 @@ import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo;
+import com.ruoyi.competition.mapper.RDeptPersonMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.NeeDeveloperInfoBeforeBo;
@@ -30,6 +32,7 @@ import java.util.Collection;
 public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBeforeService {
 
     private final NeeDeveloperInfoBeforeMapper baseMapper;
+    private final RDeptPersonMapper rDeptPersonMapper;
 
     /**
      * 查询需求开发者信息(前)
@@ -115,5 +118,28 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+ /*   @Override
+    public List<NeeDeveloperInfoBeforeVo> selectList(String userName, Long sex, String workPlace, String deptName, Long location, String technicalAdvantage, String fieldAdvantage) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<NeeDeveloperInfoBefore>()
+                .eq(StringUtils.isNotBlank(technicalAdvantage), NeeDeveloperInfoBefore::getSkillExpertise, technicalAdvantage)
+                .eq(StringUtils.isNotBlank(fieldAdvantage), NeeDeveloperInfoBefore::getDomainExpertise, fieldAdvantage)
+                .like(StringUtils.isNotBlank(userName), NeeDeveloperInfoBefore::getDevelopName, userName)
+                .eq(sex!=null, NeeDeveloperInfoBefore::getSex, sex)
+
+        );
+    }*/
+
+    @Override
+    public List<NeeDeveloperInfoBeforeVo> selectList(DevelopSelectMatchReqBo reqBo) {
+        /*return baseMapper.selectVoList(new LambdaQueryWrapper<NeeDeveloperInfoBefore>()
+            .eq(StringUtils.isNotBlank(technicalAdvantage), NeeDeveloperInfoBefore::getSkillExpertise, technicalAdvantage)
+            .eq(StringUtils.isNotBlank(fieldAdvantage), NeeDeveloperInfoBefore::getDomainExpertise, fieldAdvantage)
+            .like(StringUtils.isNotBlank(userName), NeeDeveloperInfoBefore::getDevelopName, userName)
+            .eq(sex!=null, NeeDeveloperInfoBefore::getSex, sex)
+
+        );*/
+        return baseMapper.selectListByParam(reqBo);
     }
 }

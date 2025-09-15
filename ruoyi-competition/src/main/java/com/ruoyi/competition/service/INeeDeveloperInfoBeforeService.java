@@ -1,10 +1,10 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.NeeDeveloperInfoBefore;
-import com.ruoyi.competition.domain.vo.NeeDeveloperInfoBeforeVo;
-import com.ruoyi.competition.domain.bo.NeeDeveloperInfoBeforeBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo;
+import com.ruoyi.competition.domain.bo.NeeDeveloperInfoBeforeBo;
+import com.ruoyi.competition.domain.vo.NeeDeveloperInfoBeforeVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +46,7 @@ public interface INeeDeveloperInfoBeforeService {
      * 校验并批量删除需求开发者信息(前)信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<NeeDeveloperInfoBeforeVo> selectList(DevelopSelectMatchReqBo reqBo);
+//    List<NeeDeveloperInfoBeforeVo> selectList(String userName, Long sex, String workPlace, String deptName, Long location, String technicalAdvantage, String fieldAdvantage);
 }

@@ -17,11 +17,41 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
         <result property="developSex" column="develop_sex"/>
+        <result property="sex" column="sex"/>
         <result property="skillExpertise" column="skill_expertise"/>
         <result property="domainExpertise" column="domain_expertise"/>
         <result property="developId" column="develop_id"/>
         <result property="demandId" column="demand_id"/>
+        <result property="birthDate" column="birth_date"/>
     </resultMap>
+
+    <select id="selectListByParam" resultType="com.ruoyi.competition.domain.vo.NeeDeveloperInfoBeforeVo" parameterType="com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo">
+
+        select id, develop_name, develop_unit, develop_department, skill_expertise, domain_expertise, birth_date, sex, develop_sex
+        from nee_developer_info_before
+        <where>
+            <if test="userName != null and userName != ''">
+                and develop_name like concat('%', #{userName}, '%')
+            </if>
+            <if test="sex != null">
+                and sex = #{sex}
+            </if>
+            and id in (
+                select person_id from R_DEPT_PERSON where dept_id in (
+                    select a.id from BIZ_DEPT a , BIZ_WORK_UNIT b where a.unit_id = b.id
+                    <if test="location!=null and location!=''">
+                        and b.location=#{location}
+                    </if>
+                    <if test="unitId!=null and unitId!=''">
+                        and b.id=#{unitId}
+                    </if>
+                    <if test="deptId!=null and deptId!=''">
+                        and a.id=#{deptId}
+                    </if>
+                )
+            )
+        </where>
+    </select>
 
 
 </mapper>
