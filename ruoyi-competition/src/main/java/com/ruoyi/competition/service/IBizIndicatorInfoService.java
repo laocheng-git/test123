@@ -5,6 +5,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.BizIndicatorInfoBo;
 import com.ruoyi.competition.domain.bo.IndicatorInfoReqBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorInfoVo;
+import com.ruoyi.competition.domain.vo.IndicatorInfoTreeVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -48,4 +49,6 @@ public interface IBizIndicatorInfoService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<BizIndicatorInfoVo> queryBizList(IndicatorInfoReqBo bo);
+
+    IndicatorInfoTreeVo queryTree(Long bizType);
 }

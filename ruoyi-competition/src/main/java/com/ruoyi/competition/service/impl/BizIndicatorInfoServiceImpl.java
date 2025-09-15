@@ -1,24 +1,23 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.domain.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.ruoyi.competition.domain.bo.IndicatorInfoReqBo;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.bo.BizIndicatorInfoBo;
-import com.ruoyi.competition.domain.vo.BizIndicatorInfoVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizIndicatorInfo;
+import com.ruoyi.competition.domain.bo.BizIndicatorInfoBo;
+import com.ruoyi.competition.domain.bo.IndicatorInfoReqBo;
+import com.ruoyi.competition.domain.vo.BizIndicatorInfoVo;
+import com.ruoyi.competition.domain.vo.IndicatorInfoTreeVo;
 import com.ruoyi.competition.mapper.BizIndicatorInfoMapper;
 import com.ruoyi.competition.service.IBizIndicatorInfoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 
 /**
  * 指标信息Service业务层处理
@@ -119,5 +118,50 @@ public class BizIndicatorInfoServiceImpl implements IBizIndicatorInfoService {
             .eq(bo.getNodeParent()!=null, BizIndicatorInfo::getNodeParent, bo.getNodeParent())
             .like(StringUtils.isNotBlank(bo.getNodeName()), BizIndicatorInfo::getNodeName, bo.getNodeName())
         );
+    }
+
+    /**
+     * 构建树形结构
+     * @param bizType
+     * @return
+     */
+    @Override
+    public IndicatorInfoTreeVo queryTree(Long bizType) {
+
+        List<BizIndicatorInfoVo> list = baseMapper.selectVoList(new LambdaQueryWrapper<BizIndicatorInfo>().eq(BizIndicatorInfo::getBizType, bizType));
+
+        BizIndicatorInfoVo bizIndicatorInfoVo = list.stream().filter(item -> item.getNodeLevel().equals(1L)).findFirst().orElse(null);
+        // 构建树形结构
+        IndicatorInfoTreeVo root = new IndicatorInfoTreeVo();
+        root.setId(bizIndicatorInfoVo.getId());
+        root.setNodeName(bizIndicatorInfoVo.getNodeName());
+
+        // 递归构建树
+        buildTree(root, list, bizIndicatorInfoVo.getId());
+
+        return root;
+    }
+
+    /**
+     * 递归构建树形结构
+     * @param parent 父节点
+     * @param allNodes 所有节点列表
+     * @param parentId 父节点ID
+     */
+    private void buildTree(IndicatorInfoTreeVo parent, List<BizIndicatorInfoVo> allNodes, Long parentId) {
+        List<IndicatorInfoTreeVo> children = new ArrayList<>();
+
+        for (BizIndicatorInfoVo node : allNodes) {
+            if (Objects.equals(node.getNodeParent(), parentId)) {
+                IndicatorInfoTreeVo child = new IndicatorInfoTreeVo();
+                BeanUtil.copyProperties(node, child);
+                buildTree(child, allNodes, node.getId());
+                children.add(child);
+            }
+        }
+
+        if (!children.isEmpty()) {
+            parent.setChildren(children);
+        }
     }
 }

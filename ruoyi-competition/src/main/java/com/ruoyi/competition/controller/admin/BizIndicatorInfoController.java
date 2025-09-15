@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.competition.domain.bo.BizIndicatorInfoBo;
 import com.ruoyi.competition.domain.bo.IndicatorInfoReqBo;
 import com.ruoyi.competition.domain.vo.BizIndicatorInfoVo;
+import com.ruoyi.competition.domain.vo.IndicatorInfoTreeVo;
 import com.ruoyi.competition.service.IBizIndicatorInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -25,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 指标信息
+ * 后台管理——————————指标信息
  *
  * @author ruoyi
  * @date 2025-09-15
@@ -55,6 +56,16 @@ public class BizIndicatorInfoController extends BaseController {
     public R<List<BizIndicatorInfoVo>> queryList(@RequestBody IndicatorInfoReqBo bo) {
         List<BizIndicatorInfoVo> list = iBizIndicatorInfoService.queryBizList(bo);
         return R.ok(list);
+    }
+
+    /**
+     * 获取树形结构
+     * @return
+     */
+    @GetMapping("/queryTree")
+    public R<IndicatorInfoTreeVo> queryTree(@RequestParam Long bizType) {
+        IndicatorInfoTreeVo treeVo = iBizIndicatorInfoService.queryTree(bizType);
+        return R.ok(treeVo);
     }
 
     /**
