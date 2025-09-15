@@ -2,10 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.annotation.ExcelDictFormat;
-import com.ruoyi.common.convert.ExcelDictConvert;
 import lombok.Data;
-import java.util.Date;
 
 import java.io.Serializable;
 
@@ -51,5 +48,8 @@ public class BizIndicatorInfoVo implements Serializable {
     @ExcelProperty(value = "父节点")
     private Long nodeParent;
 
-
+    /**
+     * 备注
+     */
+    private String remark;
 }

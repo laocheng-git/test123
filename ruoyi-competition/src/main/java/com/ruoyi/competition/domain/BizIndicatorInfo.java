@@ -1,13 +1,11 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
-import java.util.Date;
-import java.math.BigDecimal;
-
-import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 指标信息对象 biz_indicator_info
@@ -48,5 +46,10 @@ public class BizIndicatorInfo extends BaseEntity {
      */
     @TableLogic
     private Long delFlag;
+
+    /**
+     * 备注
+     */
+    private String remark;
 
 }

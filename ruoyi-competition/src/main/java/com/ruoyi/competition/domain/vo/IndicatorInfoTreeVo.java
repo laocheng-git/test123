@@ -12,6 +12,10 @@ public class IndicatorInfoTreeVo {
     private Long nodeLevel;
     private String nodeName;
     private Long nodeParent;
+    /**
+     * 备注
+     */
+    private String remark;
 
     public List<IndicatorInfoTreeVo> children;
 }

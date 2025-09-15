@@ -66,7 +66,7 @@ public class BizIndicatorSystemItemAddBo extends BaseEntity {
     /**
      * 计算方法
      */
-    @NotNull(message = "计算方法不能为空", groups = { AddGroup.class, EditGroup.class })
+//    @NotNull(message = "计算方法不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long calcMethod;
 
     /**
