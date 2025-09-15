@@ -1,10 +1,9 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizDept;
-import com.ruoyi.competition.domain.vo.BizDeptVo;
-import com.ruoyi.competition.domain.bo.BizDeptBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.BizDeptBo;
+import com.ruoyi.competition.domain.vo.BizDeptVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +45,6 @@ public interface IBizDeptService {
      * 校验并批量删除部门信息信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<BizDeptVo> queryByUnit(Long unitId);
 }

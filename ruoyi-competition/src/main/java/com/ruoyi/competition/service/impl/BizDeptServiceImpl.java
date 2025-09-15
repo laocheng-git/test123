@@ -108,4 +108,10 @@ public class BizDeptServiceImpl implements IBizDeptService {
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public List<BizDeptVo> queryByUnit(Long unitId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizDept>()
+            .eq(unitId!=null,BizDept::getUnitId, unitId));
+    }
 }

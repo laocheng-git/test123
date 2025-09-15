@@ -107,4 +107,10 @@ public class BizWorkUnitServiceImpl implements IBizWorkUnitService {
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public List<BizWorkUnitVo> queryByLocation(Long locationVal) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizWorkUnit>()
+            .eq(locationVal!=null,BizWorkUnit::getLocation, locationVal));
+    }
 }

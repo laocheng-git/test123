@@ -45,6 +45,15 @@ public class BizWorkUnitController extends BaseController {
         return iBizWorkUnitService.queryPageList(bo, pageQuery);
     }
 
+
+    /**
+     * 根据点位查询单位-联动效果
+     */
+    @GetMapping("/queryByLocation")
+    public R<List<BizWorkUnitVo>> queryByLocation(@RequestParam(required = false) Long locationVal) {
+        return R.ok(iBizWorkUnitService.queryByLocation(locationVal));
+    }
+
     /**
      * 导出单位信息列表
      */

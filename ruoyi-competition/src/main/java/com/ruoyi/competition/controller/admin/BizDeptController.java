@@ -16,6 +16,7 @@ import com.ruoyi.competition.service.IBizDeptService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -42,6 +43,14 @@ public class BizDeptController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<BizDeptVo> list(BizDeptBo bo, PageQuery pageQuery) {
         return iBizDeptService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 根据单位查询部门——> 部门
+     */
+    @GetMapping("/queryByUnit")
+    public R<List<BizDeptVo>> queryByUnit(@RequestParam(required = false) Long unitId) {
+        return R.ok(iBizDeptService.queryByUnit(unitId));
     }
 
     /**
