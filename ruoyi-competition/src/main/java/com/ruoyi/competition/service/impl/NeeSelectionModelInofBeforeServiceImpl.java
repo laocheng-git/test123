@@ -57,7 +57,7 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
             .eq(StringUtils.isNotBlank(bo.getBelongingField()), NeeSelectionModelInofBefore::getBelongingField, bo.getBelongingField())//所属领域
         );
         if(result.isEmpty()){
-            throw new RuntimeException("为查询到相关的模型数据.");
+            throw new RuntimeException("未查询到相关的模型数据。");
         }
         //获取指标体系数据
         ModIndicatorSystemInfo modIndicatorSystemInfo = modIndicatorSystemInfoMapper.selectOne(new LambdaQueryWrapper<ModIndicatorSystemInfo>()
@@ -78,7 +78,6 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
         int topKey = result.size();
         List<List<MilvusModelSelectionOptrateVo>> indicatorList = new ArrayList<>();
         modIndicatorInfoVoList.forEach(item -> {
-//        for(ModIndicatorInfoVo item: modIndicatorInfoVoList){
             String keyWords = "";
             String indicatorName = item.getIndicatorName();
             switch (indicatorName) {
@@ -139,6 +138,19 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
             }
         }
         return result;
+    }
+
+    /**
+     * 迭代模型列表(需求创建)
+     */
+    @Override
+    public List<NeeSelectionModelInofBeforeVo> iterativeModellist(NeeSelectionModelInofBeforeBo bo) {
+        LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = buildQueryWrapper(bo);
+        List<NeeSelectionModelInofBeforeVo> voList = baseMapper.selectVoList(lqw);
+        if(voList.isEmpty()){
+            throw new RuntimeException("未查询到模型相关的数据。");
+        }
+        return voList;
     }
 
     /**
