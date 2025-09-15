@@ -305,7 +305,6 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
         }
         baseMapper.update(null, new LambdaUpdateWrapper<BizIndicatorSystem>()
             .set(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.NOT_APPLY.getCode())
-            .eq(BizIndicatorSystem::getModelField, bizIndicatorSystemVo.getModelField())
             .eq(BizIndicatorSystem::getBizType, IndicatorSystemBizTypeEnum.DEVELOPER_SELECT.getCode())
             .eq(BizIndicatorSystem::getStatus, IndicatorSystemStatusEnum.APPLYING.getCode()));
 
