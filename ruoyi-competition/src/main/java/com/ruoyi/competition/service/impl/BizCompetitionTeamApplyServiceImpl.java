@@ -140,7 +140,9 @@ public class BizCompetitionTeamApplyServiceImpl implements IBizCompetitionTeamAp
 
         List<BizCompetitionTeamApplyVo> bizCompetitionTeamApplyVos = baseMapper.selectVoList(new LambdaQueryWrapper<BizCompetitionTeamApply>()
             .eq(BizCompetitionTeamApply::getStatus, 0)
-            .eq(BizCompetitionTeamApply::getApprovalUserId, LoginHelper.getUserId()));
+            .eq(BizCompetitionTeamApply::getApprovalUserId, LoginHelper.getUserId())
+            .orderByDesc(BizCompetitionTeamApply::getApplyTime)
+        );
         return bizCompetitionTeamApplyVos;
     }
 
