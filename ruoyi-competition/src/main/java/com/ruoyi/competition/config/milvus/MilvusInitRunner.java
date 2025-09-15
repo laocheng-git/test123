@@ -13,25 +13,33 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class MilvusInitRunner implements ApplicationRunner {
 
-    private final MilvusClient milvusClient;
+    private final MilvusDemandClient milvusDemandClient;
+
+    private final MilvusModelSelectionClient milvusModelSelectionClient;
     @Override
     public void run(ApplicationArguments args) throws Exception {
         log.info("Milvus init start...");
-        Boolean exitCollection = milvusClient.isExitCollection();
-        log.info("Milvus check collection [FAQ] exits Result: " + exitCollection);
+        /*需求*/
+        Boolean exitCollection = milvusDemandClient.isExitCollection();
+        log.info("Milvus check demand collection [FAQ] exits Result: " + exitCollection);
         if (!exitCollection) {
-            log.info("Milvus create collection [FAQ] start...");
-            R<RpcStatus> createResult = milvusClient.createCollection();
-            log.info("Milvus create collection [FAQ] result: {}", createResult);
-
-            log.info("Milvus create index start...");
-            R<RpcStatus> index = milvusClient.createIndex();
-            log.info("Milvus create index result: {}", index);
-
-            log.info("Milvus load collection start...");
-            R<RpcStatus> loadResult = milvusClient.loadCollection();
-            log.info("Milvus load collection result: {}", loadResult);
-
+            R<RpcStatus> createResult = milvusDemandClient.createCollection();
+            log.info("Milvus create demand collection [FAQ] result: {}", createResult);
+            R<RpcStatus> index = milvusDemandClient.createIndex();
+            log.info("Milvus create demand index result: {}", index);
+            R<RpcStatus> loadResult = milvusDemandClient.loadCollection();
+            log.info("Milvus load demand collection result: {}", loadResult);
+        }
+        /*模型遴选*/
+        Boolean modelExitCollection = milvusModelSelectionClient.isExitCollection();
+        log.info("Milvus check modelSelection collection [FAQ] exits Result: " + modelExitCollection);
+        if(!modelExitCollection){
+            R<RpcStatus> createModelSelectionResult = milvusModelSelectionClient.createCollection();
+            log.info("Milvus create modelSelection collection [FAQ] result: {}", createModelSelectionResult);
+            R<RpcStatus> modelSelectionIndex = milvusModelSelectionClient.createIndex();
+            log.info("Milvus create modelSelection index result: {}", modelSelectionIndex);
+            R<RpcStatus> modelSelectionLoadResult = milvusModelSelectionClient.loadCollection();
+            log.info("Milvus load modelSelection collection result: {}", modelSelectionLoadResult);
         }
         log.info("Milvus init end...");
     }

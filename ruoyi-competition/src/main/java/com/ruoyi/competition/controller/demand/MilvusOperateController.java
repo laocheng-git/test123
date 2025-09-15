@@ -1,14 +1,15 @@
 package com.ruoyi.competition.controller.demand;
 
 import com.ruoyi.common.core.controller.BaseController;
-import com.ruoyi.competition.config.milvus.MilvusClient;
+import com.ruoyi.competition.config.milvus.MilvusDemandClient;
+import com.ruoyi.competition.config.milvus.MilvusModelSelectionClient;
+import com.ruoyi.competition.domain.MilvusModelSelectionOptrate;
 import com.ruoyi.competition.domain.MilvusOptrate;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.competition.domain.vo.MilvusOptrateVo;
 import io.milvus.response.QueryResultsWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,11 +29,18 @@ import java.util.List;
 @RequestMapping("/vectorsDB")
 public class MilvusOperateController extends BaseController {
 
-    private final MilvusClient milvusClient;
+    private final MilvusDemandClient milvusClient;
+    private final MilvusModelSelectionClient modelSelectionMilvusClient;
 
     @GetMapping("/insertRecord")
     public R<MilvusOptrate> insertRecord(MilvusOptrate mo) {
         milvusClient.insertMilvus(mo);
+        return R.ok();
+    }
+
+    @GetMapping("/insertModelRecord")
+    public R<MilvusOptrate> insertRecord(MilvusModelSelectionOptrate mo) {
+        modelSelectionMilvusClient.insertMilvus(mo);
         return R.ok();
     }
 

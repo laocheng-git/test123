@@ -37,16 +37,21 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * 需求向量操作管理
+ * @author czz
+ * */
 @Slf4j
 @RequiredArgsConstructor
 @Component
-public class MilvusClient {
-    @Value("${milvus.collectionName}")
+public class MilvusDemandClient {
+    @Value("${milvus.collectionDemandName}")
     private String COLLECTION_NAME;
     @Value("${milvus.vectorDIM}")
     private int VECTOR_DIM;//向量维度
     @Value("${milvus.vectorField}")
     private String VECTOR_FIELD;
+
     private final MilvusServiceClient client;
     private final OllamaEmbedder ollamaEmbedder;
 
@@ -75,7 +80,7 @@ public class MilvusClient {
             .build();
 
         //向量字段
-        FieldType title_vector = FieldType.newBuilder()
+        FieldType vector = FieldType.newBuilder()
             .withName(VECTOR_FIELD)
             .withDataType(DataType.FloatVector)
             .withDimension(VECTOR_DIM)
@@ -87,7 +92,7 @@ public class MilvusClient {
             .addFieldType(id)
             .addFieldType(type_id)
             .addFieldType(title)
-            .addFieldType(title_vector)
+            .addFieldType(vector)
             .build();
 
         R<RpcStatus> response = client.createCollection(param);

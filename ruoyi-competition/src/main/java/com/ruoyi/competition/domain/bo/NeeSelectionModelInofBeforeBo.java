@@ -92,6 +92,20 @@ public class NeeSelectionModelInofBeforeBo extends BaseEntity {
     @NotNull(message = "所属领域", groups = { AddGroup.class, EditGroup.class })
     private String belongingField;
 
+    /**
+     * 需求名称
+     */
+    private String demandName;
+
+    /**
+     * 关键词
+     */
+    private String demandKeyWords;
+
+    /**
+     * 需求描述文本
+     */
+    private String demandDescribeText;
 
     /**
      * 任务场景
