@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Component
 public class MilvusDemandClient {
-    @Value("${milvus.collectionName}")
+    @Value("${milvus.collectionDemandName}")
     private String COLLECTION_NAME;
     @Value("${milvus.vectorDIM}")
     private int VECTOR_DIM;//向量维度
