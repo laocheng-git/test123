@@ -13,10 +13,7 @@ import com.ruoyi.competition.domain.vo.BizIndicatorSystemItemVo;
 import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.domain.vo.DevelopSelectDetailRespVo;
 import com.ruoyi.competition.enums.DevlopClassEnum;
-import com.ruoyi.competition.service.IBizIndicatorSystemItemService;
-import com.ruoyi.competition.service.IBizIndicatorSystemService;
-import com.ruoyi.competition.service.INeeDemandDeveloperInfoService;
-import com.ruoyi.competition.service.INeeProcedureInfoService;
+import com.ruoyi.competition.service.*;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +46,7 @@ public class BizDevelopSelectContronller {
     private final ISysDictDataService dictDataService;
     private final INeeProcedureInfoService procedureInfoService;
     private final INeeDemandDeveloperInfoService neeDemandDeveloperInfoService;
+    private final INeeDeveloperInfoBeforeService neeDeveloperInfoBeforeService;
 
     private static Map<String, String> belongFieldMap = new HashMap<>();
 
