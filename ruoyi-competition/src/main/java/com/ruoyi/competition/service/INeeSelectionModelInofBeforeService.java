@@ -25,7 +25,7 @@ public interface INeeSelectionModelInofBeforeService {
     /**
      * 查询模型遴选数据(前）列表
      */
-    TableDataInfo<NeeSelectionModelInofBeforeVo> queryPageList(NeeSelectionModelInofBeforeBo bo, PageQuery pageQuery);
+    List<NeeSelectionModelInofBeforeVo> queryPageList(NeeSelectionModelInofBeforeBo bo);
 
     /**
      * 查询模型遴选数据(前）列表

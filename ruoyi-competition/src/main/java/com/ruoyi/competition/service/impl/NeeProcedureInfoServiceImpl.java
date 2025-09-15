@@ -11,7 +11,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.competition.config.milvus.MilvusClient;
+import com.ruoyi.competition.config.milvus.MilvusDemandClient;
 import com.ruoyi.competition.constant.DemandUpdateType;
 import com.ruoyi.competition.domain.*;
 import com.ruoyi.competition.domain.bo.NeeDemandDeveloperInfoBo;
@@ -55,7 +55,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionModelMapper bizCompetitionModelMapper;
     private final ISysOssService sysOssService;
-    private final MilvusClient milvusClient;
+    private final MilvusDemandClient milvusClient;
     private final NeeDataSetMapper neeDataSetMapper;
     private final NeeSelectionModelInofMapper neeSelectionModelInofMapper;
     private final NeeDemandDeveloperInfoMapper neeDemandDeveloperInfoMapper;

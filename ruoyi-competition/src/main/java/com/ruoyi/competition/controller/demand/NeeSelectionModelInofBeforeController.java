@@ -43,9 +43,9 @@ public class NeeSelectionModelInofBeforeController extends BaseController {
      * 查询模型遴选数据(前）列表
      */
 //    @SaCheckPermission("system:selectionModelInofBefore:list")
-    @GetMapping("/list")
-    public TableDataInfo<NeeSelectionModelInofBeforeVo> list(NeeSelectionModelInofBeforeBo bo, PageQuery pageQuery) {
-        return iNeeSelectionModelInofBeforeService.queryPageList(bo, pageQuery);
+    @PostMapping("/list")
+    public R<List<NeeSelectionModelInofBeforeVo>> list(@RequestBody NeeSelectionModelInofBeforeBo bo) {
+        return R.ok(iNeeSelectionModelInofBeforeService.queryPageList(bo));
     }
 
     /**
