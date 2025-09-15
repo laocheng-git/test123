@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 单位信息
+ * 后台管理接口——单位信息
  *
  * @author ruoyi
  * @date 2025-09-15

@@ -64,4 +64,9 @@ public class BizCompetitionTeamApply extends BaseEntity {
      * 队伍名称
      */
     private String teamName;
+
+    /**
+     * 审核人员ID
+     */
+    private Long approvalUserId;
 }

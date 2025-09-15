@@ -51,4 +51,8 @@ public class BizCompetitionTeamApplyBo extends BaseEntity {
     @NotNull(message = "申请时间不能为空", groups = { AddGroup.class, EditGroup.class })
     private Date applyTime;
 
+    /**
+     * 审核人员ID
+     */
+    private Long approvalUserId;
 }
