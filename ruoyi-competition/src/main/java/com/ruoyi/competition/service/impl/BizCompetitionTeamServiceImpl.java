@@ -277,7 +277,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             .eq(BizCompetitionTeam::getTeamName, joinBo.getName())
             .last("limit 1")
         );
-        boolean checkFlag = this.validateRelateCompetition(bizCompetitionTeamVo.getId(), CompetitionBizTypeEnum.TEAM.getCode(), false);
+        boolean checkFlag = this.validateRelateCompetition(bizCompetitionTeamVo.getId(), CompetitionBizTypeEnum.TEAM.getCode(), true);
         if (!checkFlag) {
             throw new ValidateParamException("团队存在关联比赛不可加入");
         }
@@ -403,7 +403,10 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         if (CollectionUtil.isNotEmpty(bizCompetitionApplyVoList)) {
             List<Long> competitionIdList = bizCompetitionApplyVoList.stream().map(BizCompetitionApplyVo::getCompetitionId).collect(Collectors.toList());
-            List<Long> notStatusList = Arrays.asList(CompetitionStatusEnum.CANCELED.getCode(), CompetitionStatusEnum.FINISH.getCode());
+            List<Long> notStatusList = Arrays.asList(CompetitionStatusEnum.CANCELED.getCode(),
+                            CompetitionStatusEnum.FINISH.getCode(),
+                            CompetitionStatusEnum.INVALID.getCode()
+            );
             long runningCount = competitionInfoRepository.selectCountByIdsAndModelType(competitionIdList, bizType, notStatusList);
             if (runningCount > 0) {
                 return false;
