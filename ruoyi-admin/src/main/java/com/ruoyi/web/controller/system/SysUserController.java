@@ -67,6 +67,11 @@ public class SysUserController extends BaseController {
         return userService.selectPageUserList(user, pageQuery);
     }
 
+    @GetMapping("/getLocation")
+    public R<Long> getLocation() {
+        return R.ok(userService.getLocation());
+    }
+
     /**
      * 导出用户列表
      */

@@ -595,4 +595,11 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
         }
         return BeanUtil.copyToList(sysUsers, BizSysUserVo.class);
     }
+
+    @Override
+    public Long getLocation() {
+        Long userId = LoginHelper.getUserId();
+        SysUser sysUser = baseMapper.selectById(userId);
+        return sysUser!=null?sysUser.getLocation():null;
+    }
 }
