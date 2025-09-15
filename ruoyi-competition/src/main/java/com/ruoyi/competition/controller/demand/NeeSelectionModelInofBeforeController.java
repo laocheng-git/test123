@@ -44,7 +44,7 @@ public class NeeSelectionModelInofBeforeController extends BaseController {
      */
 //    @SaCheckPermission("system:selectionModelInofBefore:list")
     @PostMapping("/list")
-    public R<List<NeeSelectionModelInofBeforeVo>> list(@RequestBody NeeSelectionModelInofBeforeBo bo) {
+    public R<List<NeeSelectionModelInofBeforeVo>> list(@RequestBody @Validated NeeSelectionModelInofBeforeBo bo) {
         return R.ok(iNeeSelectionModelInofBeforeService.queryPageList(bo));
     }
 

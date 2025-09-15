@@ -52,95 +52,93 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
      */
     @Override
     public List<NeeSelectionModelInofBeforeVo> queryPageList(NeeSelectionModelInofBeforeBo bo) {
-        try {
-            List<NeeSelectionModelInofBeforeVo> result = baseMapper.selectVoList(new LambdaQueryWrapper<NeeSelectionModelInofBefore>()
-                .eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeSelectionModelInofBefore::getTechniqueClass, bo.getTechniqueClass())//技术分类
-                .eq(StringUtils.isNotBlank(bo.getBelongingField()), NeeSelectionModelInofBefore::getBelongingField, bo.getBelongingField())//所属领域
-            );
-            //获取指标体系数据
-            ModIndicatorSystemInfo modIndicatorSystemInfo = modIndicatorSystemInfoMapper.selectOne(new LambdaQueryWrapper<ModIndicatorSystemInfo>()
-                .eq(ModIndicatorSystemInfo::getState, IndicatorSystemStatusEnum.APPLYING.getCode())
-                .last("LIMIT 1")
-            );
-            if(modIndicatorSystemInfo == null){
-                throw new RuntimeException("未查询到应用中的指标体系。");
-            }
-            List<ModIndicatorInfoVo> modIndicatorInfoVoList = modIndicatorInfoMapper.selectVoList(new LambdaQueryWrapper<ModIndicatorInfo>()
-                .eq(ModIndicatorInfo::getIndicatorSystemId, modIndicatorSystemInfo.getId())
-                .eq(ModIndicatorInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
-            );
-            if(modIndicatorInfoVoList.isEmpty()){
-                throw new RuntimeException("未查询到指标体系对应的指标。");
-            }
-            /*获取相似度，并按照指标进行计算最终相似度。*/
-            int topKey = result.size();
-            List<List<MilvusModelSelectionOptrateVo>> indicatorList = new ArrayList<>();
-            modIndicatorInfoVoList.forEach(item -> {
-                String keyWords = "";
-                String indicatorName = item.getIndicatorName();
-                switch (indicatorName) {
-                    case IndicatorSystemType.NAME://名称
-                        keyWords = bo.getDemandName();
-                        break;
-                    case IndicatorSystemType.DESCRIBE://描述
-                        keyWords = bo.getDemandDescribeText();
-                        break;
-                    case IndicatorSystemType.KEYWORD://关键词
-                        keyWords = bo.getDemandKeyWords();
-                        break;
-                    default:
-                        log.info("不存在的指标,id:" + item.getId());
-                }
-                List<Long> idList = result.stream()
-                    .map(NeeSelectionModelInofBeforeVo::getId)
-                    .collect(Collectors.toList());
-                //向量数据集合
-                try {
-                    List<MilvusModelSelectionOptrateVo> moList = milvusModelSelectionClient.search(idList, indicatorName, keyWords, topKey);
-                    indicatorList.add(moList);
-                } catch (Exception e) {
-                    throw new RuntimeException("模型向量匹配异常.");
-                }
-            });
-            //数据对齐操作
-            Map<Long, List<MilvusModelSelectionOptrateVo>> groupedById = new HashMap<>();
-            for (List<MilvusModelSelectionOptrateVo> subList : indicatorList) {
-                for (MilvusModelSelectionOptrateVo item : subList) {
-                    Long id = item.getModel_id();
-                    groupedById.computeIfAbsent(id, k -> new ArrayList<>()).add(item);
-                }
-            }
-            //根据指标体系信息，进行最终分数计算
-            for (NeeSelectionModelInofBeforeVo nmbVo : result) {
-                Long id = nmbVo.getId();
-                List<MilvusModelSelectionOptrateVo> relatedList = groupedById.get(id);
-
-                if (relatedList != null) {
-                    BigDecimal finalSimilarity = BigDecimal.ZERO;
-                    //转map提升查询效率
-                    Map<String, BigDecimal> indicatorWeights = modIndicatorInfoVoList.stream()
-                        .collect(Collectors.toMap(
-                            ModIndicatorInfoVo::getIndicatorName,
-                            modIndicatorInfoVo -> BigDecimal.valueOf(modIndicatorInfoVo.getIndicatorWeight() / 100.0)
-                        ));
-                    // 计算最终相似度
-                    for (MilvusModelSelectionOptrateVo milvusModelSelectionOptrateVo : relatedList) {
-                        String indicatorType = milvusModelSelectionOptrateVo.getIndicator_type();
-                        BigDecimal indicatorWeight = indicatorWeights.get(indicatorType);
-                        if (indicatorWeight != null) {
-                            BigDecimal similarity = BigDecimal.valueOf(milvusModelSelectionOptrateVo.getSimilarity());
-                            finalSimilarity = finalSimilarity.add(indicatorWeight.multiply(similarity)); // 使用 add 进行累加
-                        }
-                    }
-                    // 设置最终相似度
-                    nmbVo.setSimilarity(finalSimilarity.toString());
-                }
-            }
-            return result;
-        }catch (Exception e){
-            log.error("模型数据匹配异常:" + e);
-            throw new RuntimeException("模型数据匹配异常,请联系管理员.");
+        List<NeeSelectionModelInofBeforeVo> result = baseMapper.selectVoList(new LambdaQueryWrapper<NeeSelectionModelInofBefore>()
+            .eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeSelectionModelInofBefore::getTechniqueClass, bo.getTechniqueClass())//技术分类
+            .eq(StringUtils.isNotBlank(bo.getBelongingField()), NeeSelectionModelInofBefore::getBelongingField, bo.getBelongingField())//所属领域
+        );
+        if(result.isEmpty()){
+            throw new RuntimeException("为查询到相关的模型数据.");
         }
+        //获取指标体系数据
+        ModIndicatorSystemInfo modIndicatorSystemInfo = modIndicatorSystemInfoMapper.selectOne(new LambdaQueryWrapper<ModIndicatorSystemInfo>()
+            .eq(ModIndicatorSystemInfo::getState, IndicatorSystemStatusEnum.APPLYING.getCode())
+            .last("LIMIT 1")
+        );
+        if(modIndicatorSystemInfo == null){
+            throw new RuntimeException("未查询到应用中的指标体系。");
+        }
+        List<ModIndicatorInfoVo> modIndicatorInfoVoList = modIndicatorInfoMapper.selectVoList(new LambdaQueryWrapper<ModIndicatorInfo>()
+            .eq(ModIndicatorInfo::getIndicatorSystemId, modIndicatorSystemInfo.getId())
+            .eq(ModIndicatorInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
+        );
+        if(modIndicatorInfoVoList.isEmpty()){
+            throw new RuntimeException("未查询到指标体系对应的指标。");
+        }
+        /*获取相似度，并按照指标进行计算最终相似度。*/
+        int topKey = result.size();
+        List<List<MilvusModelSelectionOptrateVo>> indicatorList = new ArrayList<>();
+        modIndicatorInfoVoList.forEach(item -> {
+//        for(ModIndicatorInfoVo item: modIndicatorInfoVoList){
+            String keyWords = "";
+            String indicatorName = item.getIndicatorName();
+            switch (indicatorName) {
+                case IndicatorSystemType.NAME://名称
+                    keyWords = bo.getDemandName();
+                    break;
+                case IndicatorSystemType.DESCRIBE://描述
+                    keyWords = bo.getDemandDescribeText();
+                    break;
+                case IndicatorSystemType.KEYWORD://关键词
+                    keyWords = bo.getDemandKeyWords();
+                    break;
+                default:
+                    log.info("不存在的指标,id:" + item.getId());
+            }
+            List<Long> idList = result.stream()
+                .map(NeeSelectionModelInofBeforeVo::getId)
+                .collect(Collectors.toList());
+            //向量数据集合
+            try {
+                List<MilvusModelSelectionOptrateVo> moList = milvusModelSelectionClient.search(idList, indicatorName, keyWords, topKey);
+                indicatorList.add(moList);
+            } catch (Exception e) {
+                throw new RuntimeException("模型向量匹配异常。");
+            }
+        });
+        //数据对齐操作
+        Map<Long, List<MilvusModelSelectionOptrateVo>> groupedById = new HashMap<>();
+        for (List<MilvusModelSelectionOptrateVo> subList : indicatorList) {
+            for (MilvusModelSelectionOptrateVo item : subList) {
+                Long id = item.getModel_id();
+                groupedById.computeIfAbsent(id, k -> new ArrayList<>()).add(item);
+            }
+        }
+        //根据指标体系信息，进行最终分数计算
+        for (NeeSelectionModelInofBeforeVo nmbVo : result) {
+            Long id = nmbVo.getId();
+            List<MilvusModelSelectionOptrateVo> relatedList = groupedById.get(id);
+            if (relatedList != null) {
+                BigDecimal finalSimilarity = BigDecimal.ZERO;
+                //转map提升查询效率
+                Map<String, BigDecimal> indicatorWeights = modIndicatorInfoVoList.stream()
+                    .collect(Collectors.toMap(
+                        ModIndicatorInfoVo::getIndicatorName,
+                        modIndicatorInfoVo -> BigDecimal.valueOf(modIndicatorInfoVo.getIndicatorWeight() / 100.0)
+                    ));
+                // 计算最终相似度(加权平均)
+                for (MilvusModelSelectionOptrateVo milvusModelSelectionOptrateVo : relatedList) {
+                    String indicatorType = milvusModelSelectionOptrateVo.getIndicator_type();
+                    BigDecimal indicatorWeight = indicatorWeights.get(indicatorType);
+                    if (indicatorWeight != null) {
+                        BigDecimal similarity = BigDecimal.valueOf(milvusModelSelectionOptrateVo.getSimilarity());
+                        finalSimilarity = finalSimilarity.add(indicatorWeight.multiply(similarity)); // 使用 add 进行累加
+                    }
+                }
+                // 设置最终相似度
+                nmbVo.setSimilarity(finalSimilarity.toString());
+            }
+        }
+        return result;
     }
 
     /**

@@ -268,7 +268,7 @@ public class MilvusModelSelectionClient {
                 ids.stream()
                     .map(String::valueOf)
                     .collect(Collectors.joining(", ")) +
-                "] and indicator_type = '" + indicatorName + "'";
+                "] and indicator_type == '" + indicatorName + "'";
         SearchParam param = SearchParam.newBuilder()
             .withCollectionName(COLLECTION_NAME)
             .withMetricType(MetricType.IP)

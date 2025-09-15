@@ -84,27 +84,30 @@ public class NeeSelectionModelInofBeforeBo extends BaseEntity {
     /**
      * 技术分类  java\python\c\c++
      */
-    @NotNull(message = "技术分类", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "技术分类")
     private String techniqueClass;
     /**
      * 所属领域  H、L、K、HJJ
      */
-    @NotNull(message = "所属领域", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "所属领域")
     private String belongingField;
 
     /**
      * 需求名称
      */
+    @NotBlank(message = "需求名称")
     private String demandName;
 
     /**
      * 关键词
      */
+    @NotBlank(message = "关键词")
     private String demandKeyWords;
 
     /**
      * 需求描述文本
      */
+    @NotBlank(message = "需求描述文本")
     private String demandDescribeText;
 
     /**
