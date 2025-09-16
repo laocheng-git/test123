@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.competition.mapper.NeeDeveloperScoreMapper">
+
+    <resultMap type="com.ruoyi.competition.domain.NeeDeveloperScore" id="NeeDeveloperScoreResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="level2ScoreJson" column="level_2_score_json"/>
+        <result property="level3ScoreJson" column="level_3_score_json"/>
+        <result property="systemId" column="system_id"/>
+        <result property="bizType" column="biz_type"/>
+        <result property="score" column="score"/>
+    </resultMap>
+
+
+</mapper>

@@ -75,7 +75,7 @@ public class NeeDemandDeveloperInfoVo implements Serializable {
      * 能力评分
      */
     @ExcelProperty(value = "能力评分")
-    private String abilityEvaluation;
+    private Double abilityEvaluation;
 
     /**
      * 联系方式

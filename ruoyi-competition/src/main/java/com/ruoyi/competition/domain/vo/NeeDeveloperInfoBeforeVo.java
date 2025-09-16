@@ -49,7 +49,7 @@ public class NeeDeveloperInfoBeforeVo implements Serializable {
      * 能力评分
      */
     @ExcelProperty(value = "能力评分")
-    private String abilityEvaluation;
+    private Double abilityEvaluation;
 
     /**
      * 联系方式
@@ -95,4 +95,6 @@ public class NeeDeveloperInfoBeforeVo implements Serializable {
     private Date birthDate;
 
     private Long sex;
+
+    private String nickName;
 }

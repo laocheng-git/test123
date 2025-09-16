@@ -68,7 +68,7 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
         lqw.like(StringUtils.isNotBlank(bo.getDevelopName()), NeeDeveloperInfoBefore::getDevelopName, bo.getDevelopName());
         lqw.eq(StringUtils.isNotBlank(bo.getDevelopUnit()), NeeDeveloperInfoBefore::getDevelopUnit, bo.getDevelopUnit());
         lqw.eq(StringUtils.isNotBlank(bo.getDevelopDepartment()), NeeDeveloperInfoBefore::getDevelopDepartment, bo.getDevelopDepartment());
-        lqw.eq(StringUtils.isNotBlank(bo.getAbilityEvaluation()), NeeDeveloperInfoBefore::getAbilityEvaluation, bo.getAbilityEvaluation());
+        lqw.eq(bo.getAbilityEvaluation()!=null, NeeDeveloperInfoBefore::getAbilityEvaluation, bo.getAbilityEvaluation());
         lqw.eq(StringUtils.isNotBlank(bo.getContactInformation()), NeeDeveloperInfoBefore::getContactInformation, bo.getContactInformation());
         lqw.eq(StringUtils.isNotBlank(bo.getDevelopSex()), NeeDeveloperInfoBefore::getDevelopSex, bo.getDevelopSex());
         lqw.eq(StringUtils.isNotBlank(bo.getSkillExpertise()), NeeDeveloperInfoBefore::getSkillExpertise, bo.getSkillExpertise());
@@ -133,13 +133,6 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
 
     @Override
     public List<NeeDeveloperInfoBeforeVo> selectList(DevelopSelectMatchReqBo reqBo) {
-        /*return baseMapper.selectVoList(new LambdaQueryWrapper<NeeDeveloperInfoBefore>()
-            .eq(StringUtils.isNotBlank(technicalAdvantage), NeeDeveloperInfoBefore::getSkillExpertise, technicalAdvantage)
-            .eq(StringUtils.isNotBlank(fieldAdvantage), NeeDeveloperInfoBefore::getDomainExpertise, fieldAdvantage)
-            .like(StringUtils.isNotBlank(userName), NeeDeveloperInfoBefore::getDevelopName, userName)
-            .eq(sex!=null, NeeDeveloperInfoBefore::getSex, sex)
-
-        );*/
         return baseMapper.selectListByParam(reqBo);
     }
 }

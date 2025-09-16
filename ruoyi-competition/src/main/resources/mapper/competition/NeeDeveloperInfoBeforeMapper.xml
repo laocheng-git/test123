@@ -23,11 +23,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="developId" column="develop_id"/>
         <result property="demandId" column="demand_id"/>
         <result property="birthDate" column="birth_date"/>
+        <result property="nickName" column="nick_name"/>
     </resultMap>
 
     <select id="selectListByParam" resultType="com.ruoyi.competition.domain.vo.NeeDeveloperInfoBeforeVo" parameterType="com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo">
 
-        select id, develop_name, develop_unit, develop_department, skill_expertise, domain_expertise, birth_date, sex, develop_sex
+        select
+                id, develop_name, develop_unit, develop_department, skill_expertise, domain_expertise, birth_date, sex, develop_sex, nick_name,
+                ability_evaluation
         from nee_developer_info_before
         <where>
             <if test="userName != null and userName != ''">

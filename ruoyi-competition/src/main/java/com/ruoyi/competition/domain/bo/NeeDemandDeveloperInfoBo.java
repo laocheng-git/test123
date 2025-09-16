@@ -79,7 +79,7 @@ public class NeeDemandDeveloperInfoBo extends BaseEntity {
      * 能力评分
      */
     @NotBlank(message = "能力评分不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String abilityEvaluation;
+    private Double abilityEvaluation;
 
     /**
      * 联系方式

@@ -1,6 +1,5 @@
 package com.ruoyi.competition.domain.vo;
 
-import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -9,7 +8,7 @@ import java.util.List;
 @Data
 public class DevelopSelectDetailRespVo {
 
-    private BizSysUserVo bizSysUserVo;
+    private NeeDeveloperInfoBeforeVo neeDeveloperInfoBeforeVo;
     private List<Level2_3NodeVO> level2_3Nodes;
     private List<Level2NodeVO> level2Nodes;
 
@@ -34,6 +33,8 @@ public class DevelopSelectDetailRespVo {
     public static class Level2_3NodeVO {
         private Long level2Node;
         private String level2NodeName;
+        private Double level2Weight;
+        private Double level2Score;
         private Long indicatorClassId;
         private String indicatorClassName;
         private List<Level3Node> level3Nodes;

@@ -42,7 +42,7 @@ public class NeeDeveloperInfoBefore extends BaseEntity {
     /**
      * 能力评分
      */
-    private String abilityEvaluation;
+    private Double abilityEvaluation;
     /**
      * 联系方式
      */
@@ -78,4 +78,5 @@ public class NeeDeveloperInfoBefore extends BaseEntity {
      * 出生日期
      */
     private Date birthDate;
+    private String nickName;
 }
