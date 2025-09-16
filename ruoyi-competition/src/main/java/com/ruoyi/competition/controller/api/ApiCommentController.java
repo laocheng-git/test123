@@ -7,12 +7,14 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.bo.api.ApiCommentReqBo;
 import com.ruoyi.competition.domain.vo.ApiCommunityTreeVo;
+import com.ruoyi.competition.domain.vo.BizEcoCommunityVo;
 import com.ruoyi.competition.service.IBizEcoCommunityService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -89,4 +91,14 @@ public class ApiCommentController extends BaseController {
     public R<Void> cancelLikeComment(@RequestBody @Validated ApiCommentReqBo.CancelLikeCommentBo bo) {
         return toAjax(ecoCommunityService.cancelLikeComment(bo));
     }
+    /**
+     * 查看更多子评论
+     * @param parentId
+     * @return
+     */
+    @PostMapping("/more")
+    public R<List<BizEcoCommunityVo>> more(@RequestParam Long parentId) {
+        return R.ok(ecoCommunityService.more(parentId));
+    }
+
 }

@@ -303,4 +303,11 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
      * 需求描述
      */
     private String needDesc;
+
+    /**
+     * 算法
+     */
+    private String algorithmMethod;
+    private String algorithmMethodName;
+
 }

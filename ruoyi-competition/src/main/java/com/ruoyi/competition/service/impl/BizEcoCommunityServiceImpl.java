@@ -632,4 +632,11 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     public List<BizEcoCommunityVo> selectVoList(LambdaQueryWrapper<BizEcoCommunity> lqw) {
         return baseMapper.selectVoList(lqw);
     }
+
+    @Override
+    public List<BizEcoCommunityVo> more(Long parentId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
+            .eq(BizEcoCommunity::getParentId, parentId)
+            .orderByDesc(BizEcoCommunity::getCreateTime));
+    }
 }
