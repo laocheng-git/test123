@@ -110,7 +110,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         bizCompetitionInfoVo.setTypeName(competitionTypeMap.get(bizCompetitionInfoVo.getTypeId()+""));
         bizCompetitionInfoVo.setPublishScopeName(publishScopeMap.get(bizCompetitionInfoVo.getPublishScopeId()+""));
         bizCompetitionInfoVo.setModelTypeName(competitionModeMap.get(bizCompetitionInfoVo.getModelTypeId()+""));
-        bizCompetitionInfoVo.setAlgorithmMethodName(competitionModeMap.get(bizCompetitionInfoVo.getAlgorithmMethod()+""));
+        bizCompetitionInfoVo.setAlgorithmMethodName(algorithmMethodMap.get(bizCompetitionInfoVo.getAlgorithmMethod()+""));
         return bizCompetitionInfoVo;
     }
 
@@ -220,6 +220,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                 record.setTypeName(competitionTypeMap.get(record.getTypeId()+""));
                 record.setPublishScopeName(publishScopeMap.get(record.getPublishScopeId()+""));
                 record.setModelTypeName(competitionModeMap.get(record.getModelTypeId()+""));
+                record.setAlgorithmMethodName(algorithmMethodMap.get(record.getAlgorithmMethod()+""));
             }
         }
         return TableDataInfo.build(result);
