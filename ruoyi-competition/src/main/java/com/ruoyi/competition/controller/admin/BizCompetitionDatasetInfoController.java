@@ -123,13 +123,13 @@ public class BizCompetitionDatasetInfoController extends BaseController {
     @Log(title = "赛事数据集维护", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody CompetitionDatasetInfoAddBo bo) {
+    public R<Long> add(@Validated(AddGroup.class) @RequestBody CompetitionDatasetInfoAddBo bo) {
         eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         BizCompetitionDatasetInfoBo datasetInfoBo = new BizCompetitionDatasetInfoBo();
         BeanUtil.copyProperties(bo, datasetInfoBo);
         datasetInfoBo.setBizId(bo.getCompetitionId());
         datasetInfoBo.setBizType(CompetitionDataSetBizTypeEnum.COMPETITION.getCode());
-        return toAjax(bizCompetitionDatasetInfoService.insertByBo(datasetInfoBo));
+        return R.ok(bizCompetitionDatasetInfoService.insertByBo(datasetInfoBo));
     }
 
     /**

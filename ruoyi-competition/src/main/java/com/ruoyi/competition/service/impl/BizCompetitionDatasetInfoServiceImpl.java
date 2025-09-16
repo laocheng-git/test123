@@ -84,7 +84,7 @@ public class BizCompetitionDatasetInfoServiceImpl implements IBizCompetitionData
      * 新增赛事数据集维护
      */
     @Override
-    public Boolean insertByBo(BizCompetitionDatasetInfoBo bo) {
+    public Long insertByBo(BizCompetitionDatasetInfoBo bo) {
 
         DatasetHandler fetch = DatasetHandlerHolder.fetch(CompetitionDataSetTypeEnum.getNameByCode(bo.getDataType()));
         return fetch.insertData(bo);
