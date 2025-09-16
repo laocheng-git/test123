@@ -68,11 +68,13 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
     private static Map<String, String> competitionTypeMap = new HashMap<>();
     private static Map<String, String> publishScopeMap = new HashMap<>();
     private static Map<String, String> competitionModeMap = new HashMap<>();
+    private static Map<String, String> algorithmMethodMap = new HashMap<>();
 
     static {
         competitionTypeMap = convertDictDataToMap("dict_competition_type");
         publishScopeMap = convertDictDataToMap("publish_scope");
         competitionModeMap = convertDictDataToMap("competition_mode");
+        algorithmMethodMap = convertDictDataToMap("competition_algorithm_method");
     }
 
     private static Map<String, String> convertDictDataToMap(String dictDataType) {
@@ -108,6 +110,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         bizCompetitionInfoVo.setTypeName(competitionTypeMap.get(bizCompetitionInfoVo.getTypeId()+""));
         bizCompetitionInfoVo.setPublishScopeName(publishScopeMap.get(bizCompetitionInfoVo.getPublishScopeId()+""));
         bizCompetitionInfoVo.setModelTypeName(competitionModeMap.get(bizCompetitionInfoVo.getModelTypeId()+""));
+        bizCompetitionInfoVo.setAlgorithmMethodName(competitionModeMap.get(bizCompetitionInfoVo.getAlgorithmMethod()+""));
         return bizCompetitionInfoVo;
     }
 

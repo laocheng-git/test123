@@ -411,4 +411,5 @@ public class BizCompetitionInfoVo implements Serializable {
      * 算法
      */
     private String algorithmMethod;
+    private String algorithmMethodName;
 }
