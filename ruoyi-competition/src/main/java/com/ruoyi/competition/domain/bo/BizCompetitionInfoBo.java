@@ -266,4 +266,11 @@ public class BizCompetitionInfoBo extends BaseEntity {
      * 报名通过人员头像 展示5个
      */
     private String applyPassMemberAvatar;
+
+
+    /**
+     * 算法
+     */
+    @NotBlank(message = "算法不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String algorithmMethod;
 }

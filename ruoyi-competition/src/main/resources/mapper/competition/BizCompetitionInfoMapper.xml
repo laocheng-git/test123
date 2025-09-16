@@ -56,6 +56,7 @@
         <result property="applyPassTeamNum" column="apply_pass_team_num"/>
         <result property="applyPassMemberNum" column="apply_pass_member_num"/>
         <result property="applyPassMemberAvatar" column="apply_pass_member_avatar"/>
+        <result property="algorithmMethod" column="algorithm_method"/>
     </resultMap>
 
 
