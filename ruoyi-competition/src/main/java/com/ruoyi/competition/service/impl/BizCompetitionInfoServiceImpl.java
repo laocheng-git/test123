@@ -1503,13 +1503,13 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         String userName = null;
         Long userId = null;
         if (loginUser != null) {
-            userName = loginUser.getUsername();
+            userName = loginUser.getNickName();
             userId = loginUser.getUserId();
         } else {
-            userName = LoginHelper.getUsername();
+            userName = LoginHelper.getNickName();
             userId = LoginHelper.getUserId();
         }
-        competitionStatusLog.setCreateBy(loginUser.getUsername());
+        competitionStatusLog.setCreateBy(loginUser.getNickName());
         competitionStatusLog.setCreateTime(new Date());
         if (!CompetitionLogStatusEnum.APPROVAL_ING.getCode().equals(competitionStatusLog.getStatusId())) {
             competitionStatusLog.setOperateTime(new Date());
