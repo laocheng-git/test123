@@ -73,7 +73,7 @@ public class NeeSelectionModelInofBo extends BaseEntity {
      * 反馈分数
      */
     @NotBlank(message = "反馈分数不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String feedbackScore;
+    private Double feedbackScore;
 
     /**
      * 提交时间

@@ -185,16 +185,15 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
                         bizEcoCommunityVo.setIsLike(true);
                         bizEcoCommunityVo.setLikeId(competitionLike.getId());
                     }
-                    // 统计点赞条数
+                    // 统计收藏条数
                     Long collectNum = bizCompetitionCollectMapper.selectCount(new LambdaQueryWrapper<BizCompetitionCollect>()
-                            .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
                             .eq(BizCompetitionCollect::getBizId, bizEcoCommunityVo.getId())
                             .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode())
                             );
-                    // 统计收藏条数
+                    // 统计点赞条数
                     Long likeNum = bizCommentLikeMapper.selectCount(new LambdaQueryWrapper<BizCommentLike>()
                         .eq(BizCommentLike::getBizId, competitionId)
-                        .eq(BizCommentLike::getBizId, bizEcoCommunityVo.getId())
+                        .eq(BizCommentLike::getCommentId, bizEcoCommunityVo.getId())
                         .eq(BizCommentLike::getBizType, EcoBizTypeEnum.COMPETITION_COMMENT.getCode())
                     );
                     bizEcoCommunityVo.setCollectNum(collectNum);

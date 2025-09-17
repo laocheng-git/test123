@@ -71,7 +71,7 @@ public class NeeSelectionModelInofVo implements Serializable {
      * 反馈分数
      */
     @ExcelProperty(value = "反馈分数")
-    private String feedbackScore;
+    private Double feedbackScore;
 
     /**
      * 提交时间

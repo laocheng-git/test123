@@ -287,7 +287,7 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
         lqw.eq(StringUtils.isNotBlank(bo.getBelongingField()), NeeSelectionModelInofBefore::getBelongingField, bo.getBelongingField());
         lqw.eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeSelectionModelInofBefore::getTechniqueClass, bo.getTechniqueClass());
         lqw.eq(StringUtils.isNotBlank(bo.getSimilarity()), NeeSelectionModelInofBefore::getSimilarity, bo.getSimilarity());
-        lqw.eq(StringUtils.isNotBlank(bo.getFeedbackScore()), NeeSelectionModelInofBefore::getFeedbackScore, bo.getFeedbackScore());
+        lqw.eq(bo.getFeedbackScore()!=null, NeeSelectionModelInofBefore::getFeedbackScore, bo.getFeedbackScore());
         lqw.eq(bo.getSubTime() != null, NeeSelectionModelInofBefore::getSubTime, bo.getSubTime());
         lqw.eq(bo.getModelId() != null, NeeSelectionModelInofBefore::getModelId, bo.getModelId());
         lqw.eq(bo.getTaskScene() != null, NeeSelectionModelInofBefore::getTaskScene, bo.getTaskScene());

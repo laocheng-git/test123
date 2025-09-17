@@ -66,7 +66,7 @@ public class BizModelFeedbackEvaluationItemBo extends BaseEntity {
      * 系统分数
      */
     @NotNull(message = "系统分数不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long systemScore;
+    private Double systemScore;;
 
     /**
      * 检查分数
