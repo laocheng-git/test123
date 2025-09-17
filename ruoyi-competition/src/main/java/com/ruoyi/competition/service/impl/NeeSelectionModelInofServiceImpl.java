@@ -67,7 +67,7 @@ public class NeeSelectionModelInofServiceImpl implements INeeSelectionModelInofS
         lqw.eq(StringUtils.isNotBlank(bo.getSubDept()), NeeSelectionModelInof::getSubDept, bo.getSubDept());
         lqw.eq(StringUtils.isNotBlank(bo.getKeyWords()), NeeSelectionModelInof::getKeyWords, bo.getKeyWords());
         lqw.eq(StringUtils.isNotBlank(bo.getSimilarity()), NeeSelectionModelInof::getSimilarity, bo.getSimilarity());
-        lqw.eq(StringUtils.isNotBlank(bo.getFeedbackScore()), NeeSelectionModelInof::getFeedbackScore, bo.getFeedbackScore());
+        lqw.eq(bo.getFeedbackScore()!=null, NeeSelectionModelInof::getFeedbackScore, bo.getFeedbackScore());
         lqw.eq(bo.getSubTime() != null, NeeSelectionModelInof::getSubTime, bo.getSubTime());
         return lqw;
     }
