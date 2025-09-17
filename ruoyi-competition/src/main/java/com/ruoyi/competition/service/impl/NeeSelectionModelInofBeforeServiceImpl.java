@@ -183,9 +183,6 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
     public List<NeeSelectionModelInofBeforeVo> iterativeModellist(NeeSelectionModelInofBeforeBo bo) {
         LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = buildQueryWrapper(bo);
         List<NeeSelectionModelInofBeforeVo> voList = baseMapper.selectVoList(lqw);
-        if(voList.isEmpty()){
-            throw new RuntimeException("未查询到模型相关的数据。");
-        }
         return voList;
     }
 
@@ -212,7 +209,7 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
             "        }\n" +
             "    },\n" +
             "    \"模型技术\": {\n" +
-            "        \"field_name\": \"tech\",\n" +
+            "        \"field_name\": \"model_tech\",\n" +
             "        \"desc\": \"匹配到的模型技术信息\",\n" +
             "        \"mapping\": {\n" +
             "            \"Java\": \"Java\",\n" +
@@ -232,9 +229,6 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
             lqw  = matchQueryConditions(lqw, qc.getField(), qc.getOp(), qc.getValue());
         }
         List<NeeSelectionModelInofBeforeVo> voList = baseMapper.selectVoList(lqw);
-        if(voList.isEmpty()){
-            throw new RuntimeException("未查询到模型相关的数据。");
-        }
         return voList;
     }
 
@@ -242,28 +236,28 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
     private LambdaQueryWrapper<NeeSelectionModelInofBefore> matchQueryConditions(LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw, String field, String op, Object value) {
         switch (op) {
             case FieldOpType.EQ:
-                lqw.eq(FIELD_GETTER_MAP.get(field), value);
+                lqw.eq(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.NEQ:
-                lqw.ne(FIELD_GETTER_MAP.get(field), value);
+                lqw.ne(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.GT:
-                lqw.gt(FIELD_GETTER_MAP.get(field), value);
+                lqw.gt(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.GTE:
-                lqw.ge(FIELD_GETTER_MAP.get(field), value);
+                lqw.ge(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.LT:
-                lqw.lt(FIELD_GETTER_MAP.get(field), value);
+                lqw.lt(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.LTE:
-                lqw.le(FIELD_GETTER_MAP.get(field), value);
+                lqw.le(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.CONTAINS:
-                lqw.like(FIELD_GETTER_MAP.get(field), value);
+                lqw.like(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.IN:
-                lqw.in(FIELD_GETTER_MAP.get(field), JSONUtil.parseArray(JSONUtil.toJsonStr(value)));
+                lqw.in(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), JSONUtil.parseArray(JSONUtil.toJsonStr(value)));
                 break;
 //            case FieldOpType.BETWEEN:
 //                lqw.between(FIELD_GETTER_MAP.get(field), value, value);
