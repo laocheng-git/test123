@@ -23,10 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 需求开发者信息(前)Service业务层处理
@@ -136,28 +133,28 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
     private LambdaQueryWrapper<NeeDeveloperInfoBefore> matchQueryConditions(LambdaQueryWrapper<NeeDeveloperInfoBefore> lqw, String field, String op, Object value) {
         switch (op) {
             case FieldOpType.EQ:
-                lqw.eq(FIELD_GETTER_MAP.get(field), value);
+                lqw.eq(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.NEQ:
-                lqw.ne(FIELD_GETTER_MAP.get(field), value);
+                lqw.ne(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.GT:
-                lqw.gt(FIELD_GETTER_MAP.get(field), value);
+                lqw.gt(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.GTE:
-                lqw.ge(FIELD_GETTER_MAP.get(field), value);
+                lqw.ge(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.LT:
-                lqw.lt(FIELD_GETTER_MAP.get(field), value);
+                lqw.lt(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.LTE:
-                lqw.le(FIELD_GETTER_MAP.get(field), value);
+                lqw.le(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.CONTAINS:
-                lqw.like(FIELD_GETTER_MAP.get(field), value);
+                lqw.like(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), value);
                 break;
             case FieldOpType.IN:
-                lqw.in(FIELD_GETTER_MAP.get(field), JSONUtil.parseArray(JSONUtil.toJsonStr(value)));
+                lqw.in(Objects.nonNull(value), FIELD_GETTER_MAP.get(field), JSONUtil.parseArray(JSONUtil.toJsonStr(value)));
                 break;
 //            case FieldOpType.BETWEEN:
 //                lqw.between(FIELD_GETTER_MAP.get(field), value, value);
