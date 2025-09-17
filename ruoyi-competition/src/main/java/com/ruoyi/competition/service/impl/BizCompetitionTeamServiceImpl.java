@@ -745,26 +745,13 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
 
         BizCompetitionTeamApplyVo teamApplyVo = bizCompetitionTeamApplyMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionTeamApply>()
                             .eq(BizCompetitionTeamApply::getTeamId, teamId)
-                            .in(BizCompetitionTeamApply::getStatus, Arrays.asList(TeamApplyStatusEnum.WAIT.getCode(), TeamApplyStatusEnum.PASS.getCode()))
+                            .in(BizCompetitionTeamApply::getStatus, Arrays.asList(TeamApplyStatusEnum.WAIT.getCode()))
                             .in(BizCompetitionTeamApply::getUserId, longSet)
                             .last("limit 1")
         );
         if (teamApplyVo != null) {
             throw new ValidateParamException("存在用户已申请加入该队伍，无需再次邀请加入");
         }
-
-      /*  for (Long aLong : longSet) {
-            BizCompetitionTeamUser teamUser = new BizCompetitionTeamUser();
-            teamUser.setTeamId(teamId);
-            teamUser.setTeamName(bizCompetitionTeamVo.getTeamName());
-            teamUser.setUserId(aLong);
-            teamUser.setUserName(userNameMap.get(aLong));
-            teamUser.setCreateBy(LoginHelper.getUsername());
-            teamUser.setCreateTime(new Date());
-            teamUser.setDelFlag(DelFlagEnum.NORMAL.getCode());
-            teamUser.setLeader(CommonYesOrNoEnum.NO.getCode());
-            bizCompetitionTeamUserMapper.insert(teamUser);
-        }*/
 
         List<BizCompetitionTeamApply> applyList = new ArrayList<>();
         for (Long aLong : longSet) {
@@ -785,11 +772,6 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
             bizCompetitionTeamApplyMapper.insertBatch(applyList);
         }
 
-     /*   BizCompetitionTeam bizCompetitionTeam = new BizCompetitionTeam();
-        bizCompetitionTeam.setId(teamId);
-        bizCompetitionTeam.setTeamNum(bizCompetitionTeamVo.getTeamNum() + longSet.size());
-        boolean result = baseMapper.updateById(bizCompetitionTeam)>0;
-*/
         for (Long aLong : longSet) {
             String messageContent = "%s邀请你加入%s队伍";
             messageContent = String.format(messageContent, LoginHelper.getNickName(), bizCompetitionTeamVo.getTeamName());
