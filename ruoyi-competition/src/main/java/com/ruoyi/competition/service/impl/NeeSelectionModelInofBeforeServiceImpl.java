@@ -278,13 +278,14 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
     }
 
     private LambdaQueryWrapper<NeeSelectionModelInofBefore> buildQueryWrapper(NeeSelectionModelInofBeforeBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getDemandId() != null, NeeSelectionModelInofBefore::getDemandId, bo.getDemandId());
         lqw.like(StringUtils.isNotBlank(bo.getModelName()), NeeSelectionModelInofBefore::getModelName, bo.getModelName());
         lqw.eq(StringUtils.isNotBlank(bo.getSubUnit()), NeeSelectionModelInofBefore::getSubUnit, bo.getSubUnit());
         lqw.eq(StringUtils.isNotBlank(bo.getSubDept()), NeeSelectionModelInofBefore::getSubDept, bo.getSubDept());
         lqw.like(StringUtils.isNotBlank(bo.getKeyWords()), NeeSelectionModelInofBefore::getKeyWords, bo.getKeyWords());
+        lqw.eq(StringUtils.isNotBlank(bo.getBelongingField()), NeeSelectionModelInofBefore::getBelongingField, bo.getBelongingField());
+        lqw.eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeSelectionModelInofBefore::getTechniqueClass, bo.getTechniqueClass());
         lqw.eq(StringUtils.isNotBlank(bo.getSimilarity()), NeeSelectionModelInofBefore::getSimilarity, bo.getSimilarity());
         lqw.eq(StringUtils.isNotBlank(bo.getFeedbackScore()), NeeSelectionModelInofBefore::getFeedbackScore, bo.getFeedbackScore());
         lqw.eq(bo.getSubTime() != null, NeeSelectionModelInofBefore::getSubTime, bo.getSubTime());
