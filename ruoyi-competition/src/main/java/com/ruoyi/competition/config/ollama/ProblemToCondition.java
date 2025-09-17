@@ -68,7 +68,7 @@ public class ProblemToCondition {
                     sb.append(line);
                 }
                 JSONObject jsonResponse = JSONUtil.parseObj(sb.toString());
-                System.out.println(jsonResponse.toStringPretty());
+//                System.out.println(jsonResponse.toStringPretty());
                 log.info(jsonResponse.toStringPretty());
                 finalList = parseFilters(jsonResponse);
             }

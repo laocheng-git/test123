@@ -197,10 +197,10 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
         String question = bo.getQuestion();
 //        String question = "我想要海陆空领域内关于态势症候方向的已发布模型";
         //提示词
-        String cons = "模型名称：{\"model_name\":\"XX模型\"}\n" +
+        String cons = "模型名称：{\"model_name\":\"具体的模型名称信息\"}\n" +
             "模型领域：{\"domain\":{\"海\":\"H\",\"陆\":\"L\",\"空\":\"K\",\"火箭军\":\"HJJ\"}}\n" +
             "模型技术：{\"model_tech\": [\"Java\", \"Python\", \"C\", \"C++\"]}\n" +
-            "关键词：{\"key_words\":\"XX关键字\"}";
+            "关键词：{\"key_words\":\"问题中提到关键字信息，解析后是条件查询下的相应关键词列表\"}";
         List<QueryCondition> queryConditionList = problemToCondition.generateRequirement(question, cons);
         LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = new LambdaQueryWrapper<>();
         for (QueryCondition qc :queryConditionList) {
