@@ -33,6 +33,11 @@ public interface INeeSelectionModelInofBeforeService {
     List<NeeSelectionModelInofBeforeVo> iterativeModellist(NeeSelectionModelInofBeforeBo bo);
 
     /**
+     * 模型遴选综合检索
+     */
+    List<NeeSelectionModelInofBeforeVo> comprehensiveRetrieval(NeeSelectionModelInofBeforeBo bo);
+
+    /**
      * 查询模型遴选数据(前）列表
      */
     List<NeeSelectionModelInofBeforeVo> queryList(NeeSelectionModelInofBeforeBo bo);

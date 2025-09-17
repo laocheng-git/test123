@@ -15,6 +15,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 将描述转变成向量数据
+ * @author chengzz
+ * */
 @Slf4j
 @Component
 public class OllamaEmbedder {

@@ -1,10 +1,16 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.ruoyi.common.utils.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.config.QueryCondition;
 import com.ruoyi.competition.config.milvus.MilvusModelSelectionClient;
+import com.ruoyi.competition.config.ollama.ProblemToCondition;
+import com.ruoyi.competition.constant.FieldNameType;
+import com.ruoyi.competition.constant.FieldOpType;
 import com.ruoyi.competition.domain.ModIndicatorInfo;
 import com.ruoyi.competition.domain.ModIndicatorSystemInfo;
 import com.ruoyi.competition.domain.vo.*;
@@ -39,6 +45,15 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
     private final ModIndicatorSystemInfoMapper modIndicatorSystemInfoMapper;
     private final ModIndicatorInfoMapper modIndicatorInfoMapper;
     private final MilvusModelSelectionClient milvusModelSelectionClient;
+    private final ProblemToCondition problemToCondition;
+    private static final Map<String, SFunction<NeeSelectionModelInofBefore, ?>> FIELD_GETTER_MAP = new HashMap<>();
+    static {
+        FIELD_GETTER_MAP.put(FieldNameType.MODEL_NAME, NeeSelectionModelInofBefore::getModelName);
+        FIELD_GETTER_MAP.put(FieldNameType.DOMAIN, NeeSelectionModelInofBefore::getBelongingField);
+        FIELD_GETTER_MAP.put(FieldNameType.MODEL_TECH, NeeSelectionModelInofBefore::getTechniqueClass);
+        FIELD_GETTER_MAP.put(FieldNameType.KEY_WORDS, NeeSelectionModelInofBefore::getKeyWords);
+    }
+
     /**
      * 查询模型遴选数据(前）
      */
@@ -52,14 +67,15 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
      */
     @Override
     public List<NeeSelectionModelInofBeforeVo> queryPageList(NeeSelectionModelInofBeforeBo bo) {
-        List<NeeSelectionModelInofBeforeVo> result = baseMapper.selectVoList(new LambdaQueryWrapper<NeeSelectionModelInofBefore>()
+        //获取遴选模型数据
+        List<NeeSelectionModelInofBeforeVo> models = baseMapper.selectVoList(new LambdaQueryWrapper<NeeSelectionModelInofBefore>()
             .eq(StringUtils.isNotBlank(bo.getTechniqueClass()), NeeSelectionModelInofBefore::getTechniqueClass, bo.getTechniqueClass())//技术分类
             .eq(StringUtils.isNotBlank(bo.getBelongingField()), NeeSelectionModelInofBefore::getBelongingField, bo.getBelongingField())//所属领域
         );
-        if(result.isEmpty()){
+        if(models.isEmpty()){
             throw new RuntimeException("未查询到相关的模型数据。");
         }
-        //获取指标体系数据
+        //获取应用的指标体系数据
         ModIndicatorSystemInfo modIndicatorSystemInfo = modIndicatorSystemInfoMapper.selectOne(new LambdaQueryWrapper<ModIndicatorSystemInfo>()
             .eq(ModIndicatorSystemInfo::getState, IndicatorSystemStatusEnum.APPLYING.getCode())
             .last("LIMIT 1")
@@ -67,6 +83,7 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
         if(modIndicatorSystemInfo == null){
             throw new RuntimeException("未查询到应用中的指标体系。");
         }
+        //获取指标体系对应的指标数据
         List<ModIndicatorInfoVo> modIndicatorInfoVoList = modIndicatorInfoMapper.selectVoList(new LambdaQueryWrapper<ModIndicatorInfo>()
             .eq(ModIndicatorInfo::getIndicatorSystemId, modIndicatorSystemInfo.getId())
             .eq(ModIndicatorInfo::getDelFlag, DelFlagEnum.NORMAL.getCode())
@@ -74,13 +91,31 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
         if(modIndicatorInfoVoList.isEmpty()){
             throw new RuntimeException("未查询到指标体系对应的指标。");
         }
-        /*获取相似度，并按照指标进行计算最终相似度。*/
-        int topKey = result.size();
+        // 获取向量相似度
+        List<List<MilvusModelSelectionOptrateVo>> indicatorResults = fetchIndicatorSimilarities(models, modIndicatorInfoVoList, bo);
+
+        // 对齐数据
+        Map<Long, List<MilvusModelSelectionOptrateVo>> groupedById = alignByModelId(indicatorResults);
+
+        //计算最终相似度
+        computeFinalSimilarity(models, groupedById, modIndicatorInfoVoList);
+
+        return models;
+    }
+
+    // 获取向量相似度
+    private List<List<MilvusModelSelectionOptrateVo>> fetchIndicatorSimilarities(
+        List<NeeSelectionModelInofBeforeVo> models,
+        List<ModIndicatorInfoVo> indicators,
+        NeeSelectionModelInofBeforeBo bo) {
+
+        int topKey = models.size();
         List<List<MilvusModelSelectionOptrateVo>> indicatorList = new ArrayList<>();
-        modIndicatorInfoVoList.forEach(item -> {
+        List<Long> modelIds = models.stream().map(NeeSelectionModelInofBeforeVo::getId).collect(Collectors.toList());
+
+        for (ModIndicatorInfoVo indicator : indicators) {
             String keyWords = "";
-            String indicatorName = item.getIndicatorName();
-            switch (indicatorName) {
+            switch (indicator.getIndicatorName()) {
                 case IndicatorSystemType.NAME://名称
                     keyWords = bo.getDemandName();
                     break;
@@ -91,54 +126,55 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
                     keyWords = bo.getDemandKeyWords();
                     break;
                 default:
-                    log.info("不存在的指标,id:" + item.getId());
+                    log.info("不存在的指标,id:" + indicator.getId());
             }
-            List<Long> idList = result.stream()
-                .map(NeeSelectionModelInofBeforeVo::getId)
-                .collect(Collectors.toList());
-            //向量数据集合
             try {
-                List<MilvusModelSelectionOptrateVo> moList = milvusModelSelectionClient.search(idList, indicatorName, keyWords, topKey);
-                indicatorList.add(moList);
+                indicatorList.add(milvusModelSelectionClient.search(modelIds, indicator.getIndicatorName(), keyWords, topKey));
             } catch (Exception e) {
-                throw new RuntimeException("模型向量匹配异常。");
+                throw new RuntimeException("模型向量匹配异常。", e);
             }
-        });
-        //数据对齐操作
+        }
+        return indicatorList;
+    }
+
+    // 数据对齐
+    private Map<Long, List<MilvusModelSelectionOptrateVo>> alignByModelId(List<List<MilvusModelSelectionOptrateVo>> indicatorList) {
         Map<Long, List<MilvusModelSelectionOptrateVo>> groupedById = new HashMap<>();
         for (List<MilvusModelSelectionOptrateVo> subList : indicatorList) {
             for (MilvusModelSelectionOptrateVo item : subList) {
-                Long id = item.getModel_id();
-                groupedById.computeIfAbsent(id, k -> new ArrayList<>()).add(item);
+                groupedById.computeIfAbsent(item.getModel_id(), k -> new ArrayList<>()).add(item);
             }
         }
-        //根据指标体系信息，进行最终分数计算
-        for (NeeSelectionModelInofBeforeVo nmbVo : result) {
-            Long id = nmbVo.getId();
-            List<MilvusModelSelectionOptrateVo> relatedList = groupedById.get(id);
-            if (relatedList != null) {
-                BigDecimal finalSimilarity = BigDecimal.ZERO;
-                //转map提升查询效率
-                Map<String, BigDecimal> indicatorWeights = modIndicatorInfoVoList.stream()
-                    .collect(Collectors.toMap(
-                        ModIndicatorInfoVo::getIndicatorName,
-                        modIndicatorInfoVo -> BigDecimal.valueOf(modIndicatorInfoVo.getIndicatorWeight() / 100.0)
-                    ));
-                // 计算最终相似度(加权平均)
-                for (MilvusModelSelectionOptrateVo milvusModelSelectionOptrateVo : relatedList) {
-                    String indicatorType = milvusModelSelectionOptrateVo.getIndicator_type();
-                    BigDecimal indicatorWeight = indicatorWeights.get(indicatorType);
-                    if (indicatorWeight != null) {
-                        BigDecimal similarity = BigDecimal.valueOf(milvusModelSelectionOptrateVo.getSimilarity());
-                        finalSimilarity = finalSimilarity.add(indicatorWeight.multiply(similarity)); // 使用 add 进行累加
-                    }
-                }
-                // 设置最终相似度
-                nmbVo.setSimilarity(finalSimilarity.toString());
-            }
-        }
-        return result;
+        return groupedById;
     }
+
+    // 计算最终相似度
+    private void computeFinalSimilarity(
+        List<NeeSelectionModelInofBeforeVo> models,
+        Map<Long, List<MilvusModelSelectionOptrateVo>> groupedById,
+        List<ModIndicatorInfoVo> indicators) {
+
+        Map<String, BigDecimal> indicatorWeights = indicators.stream()
+            .collect(Collectors.toMap(
+                ModIndicatorInfoVo::getIndicatorName,
+                ind -> BigDecimal.valueOf(ind.getIndicatorWeight() / 100.0)
+            ));
+
+        for (NeeSelectionModelInofBeforeVo model : models) {
+            List<MilvusModelSelectionOptrateVo> relatedList = groupedById.get(model.getId());
+            if (relatedList == null) continue;
+
+            BigDecimal finalSimilarity = BigDecimal.ZERO;
+            for (MilvusModelSelectionOptrateVo vo : relatedList) {
+                BigDecimal weight = indicatorWeights.get(vo.getIndicator_type());
+                if (weight != null) {
+                    finalSimilarity = finalSimilarity.add(weight.multiply(BigDecimal.valueOf(vo.getSimilarity())));
+                }
+            }
+            model.setSimilarity(finalSimilarity.toString());
+        }
+    }
+
 
     /**
      * 迭代模型列表(需求创建)
@@ -151,6 +187,66 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
             throw new RuntimeException("未查询到模型相关的数据。");
         }
         return voList;
+    }
+
+    /**
+     * 模型遴选综合检索
+     */
+    @Override
+    public List<NeeSelectionModelInofBeforeVo> comprehensiveRetrieval(NeeSelectionModelInofBeforeBo bo) {
+        String question = bo.getQuestion();
+//        String question = "我想要海陆空领域内关于态势症候方向的已发布模型";
+        //提示词
+        String cons = "模型名称：{\"model_name\":\"XX模型\"}\n" +
+            "模型领域：{\"domain\":{\"海\":\"H\",\"陆\":\"L\",\"空\":\"K\",\"火箭军\":\"HJJ\"}}\n" +
+            "模型技术：{\"model_tech\": [\"Java\", \"Python\", \"C\", \"C++\"]}\n" +
+            "关键词：{\"key_words\":\"XX关键字\"}";
+        List<QueryCondition> queryConditionList = problemToCondition.generateRequirement(question, cons);
+        LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = new LambdaQueryWrapper<>();
+        for (QueryCondition qc :queryConditionList) {
+            lqw  = matchQueryConditions(lqw, qc.getField(), qc.getOp(), qc.getValue());
+        }
+        List<NeeSelectionModelInofBeforeVo> voList = baseMapper.selectVoList(lqw);
+        if(voList.isEmpty()){
+            throw new RuntimeException("未查询到模型相关的数据。");
+        }
+        return voList;
+    }
+
+    //匹配查询条件
+    private LambdaQueryWrapper<NeeSelectionModelInofBefore> matchQueryConditions(LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw, String field, String op, Object value) {
+        switch (op) {
+            case FieldOpType.EQ:
+                lqw.eq(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.NEQ:
+                lqw.ne(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.GT:
+                lqw.gt(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.GTE:
+                lqw.ge(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.LT:
+                lqw.lt(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.LTE:
+                lqw.le(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.CONTAINS:
+                lqw.like(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.IN:
+                lqw.in(FIELD_GETTER_MAP.get(field), JSONUtil.parseArray(JSONUtil.toJsonStr(value)));
+                break;
+//            case FieldOpType.BETWEEN:
+//                lqw.between(FIELD_GETTER_MAP.get(field), value, value);
+//                break;
+            default:
+                log.info("不存在的op:" + op);
+        }
+        return lqw;
     }
 
     /**

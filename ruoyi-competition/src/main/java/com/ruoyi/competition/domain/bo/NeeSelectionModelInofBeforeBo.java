@@ -118,4 +118,9 @@ public class NeeSelectionModelInofBeforeBo extends BaseEntity {
      * 任务方向
      */
     private Long taskDirection;
+
+    /**
+     * 综合检索提问
+     */
+    private String question;
 }

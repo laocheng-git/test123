@@ -111,3 +111,5 @@ ollama:
   ollamaQianWen: http://192.168.1.218:9998/v1/chat/completions
   apiKey: EMPTY
   qianWenModel: qwen/Qwen2.5-32B-Instruct
+  problemToCondition: http://192.168.1.244/v1/workflows/run
+  problemToken: Bearer app-Vj6Nx6uEazYViYY4X1mj89ag

@@ -15,6 +15,10 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 根据提示词生成对应的描述
+ * @author chengzz
+ * */
 @Slf4j
 @Component
 public class RequirementGenerator {

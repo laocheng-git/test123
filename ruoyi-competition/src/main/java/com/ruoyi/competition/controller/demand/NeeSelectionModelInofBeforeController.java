@@ -48,8 +48,17 @@ public class NeeSelectionModelInofBeforeController extends BaseController {
      */
 //    @SaCheckPermission("demand:procedureInfo:list")
     @GetMapping("/iterativeModellist")
-    public List<NeeSelectionModelInofBeforeVo> iterativeModellist(NeeSelectionModelInofBeforeBo bo) {
-        return iNeeSelectionModelInofBeforeService.iterativeModellist(bo);
+    public R<List<NeeSelectionModelInofBeforeVo>> iterativeModellist(NeeSelectionModelInofBeforeBo bo) {
+        return R.ok(iNeeSelectionModelInofBeforeService.iterativeModellist(bo));
+    }
+
+    /**
+     * 模型遴选综合检索
+     */
+//    @SaCheckPermission("demand:procedureInfo:list")
+    @GetMapping("/comprehensiveRetrieval")
+    public R<List<NeeSelectionModelInofBeforeVo>> comprehensiveRetrieval(NeeSelectionModelInofBeforeBo bo) {
+        return R.ok(iNeeSelectionModelInofBeforeService.comprehensiveRetrieval(bo));
     }
 
     /**

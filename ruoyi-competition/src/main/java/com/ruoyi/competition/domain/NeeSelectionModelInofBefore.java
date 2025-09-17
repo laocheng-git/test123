@@ -78,8 +78,6 @@ public class NeeSelectionModelInofBefore extends BaseEntity {
      */
     private String belongingField;
 
-
-
     /**
      * 任务场景
      */
