@@ -5,7 +5,9 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.json.*;
 import com.ruoyi.competition.config.QueryCondition;
 import lombok.extern.slf4j.Slf4j;
@@ -68,8 +70,7 @@ public class ProblemToCondition {
                     sb.append(line);
                 }
                 JSONObject jsonResponse = JSONUtil.parseObj(sb.toString());
-//                System.out.println(jsonResponse.toStringPretty());
-                log.info(jsonResponse.toStringPretty());
+                log.info("模型返回数据：" + jsonResponse.toStringPretty());
                 finalList = parseFilters(jsonResponse);
             }
         } catch (Exception e) {
@@ -84,28 +85,23 @@ public class ProblemToCondition {
      * */
     private List<QueryCondition> parseFilters(JSONObject responseJson) {
         try {
-            JSONObject data = responseJson.getJSONObject("data");
-            JSONObject outputs = data.getJSONObject("outputs");
-            JSONObject conditions = outputs.getJSONObject("conditions_object");
-            JSONArray filters = conditions.getJSONArray("filters");
-            if (filters == null || filters.size() == 0) {
+            JSONObject outputs = responseJson
+                .getJSONObject("data")
+                .getJSONObject("outputs");
+            JSONArray filters = outputs
+                .getJSONObject("conditions_object")
+                .getJSONArray("filters");
+            if (CollUtil.isEmpty(filters)) {
                 throw new RuntimeException("未获取到filters相关的数据");
             }
-            List<QueryCondition> qcList = new ArrayList<>();
-            for (int i = 0; i < filters.size(); i++) {
-                QueryCondition qc = new QueryCondition();
-                JSONObject filter = filters.getJSONObject(i);
-                String field = filter.getStr("field");
-                String operation = filter.getStr("op");
-                Object value = filter.get("value");  // 可能是单个值或数组
-                String type = filter.getStr("type");
-                qc.setField(field)
-                    .setOp(operation)
-                    .setValue(value)
-                    .setType(type);
-                qcList.add(qc);
-            }
-            return qcList;
+            return filters.stream()
+                .map(obj -> (JSONObject) obj)
+                .map(filter -> new QueryCondition()
+                    .setField(filter.getStr("field"))
+                    .setOp(filter.getStr("op"))
+                    .setValue(filter.get("value")) // 可能是单个值或数组
+                    .setType(filter.getStr("type")))
+                .collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException("解析筛选条件时发生错误: " + e.getMessage());
         }
