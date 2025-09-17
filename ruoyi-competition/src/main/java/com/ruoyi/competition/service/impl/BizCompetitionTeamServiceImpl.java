@@ -328,7 +328,7 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
         }
 
         // 校验业务对应的相关赛事,是否有申请通过且未结束的;如果存在则不允许操作
-        boolean checkFlag = this.validateRelateCompetition(dismissBo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(), true);
+        boolean checkFlag = this.validateRelateCompetition(dismissBo.getTeamId(), CompetitionBizTypeEnum.TEAM.getCode(), false);
         if (!checkFlag) {
             throw new ValidateParamException("团队存在关联比赛,不允许解散队伍");
         }
