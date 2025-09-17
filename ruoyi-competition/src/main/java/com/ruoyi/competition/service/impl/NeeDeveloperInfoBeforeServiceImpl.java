@@ -1,15 +1,22 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.competition.config.QueryCondition;
+import com.ruoyi.competition.config.ollama.ProblemToCondition;
+import com.ruoyi.competition.constant.FieldNameType;
+import com.ruoyi.competition.constant.FieldOpType;
 import com.ruoyi.competition.domain.bo.DevelopSelectMatchReqBo;
 import com.ruoyi.competition.mapper.RDeptPersonMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.ruoyi.competition.domain.bo.NeeDeveloperInfoBeforeBo;
 import com.ruoyi.competition.domain.vo.NeeDeveloperInfoBeforeVo;
@@ -17,6 +24,7 @@ import com.ruoyi.competition.domain.NeeDeveloperInfoBefore;
 import com.ruoyi.competition.mapper.NeeDeveloperInfoBeforeMapper;
 import com.ruoyi.competition.service.INeeDeveloperInfoBeforeService;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -27,12 +35,20 @@ import java.util.Collection;
  * @author ruoyi
  * @date 2025-09-03
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBeforeService {
 
     private final NeeDeveloperInfoBeforeMapper baseMapper;
     private final RDeptPersonMapper rDeptPersonMapper;
+    private final ProblemToCondition problemToCondition;
+    private static final Map<String, SFunction<NeeDeveloperInfoBefore, ?>> FIELD_GETTER_MAP = new HashMap<>();
+    static {
+        FIELD_GETTER_MAP.put(FieldNameType.MODEL_NAME, NeeDeveloperInfoBefore::getDevelopName);
+        FIELD_GETTER_MAP.put(FieldNameType.DOMAIN, NeeDeveloperInfoBefore::getDevelopUnit);
+        FIELD_GETTER_MAP.put(FieldNameType.MODEL_TECH, NeeDeveloperInfoBefore::getDevelopDepartment);
+    }
 
     /**
      * 查询需求开发者信息(前)
@@ -51,6 +67,92 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
         lqw.orderByDesc(NeeDeveloperInfoBefore::getAbilityEvaluation);
         Page<NeeDeveloperInfoBeforeVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
+    }
+
+    /**
+     * 开发者遴选综合检索
+     */
+    @Override
+    public List<NeeDeveloperInfoBeforeVo> iterativeModellist(NeeDeveloperInfoBeforeBo bo) {
+        String question = bo.getQuestion();
+        //提示词
+        //TODO 修改对应改的提示词
+        String cons = "{\n" +
+            "    \"模型名称\": {\n" +
+            "        \"field_name\": \"model_name\",\n" +
+            "        \"desc\": \"匹配到的模型名称信息\"\n" +
+            "    },\n" +
+            "    \"模型领域\": {\n" +
+            "        \"field_name\": \"domain\",\n" +
+            "        \"desc\": \"匹配到的模型领域信息\",\n" +
+            "        \"mapping\": {\n" +
+            "            \"海\": \"H\",\n" +
+            "            \"陆\": \"L\",\n" +
+            "            \"空\": \"K\",\n" +
+            "            \"火箭军\": \"HJJ\"\n" +
+            "        }\n" +
+            "    },\n" +
+            "    \"模型技术\": {\n" +
+            "        \"field_name\": \"tech\",\n" +
+            "        \"desc\": \"匹配到的模型技术信息\",\n" +
+            "        \"mapping\": {\n" +
+            "            \"Java\": \"Java\",\n" +
+            "            \"Python\": \"Python\",\n" +
+            "            \"C\": \"C\",\n" +
+            "            \"C++\": \"C++\"\n" +
+            "        }\n" +
+            "    },\n" +
+            "    \"关键词\": {\n" +
+            "        \"field_name\": \"key_words\",\n" +
+            "        \"desc\": \"匹配到的关键词信息\"\n" +
+            "    }\n" +
+            "}";
+        List<QueryCondition> queryConditionList = problemToCondition.generateRequirement(question, cons);
+        LambdaQueryWrapper<NeeDeveloperInfoBefore> lqw = new LambdaQueryWrapper<>();
+        for (QueryCondition qc :queryConditionList) {
+            lqw  = matchQueryConditions(lqw, qc.getField(), qc.getOp(), qc.getValue());
+        }
+        List<NeeDeveloperInfoBeforeVo> voList = baseMapper.selectVoList(lqw);
+        if(voList.isEmpty()){
+            throw new RuntimeException("未查询到模型相关的数据。");
+        }
+        return voList;
+    }
+
+    //匹配查询条件
+    private LambdaQueryWrapper<NeeDeveloperInfoBefore> matchQueryConditions(LambdaQueryWrapper<NeeDeveloperInfoBefore> lqw, String field, String op, Object value) {
+        switch (op) {
+            case FieldOpType.EQ:
+                lqw.eq(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.NEQ:
+                lqw.ne(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.GT:
+                lqw.gt(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.GTE:
+                lqw.ge(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.LT:
+                lqw.lt(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.LTE:
+                lqw.le(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.CONTAINS:
+                lqw.like(FIELD_GETTER_MAP.get(field), value);
+                break;
+            case FieldOpType.IN:
+                lqw.in(FIELD_GETTER_MAP.get(field), JSONUtil.parseArray(JSONUtil.toJsonStr(value)));
+                break;
+//            case FieldOpType.BETWEEN:
+//                lqw.between(FIELD_GETTER_MAP.get(field), value, value);
+//                break;
+            default:
+                log.info("不存在的op:" + op);
+        }
+        return lqw;
     }
 
     /**

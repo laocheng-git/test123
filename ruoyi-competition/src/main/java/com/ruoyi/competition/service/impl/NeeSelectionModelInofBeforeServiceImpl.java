@@ -195,12 +195,37 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
     @Override
     public List<NeeSelectionModelInofBeforeVo> comprehensiveRetrieval(NeeSelectionModelInofBeforeBo bo) {
         String question = bo.getQuestion();
-//        String question = "我想要海陆空领域内关于态势症候方向的已发布模型";
         //提示词
-        String cons = "模型名称：{\"model_name\":\"具体的模型名称信息\"}\n" +
-            "模型领域：{\"domain\":{\"海\":\"H\",\"陆\":\"L\",\"空\":\"K\",\"火箭军\":\"HJJ\"}}\n" +
-            "模型技术：{\"model_tech\": [\"Java\", \"Python\", \"C\", \"C++\"]}\n" +
-            "关键词：{\"key_words\":\"问题中提到关键字信息，解析后是条件查询下的相应关键词列表\"}";
+        String cons = "{\n" +
+            "    \"模型名称\": {\n" +
+            "        \"field_name\": \"model_name\",\n" +
+            "        \"desc\": \"匹配到的模型名称信息\"\n" +
+            "    },\n" +
+            "    \"模型领域\": {\n" +
+            "        \"field_name\": \"domain\",\n" +
+            "        \"desc\": \"匹配到的模型领域信息\",\n" +
+            "        \"mapping\": {\n" +
+            "            \"海\": \"H\",\n" +
+            "            \"陆\": \"L\",\n" +
+            "            \"空\": \"K\",\n" +
+            "            \"火箭军\": \"HJJ\"\n" +
+            "        }\n" +
+            "    },\n" +
+            "    \"模型技术\": {\n" +
+            "        \"field_name\": \"tech\",\n" +
+            "        \"desc\": \"匹配到的模型技术信息\",\n" +
+            "        \"mapping\": {\n" +
+            "            \"Java\": \"Java\",\n" +
+            "            \"Python\": \"Python\",\n" +
+            "            \"C\": \"C\",\n" +
+            "            \"C++\": \"C++\"\n" +
+            "        }\n" +
+            "    },\n" +
+            "    \"关键词\": {\n" +
+            "        \"field_name\": \"key_words\",\n" +
+            "        \"desc\": \"匹配到的关键词信息\"\n" +
+            "    }\n" +
+            "}";
         List<QueryCondition> queryConditionList = problemToCondition.generateRequirement(question, cons);
         LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = new LambdaQueryWrapper<>();
         for (QueryCondition qc :queryConditionList) {

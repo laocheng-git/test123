@@ -28,6 +28,11 @@ public interface INeeDeveloperInfoBeforeService {
     TableDataInfo<NeeDeveloperInfoBeforeVo> queryPageList(NeeDeveloperInfoBeforeBo bo, PageQuery pageQuery);
 
     /**
+     * 开发者遴选综合检索
+     */
+    List<NeeDeveloperInfoBeforeVo> iterativeModellist(NeeDeveloperInfoBeforeBo bo);
+
+    /**
      * 查询需求开发者信息(前)列表
      */
     List<NeeDeveloperInfoBeforeVo> queryList(NeeDeveloperInfoBeforeBo bo);

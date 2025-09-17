@@ -49,6 +49,16 @@ public class NeeDeveloperInfoBeforeController extends BaseController {
     }
 
     /**
+     * 开发者遴选综合检索
+     */
+//    @SaCheckPermission("system:developerInfoBefore:list")
+    @GetMapping("/iterativeDeveloperlist")
+    public List<NeeDeveloperInfoBeforeVo> iterativeDeveloperlist(NeeDeveloperInfoBeforeBo bo) {
+        return iNeeDeveloperInfoBeforeService.iterativeModellist(bo);
+    }
+
+
+    /**
      * 导出需求开发者信息(前)列表
      */
 //    @SaCheckPermission("system:developerInfoBefore:export")

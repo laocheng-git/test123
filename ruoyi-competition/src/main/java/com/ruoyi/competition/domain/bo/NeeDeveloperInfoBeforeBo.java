@@ -86,5 +86,10 @@ public class NeeDeveloperInfoBeforeBo extends BaseEntity {
     @NotNull(message = "需求id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long demandId;
 
+    /**
+     * 综合检索提问
+     */
+    private String question;
+
 
 }
