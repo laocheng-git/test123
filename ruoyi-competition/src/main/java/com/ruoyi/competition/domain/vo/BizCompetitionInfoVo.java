@@ -405,4 +405,11 @@ public class BizCompetitionInfoVo implements Serializable {
      * 报名ID
      */
     private Long oldApplyId;
+
+
+    /**
+     * 算法
+     */
+    private String algorithmMethod;
+    private String algorithmMethodName;
 }

@@ -66,4 +66,6 @@ public interface IBizEcoCommunityService {
     Boolean cancelLikeComment(ApiCommentReqBo.CancelLikeCommentBo bo);
 
     List<BizEcoCommunityVo> selectVoList(LambdaQueryWrapper<BizEcoCommunity> lqw);
+
+    List<BizEcoCommunityVo> more(Long parentId);
 }

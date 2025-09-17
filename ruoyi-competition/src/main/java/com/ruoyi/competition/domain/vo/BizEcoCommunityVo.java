@@ -101,4 +101,16 @@ public class BizEcoCommunityVo implements Serializable {
      * 收藏人数
      */
     private Long collectNum;
+
+    /**
+     * 是否收藏
+     */
+    private Boolean isCollect = false;
+    private Long collectId;
+
+    /**
+     * 是否点赞
+     */
+    private Boolean isLike = false;
+    private Long likeId;
 }

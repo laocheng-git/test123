@@ -37,7 +37,7 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
     }
 
     @Override
-    public Boolean insertData(BizCompetitionDatasetInfoBo bo) {
+    public Long insertData(BizCompetitionDatasetInfoBo bo) {
         Long competitionId = bo.getBizId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
@@ -92,7 +92,7 @@ public class StandarsetHandler  extends AbstractDatasetHandler {
         if (flag) {
             bo.setId(add.getId());
         }
-        return flag;
+        return add.getId();
     }
 
     @Transactional(rollbackFor = Exception.class)

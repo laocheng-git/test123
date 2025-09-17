@@ -1,13 +1,11 @@
 package com.ruoyi.competition.domain;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
-import java.util.Date;
-import java.math.BigDecimal;
-
-import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 需求开发者信息对象 nee_demand_developer_info
@@ -62,7 +60,7 @@ public class NeeDemandDeveloperInfo extends BaseEntity {
     /**
      * 能力评分
      */
-    private String abilityEvaluation;
+    private Double abilityEvaluation;
     /**
      * 联系方式
      */

@@ -38,7 +38,7 @@ public class DatasetHandler extends AbstractDatasetHandler {
     }
 
     @Override
-    public Boolean insertData(BizCompetitionDatasetInfoBo bo) {
+    public Long insertData(BizCompetitionDatasetInfoBo bo) {
         Long competitionId = bo.getBizId();
         BizCompetitionInfoVo bizCompetitionInfoVo = competitionInfoRepository.selectVoById(competitionId);
         if (bizCompetitionInfoVo == null) {
@@ -53,7 +53,8 @@ public class DatasetHandler extends AbstractDatasetHandler {
         Long status = bizCompetitionInfoVo.getStatus();
         if (!Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
             CompetitionStatusEnum.PASS.getCode(),
-            CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
+            CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode(),
+            CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode()
         ).contains(status)) {
             throw new ValidateParamException("该赛事状态不能进行操数据集");
         }
@@ -90,7 +91,7 @@ public class DatasetHandler extends AbstractDatasetHandler {
         if (flag) {
             bo.setId(add.getId());
         }
-        return flag;
+        return add.getId();
     }
 
     @Override

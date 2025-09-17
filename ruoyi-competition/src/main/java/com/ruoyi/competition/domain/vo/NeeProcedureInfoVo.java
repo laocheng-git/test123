@@ -1,7 +1,5 @@
 package com.ruoyi.competition.domain.vo;
 
-import java.util.Date;
-
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -11,6 +9,7 @@ import com.ruoyi.competition.domain.NeeStateTracing;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -265,5 +264,7 @@ public class NeeProcedureInfoVo implements Serializable {
      * */
     private Date applicationTime;
 
+
+    private Date updateTime;
 
 }

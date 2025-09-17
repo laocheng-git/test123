@@ -37,7 +37,7 @@ public interface IBizCompetitionDatasetInfoService {
     /**
      * 新增赛事数据集维护
      */
-    Boolean insertByBo(BizCompetitionDatasetInfoBo bo);
+    Long insertByBo(BizCompetitionDatasetInfoBo bo);
 
     /**
      * 修改赛事数据集维护

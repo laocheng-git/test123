@@ -219,4 +219,9 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private String applyPassMemberAvatar;
 
+    /**
+     * 算法
+     */
+    private String algorithmMethod;
+
 }

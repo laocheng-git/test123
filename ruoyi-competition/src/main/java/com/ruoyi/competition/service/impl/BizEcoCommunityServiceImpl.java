@@ -163,11 +163,51 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
             String childCommentJson = vo.getChildCommentJson();
             if (StringUtils.isNotBlank(childCommentJson)) {
                 List<BizEcoCommunityVo> childCommentList = JsonUtils.parseArray(childCommentJson, BizEcoCommunityVo.class);
+
+                for (BizEcoCommunityVo bizEcoCommunityVo : childCommentList) {
+                    BizCompetitionCollect competitionCollect = bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>()
+                        .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
+                        .eq(BizCompetitionCollect::getBizId, bizEcoCommunityVo.getId())
+                        .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode())
+                        .last("limit 1")
+                    );
+                    if (competitionCollect != null) {
+                        bizEcoCommunityVo.setIsCollect(true);
+                        bizEcoCommunityVo.setCollectId(competitionCollect.getId());
+                    }
+
+                    BizCommentLike competitionLike = bizCommentLikeMapper.selectOne(new LambdaQueryWrapper<BizCommentLike>().eq(BizCommentLike::getUserId, LoginHelper.getUserId())
+                        .eq(BizCommentLike::getBizId, competitionId)
+                        .eq(BizCommentLike::getCommentId, bizEcoCommunityVo.getId())
+                        .eq(BizCommentLike::getBizType, EcoBizTypeEnum.COMPETITION_COMMENT.getCode()).last("limit 1")
+                    );
+                    if (competitionLike != null) {
+                        bizEcoCommunityVo.setIsLike(true);
+                        bizEcoCommunityVo.setLikeId(competitionLike.getId());
+                    }
+                    // 统计点赞条数
+                    Long collectNum = bizCompetitionCollectMapper.selectCount(new LambdaQueryWrapper<BizCompetitionCollect>()
+                            .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
+                            .eq(BizCompetitionCollect::getBizId, bizEcoCommunityVo.getId())
+                            .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode())
+                            );
+                    // 统计收藏条数
+                    Long likeNum = bizCommentLikeMapper.selectCount(new LambdaQueryWrapper<BizCommentLike>()
+                        .eq(BizCommentLike::getBizId, competitionId)
+                        .eq(BizCommentLike::getBizId, bizEcoCommunityVo.getId())
+                        .eq(BizCommentLike::getBizType, EcoBizTypeEnum.COMPETITION_COMMENT.getCode())
+                    );
+                    bizEcoCommunityVo.setCollectNum(collectNum);
+                    bizEcoCommunityVo.setLikeNum(likeNum);
+                }
                 treeVo.setChildrenList(childCommentList);
             }
             Long id = vo.getId();
-            BizCompetitionCollect competitionCollect = bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>().eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
-                        .eq(BizCompetitionCollect::getBizId, id).eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode()).last("limit 1")
+            BizCompetitionCollect competitionCollect = bizCompetitionCollectMapper.selectOne(new LambdaQueryWrapper<BizCompetitionCollect>()
+                            .eq(BizCompetitionCollect::getUserId, LoginHelper.getUserId())
+                            .eq(BizCompetitionCollect::getBizId, id)
+                            .eq(BizCompetitionCollect::getBizType, CollectTypeEnum.COMMENT.getCode())
+                            .last("limit 1")
             );
             if (competitionCollect != null) {
                 treeVo.setIsCollect(true);
@@ -591,5 +631,12 @@ public class BizEcoCommunityServiceImpl implements IBizEcoCommunityService {
     @Override
     public List<BizEcoCommunityVo> selectVoList(LambdaQueryWrapper<BizEcoCommunity> lqw) {
         return baseMapper.selectVoList(lqw);
+    }
+
+    @Override
+    public List<BizEcoCommunityVo> more(Long parentId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<BizEcoCommunity>()
+            .eq(BizEcoCommunity::getParentId, parentId)
+            .orderByDesc(BizEcoCommunity::getCreateTime));
     }
 }

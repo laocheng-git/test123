@@ -64,7 +64,7 @@ public class NeeDemandDeveloperInfoServiceImpl implements INeeDemandDeveloperInf
         lqw.like(StringUtils.isNotBlank(bo.getDevelopName()), NeeDemandDeveloperInfo::getDevelopName, bo.getDevelopName());
         lqw.eq(StringUtils.isNotBlank(bo.getDevelopUnit()), NeeDemandDeveloperInfo::getDevelopUnit, bo.getDevelopUnit());
         lqw.eq(StringUtils.isNotBlank(bo.getDevelopDepartment()), NeeDemandDeveloperInfo::getDevelopDepartment, bo.getDevelopDepartment());
-        lqw.eq(StringUtils.isNotBlank(bo.getAbilityEvaluation()), NeeDemandDeveloperInfo::getAbilityEvaluation, bo.getAbilityEvaluation());
+        lqw.eq(bo.getAbilityEvaluation()!=null, NeeDemandDeveloperInfo::getAbilityEvaluation, bo.getAbilityEvaluation());
         lqw.eq(StringUtils.isNotBlank(bo.getContactInformation()), NeeDemandDeveloperInfo::getContactInformation, bo.getContactInformation());
         return lqw;
     }

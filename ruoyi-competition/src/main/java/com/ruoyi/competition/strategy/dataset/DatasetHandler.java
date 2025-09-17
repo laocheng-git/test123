@@ -10,7 +10,7 @@ public interface DatasetHandler {
 
     String getBizType();
 
-    Boolean insertData(BizCompetitionDatasetInfoBo bo);
+    Long insertData(BizCompetitionDatasetInfoBo bo);
 
     Boolean apply(BizCompetitionDatasetInfoVo bizCompetitionDatasetInfoVo);
 }
