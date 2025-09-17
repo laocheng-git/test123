@@ -30,7 +30,7 @@ public interface INeeDeveloperInfoBeforeService {
     /**
      * 开发者遴选综合检索
      */
-    List<NeeDeveloperInfoBeforeVo> iterativeModellist(NeeDeveloperInfoBeforeBo bo);
+    List<NeeDeveloperInfoBeforeVo> iterativeDeveloperByKeyword(String keyword);
 
     /**
      * 查询需求开发者信息(前)列表

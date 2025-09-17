@@ -170,4 +170,9 @@ public class BizCompetitionModelVo implements Serializable {
      * 自动评分失败原因
      */
     private String autoScoreRemark;
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
 }

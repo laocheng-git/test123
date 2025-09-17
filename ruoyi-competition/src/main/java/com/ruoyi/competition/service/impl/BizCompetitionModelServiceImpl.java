@@ -714,19 +714,25 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             return Collections.emptyList();
         }
 
-        for (BizCompetitionModelVo modelVo : bizCompetitionModelList) {
+       /* for (BizCompetitionModelVo modelVo : bizCompetitionModelList) {
             Double score = modelVo.getScore();
             if (score == null) {
                 throw new ValidateParamException("存在模型还没有自动分数,请稍后操作");
             }
-        }
+        }*/
         // 获取每个人的最高分， 并给最后结果从高到底排序
         Map<Long, BizCompetitionModelVo> teamHighestScoreMap = bizCompetitionModelList.stream()
             .filter(model -> model.getBizId() != null && model.getScore() != null) // 过滤掉空值
             .collect(Collectors.toMap(
                 BizCompetitionModelVo::getBizId, // 按teamId分组
                 Function.identity(), // 保存实体
-                (model1, model2) -> model1.getScore().compareTo(model2.getScore())>0 ? model1 : model2 // 保留分数高的
+                (model1, model2) ->
+                {
+                    if (model1.getScore().compareTo(model2.getScore())==0) {
+                        return model1.getSubmitTime().after(model2.getSubmitTime())? model1 : model2;
+                    }
+                    return model1.getScore().compareTo(model2.getScore())>0 ? model1 : model2; // 保留分数高的
+                }
             ));
         // 转换为CompetitionHighScoreModelVo并按分数降序排序
         return teamHighestScoreMap.values().stream()
