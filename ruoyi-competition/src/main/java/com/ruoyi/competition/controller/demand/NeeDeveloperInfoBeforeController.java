@@ -52,11 +52,11 @@ public class NeeDeveloperInfoBeforeController extends BaseController {
      */
 //    @SaCheckPermission("system:developerInfoBefore:list")
     @GetMapping("/iterativeDeveloperlist")
-    public List<NeeDeveloperInfoBeforeVo> iterativeDeveloperByKeyword(@RequestParam String keyword) {
+    public R<List<NeeDeveloperInfoBeforeVo>> iterativeDeveloperByKeyword(@RequestParam String keyword) {
         if (StringUtils.isBlank(keyword)) {
             throw new RuntimeException("关键词不能为空");
         }
-        return iNeeDeveloperInfoBeforeService.iterativeDeveloperByKeyword(keyword);
+        return R.ok(iNeeDeveloperInfoBeforeService.iterativeDeveloperByKeyword(keyword));
     }
 
 

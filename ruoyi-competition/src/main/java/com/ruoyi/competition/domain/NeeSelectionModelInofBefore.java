@@ -54,7 +54,7 @@ public class NeeSelectionModelInofBefore extends BaseEntity {
     /**
      * 反馈分数
      */
-    private String feedbackScore;
+    private Double feedbackScore;
     /**
      * 提交时间
      */
