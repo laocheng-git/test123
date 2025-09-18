@@ -1,29 +1,24 @@
 package com.ruoyi.competition.controller.admin;
 
 import com.ruoyi.common.annotation.Log;
-import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.core.validate.AddGroup;
-import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationBo;
 import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationCorrectBo;
-import com.ruoyi.competition.domain.vo.BizModelFeedbackEvaluationVo;
+import com.ruoyi.competition.domain.bo.NeeSelectionModelInofBeforeBo;
 import com.ruoyi.competition.domain.vo.FeedbackEvaluationCompareVO;
-import com.ruoyi.competition.service.IBizModelFeedbackEvaluationService;
+import com.ruoyi.competition.domain.vo.ModelCorrectDetailVO;
+import com.ruoyi.competition.domain.vo.ModelDetailVO;
+import com.ruoyi.competition.domain.vo.NeeSelectionModelInofBeforeVo;
+import com.ruoyi.competition.service.IBizModelScoreService;
+import com.ruoyi.competition.service.INeeSelectionModelInofBeforeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * 后台接口————模型反馈评价
@@ -37,26 +32,16 @@ import java.util.List;
 @RequestMapping("/competition/modelFeedbackEvaluation")
 public class BizModelFeedbackEvaluationController extends BaseController {
 
-    private final IBizModelFeedbackEvaluationService iBizModelFeedbackEvaluationService;
+    private final INeeSelectionModelInofBeforeService modelInfoBeforeService;
+    private final IBizModelScoreService bizModelScoreService;
 
     /**
      * 查询模型反馈评价列表
      */
     // @SaCheckPermission("competition:modelFeedbackEvaluation:list")
     @PostMapping("/list")
-    public TableDataInfo<BizModelFeedbackEvaluationVo> list(@RequestBody BizModelFeedbackEvaluationBo bo, PageQuery pageQuery) {
-        return iBizModelFeedbackEvaluationService.queryPageList(bo, pageQuery);
-    }
-
-    /**
-     * 导出模型反馈评价列表
-     */
-    // @SaCheckPermission("competition:modelFeedbackEvaluation:export")
-    @Log(title = "模型反馈评价", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(BizModelFeedbackEvaluationBo bo, HttpServletResponse response) {
-        List<BizModelFeedbackEvaluationVo> list = iBizModelFeedbackEvaluationService.queryList(bo);
-        ExcelUtil.exportExcel(list, "模型反馈评价", BizModelFeedbackEvaluationVo.class, response);
+    public TableDataInfo<NeeSelectionModelInofBeforeVo> list(@RequestBody NeeSelectionModelInofBeforeBo bo, PageQuery pageQuery) {
+        return modelInfoBeforeService.pageList(bo, pageQuery);
     }
 
     /**
@@ -66,45 +51,23 @@ public class BizModelFeedbackEvaluationController extends BaseController {
      */
     // @SaCheckPermission("competition:modelFeedbackEvaluation:query")
     @GetMapping("/{id}")
-    public R<BizModelFeedbackEvaluationVo> getInfo(@NotNull(message = "主键不能为空")
+    public R<ModelDetailVO> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
-        return R.ok(iBizModelFeedbackEvaluationService.queryById(id));
+        return R.ok(bizModelScoreService.detail(id));
     }
 
     /**
-     * 新增模型反馈评价
-     */
-    // @SaCheckPermission("competition:modelFeedbackEvaluation:add")
-    @Log(title = "模型反馈评价", businessType = BusinessType.INSERT)
-    @RepeatSubmit()
-    @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody BizModelFeedbackEvaluationBo bo) {
-        return toAjax(iBizModelFeedbackEvaluationService.insertByBo(bo));
-    }
-
-    /**
-     * 修改模型反馈评价
-     */
-    // @SaCheckPermission("competition:modelFeedbackEvaluation:edit")
-    @Log(title = "模型反馈评价", businessType = BusinessType.UPDATE)
-    @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody BizModelFeedbackEvaluationBo bo) {
-        return toAjax(iBizModelFeedbackEvaluationService.updateByBo(bo));
-    }
-
-    /**
-     * 删除模型反馈评价
+     * 获取模型反馈评价详细信息
      *
-     * @param ids 主键串
+     * @param id 主键
      */
-    // @SaCheckPermission("competition:modelFeedbackEvaluation:remove")
-    @Log(title = "模型反馈评价", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
-                          @PathVariable Long[] ids) {
-        return toAjax(iBizModelFeedbackEvaluationService.deleteWithValidByIds(Arrays.asList(ids), true));
+    // @SaCheckPermission("competition:modelFeedbackEvaluation:query")
+    @GetMapping("/getCorrect/{id}")
+    public R<ModelCorrectDetailVO> getCorrectInfo(@NotNull(message = "主键不能为空")
+                                    @PathVariable Long id) {
+        return R.ok(bizModelScoreService.getCorrectInfo(id));
     }
+
 
     /**
      * 人工校正
@@ -115,7 +78,7 @@ public class BizModelFeedbackEvaluationController extends BaseController {
     @PostMapping("/correct")
     public R<Void> correct(@RequestBody BizModelFeedbackEvaluationCorrectBo bo) {
 
-        return toAjax(iBizModelFeedbackEvaluationService.correct(bo));
+        return toAjax(bizModelScoreService.correct(bo));
     }
 
     /**
@@ -125,8 +88,8 @@ public class BizModelFeedbackEvaluationController extends BaseController {
      */
     @Log(title = "模型反馈评价-对比分析", businessType = BusinessType.OTHER)
     @PostMapping("/compare/{ids}")
-    public R<FeedbackEvaluationCompareVO> compare(@PathVariable("ids") String ids) {
+    public R<FeedbackEvaluationCompareVO> compare(@PathVariable("ids") Long[] ids) {
 
-        return R.ok(iBizModelFeedbackEvaluationService.compare(ids));
+        return R.ok(bizModelScoreService.compare(ids));
     }
 }

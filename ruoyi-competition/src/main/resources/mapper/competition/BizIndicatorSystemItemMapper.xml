@@ -21,6 +21,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime" column="update_time"/>
         <result property="indicatorClass" column="indicator_class"/>
         <result property="bizType" column="biz_type"/>
+        <result property="systemVersion" column="system_version"/>
     </resultMap>
 
 

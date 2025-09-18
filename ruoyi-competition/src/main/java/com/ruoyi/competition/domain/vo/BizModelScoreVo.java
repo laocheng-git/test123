@@ -69,5 +69,9 @@ public class BizModelScoreVo implements Serializable {
     @ExcelProperty(value = "业务类型")
     private Long bizType;
 
+    /**
+     * 模型名称
+     */
+    private String modelName;
 
 }

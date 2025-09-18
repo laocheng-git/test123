@@ -30,7 +30,6 @@ import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
 import com.ruoyi.competition.service.IBizModelFeedbackEvaluationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -299,7 +298,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
      */
     @Override
     public Boolean correct(BizModelFeedbackEvaluationCorrectBo bo) {
-        Long id = bo.getId();
+      /*  Long id = bo.getId();
         List<BizModelFeedbackEvaluationItemVo> bfeedbackEvaluationItemList = modelFeedbackEvaluationItemMapper.selectVoList(new LambdaQueryWrapper<BizModelFeedbackEvaluationItem>()
                                                                                 .eq(BizModelFeedbackEvaluationItem::getEvaluationId, id));
         if (CollectionUtils.isEmpty(bfeedbackEvaluationItemList)) {
@@ -325,7 +324,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         this.validateDetailData(realismData, bfeedbackEvaluationItemList);
 
         // 保存评价数据
-        this.saveEvaluationData(bo);
+        this.saveEvaluationData(bo);*/
         return true;
     }
 
@@ -358,9 +357,9 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         FeedbackEvaluationCompareVO evaluationCompareVO = new FeedbackEvaluationCompareVO();
         evaluationCompareVO.setBaseItems(this.convertBaseItems(evaluationVoList));
         evaluationCompareVO.setScoreItems(this.convertScoreItems(evaluationVoList));
-        evaluationCompareVO.setQualityItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_QUALITY.getCode()));
-        evaluationCompareVO.setContributionItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_CONTRIBUTION.getCode()));
-        evaluationCompareVO.setRealismItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_FIDELITY.getCode()));
+//        evaluationCompareVO.setQualityItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_QUALITY.getCode()));
+//        evaluationCompareVO.setContributionItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_CONTRIBUTION.getCode()));
+//        evaluationCompareVO.setRealismItemList(this.convertDataItems(evaluationVoList, evaluationItemVoList,IndicatorClassEnum.MODEL_FIDELITY.getCode()));
 
         return evaluationCompareVO;
     }
@@ -555,7 +554,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         for(Map.Entry<String, List<BizModelFeedbackEvaluationItemVo>> entry : evaluationItemMap.entrySet()){
             FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItem dataItem = new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItem();
             String nodeName = entry.getKey();
-            dataItem.setNodeName(nodeName);
+            dataItem.setTitleName(nodeName);
 
             List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItemDetail> detailList = new ArrayList<>();
             List<BizModelFeedbackEvaluationItemVo> itemVoList = entry.getValue();
@@ -564,7 +563,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
                 Double systemScore = bizModelFeedbackEvaluationItemVo.getSystemScore();
                 Double checkScore = bizModelFeedbackEvaluationItemVo.getCheckScore();
                 BizModelFeedbackEvaluationVo bizModelFeedbackEvaluationVo = evaluationVoList.stream().filter(item -> item.getSystemId().equals(systemId)).findFirst().orElse(null);
-                detailList.add(new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItemDetail(bizModelFeedbackEvaluationVo.getName(), checkScore!=null?checkScore:systemScore));
+//                detailList.add(new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareDataItemDetail(bizModelFeedbackEvaluationVo.getName(), checkScore!=null?checkScore:systemScore));
             }
             dataItem.setDetailList(detailList);
             resultList.add(dataItem);
@@ -577,8 +576,8 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         List<FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem> resultList = new ArrayList<>();
         for (BizModelFeedbackEvaluationVo evaluationVo : evaluationVoList) {
             FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem scoreItem = new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareScoreItem();
-            scoreItem.setName(evaluationVo.getName());
-            scoreItem.setSocre(evaluationVo.getScore());
+            scoreItem.setModelName(evaluationVo.getName());
+            scoreItem.setScore(evaluationVo.getScore());
             resultList.add(scoreItem);
         }
         return resultList;
@@ -589,15 +588,15 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
         for (BizModelFeedbackEvaluationVo evaluationVo : evaluationVoList) {
             FeedbackEvaluationCompareVO.FeedbackEvaluationCompareBaseItem baseItem = new FeedbackEvaluationCompareVO.FeedbackEvaluationCompareBaseItem();
             BeanUtil.copyProperties(evaluationVo, baseItem);
-            baseItem.setModelFieldDesc(modelFieldMap.get(evaluationVo.getModelField()+""));
-            baseItem.setTechClassDesc(techClassMap.get(evaluationVo.getTechClass()+""));
+//            baseItem.setModelFieldDesc(modelFieldMap.get(evaluationVo.getModelField()+""));
+//            baseItem.setTechClassDesc(techClassMap.get(evaluationVo.getTechClass()+""));
             baseItems.add(baseItem);
         }
         return baseItems;
     }
 
     private void saveEvaluationData(BizModelFeedbackEvaluationCorrectBo bo) {
-        Long id = bo.getId();
+     /*   Long id = bo.getId();
         Double score = bo.getScore();
         BizModelFeedbackEvaluation update = new BizModelFeedbackEvaluation();
         update.setId(id);
@@ -610,7 +609,7 @@ public class BizModelFeedbackEvaluationServiceImpl implements IBizModelFeedbackE
 
         this.saveDetailData(qualityData);
         this.saveDetailData(contributionData);
-        this.saveDetailData(realismData);
+        this.saveDetailData(realismData);*/
 
     }
 

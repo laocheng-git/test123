@@ -8,7 +8,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDictData;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
@@ -24,6 +23,7 @@ import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.IndicatorSystemBizTypeEnum;
 import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
 import com.ruoyi.competition.facade.IndicatorSystemFacadeService;
+import com.ruoyi.competition.jobs.ModelCalcScoreJob;
 import com.ruoyi.competition.mapper.BizIndicatorSystemMapper;
 import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
 import com.ruoyi.competition.strategy.indicatorSystem.AbstractSystemHandler;
@@ -44,6 +44,7 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
     private final BizIndicatorSystemMapper baseMapper;
     private final IndicatorSystemItemRepository systemItemRepository;
     private final IndicatorSystemFacadeService systemFacadeService;
+    private final ModelCalcScoreJob modelCalcScoreJob;
 
     @Override
     public String getBizType() {
@@ -52,12 +53,10 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
 
     private static Map<String, String> modelFieldMap = new HashMap<>();
     private static Map<String, String> sumMethodMap = new HashMap<>();
-    private static Map<String, String> calcMethodMap = new HashMap<>();
 
     static {
         modelFieldMap = convertDictDataToMap("indicator_field");
         sumMethodMap = convertDictDataToMap("indicator_sum_method");
-        calcMethodMap = convertDictDataToMap("indicator_calc_method");
     }
     private static Map<String, String> convertDictDataToMap(String dictDataType) {
         List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
@@ -156,12 +155,12 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
         if (flag) {
             bo.setId(add.getId());
 
-            this.saveSystemItem(systemItemAddBo, add.getId(), null, add.getBizType());
+            this.saveSystemItem(systemItemAddBo, add.getId(), null, add.getBizType(), 0L);
         }
         return flag;
     }
 
-    private void saveSystemItem(BizIndicatorSystemItemAddBo item, Long systemId, Long parentId, Long bizType) {
+    private void saveSystemItem(BizIndicatorSystemItemAddBo item, Long systemId, Long parentId, Long bizType, Long systemVersion) {
 
         BizIndicatorSystemItem entity = BeanUtil.copyProperties(item, BizIndicatorSystemItem.class);
         entity.setSystemId(systemId);
@@ -171,12 +170,13 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
         entity.setCreateBy(LoginHelper.getUsername());
         entity.setOperatorId(LoginHelper.getUserId());
         entity.setBizType(bizType);
+        entity.setSystemVersion(systemVersion);
         entity.setId(null);
         systemItemRepository.insert(entity);
         // 2. 如果有子节点，继续递归保存
         if (CollectionUtils.isNotEmpty(item.getChildItemAddList())) {
             for (BizIndicatorSystemItemAddBo child : item.getChildItemAddList()) {
-                saveSystemItem(child, systemId, entity.getId(), bizType);
+                saveSystemItem(child, systemId, entity.getId(), bizType, systemVersion);
             }
         }
     }
@@ -262,7 +262,7 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
         int updateResult = baseMapper.updateById(update);
         if (updateResult > 0) {
             systemItemRepository.deleteSystemItemBySystemId(bo.getId());
-            this.saveSystemItem(bo.getSystemItemAddBo(), bo.getId(), null, bo.getBizType());
+            this.saveSystemItem(bo.getSystemItemAddBo(), bo.getId(), null, bo.getBizType(), newVersion);
         }
         return updateResult > 0;
     }
@@ -316,9 +316,14 @@ public class FeedbackEvaluationHandler extends AbstractSystemHandler {
         if (update < 1) {
             throw new ValidateParamException("指标体系不存在或应用失败");
         }
-        LoginUser loginUser = LoginHelper.getLoginUser();
+   /*     LoginUser loginUser = LoginHelper.getLoginUser();
         ForkJoinPool.commonPool().execute(()-> {
             systemFacadeService.scoreModel(id, loginUser);
+        });
+*/
+        // 应用指标后，要重新计算分数
+        ForkJoinPool.commonPool().execute(()-> {
+            modelCalcScoreJob.calcScoreByModelField(bizIndicatorSystemVo.getModelField(), false);
         });
 
         return update > 0;

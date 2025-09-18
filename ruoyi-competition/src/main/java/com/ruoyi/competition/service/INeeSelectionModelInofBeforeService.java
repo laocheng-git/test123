@@ -1,10 +1,9 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.NeeSelectionModelInofBefore;
-import com.ruoyi.competition.domain.vo.NeeSelectionModelInofBeforeVo;
-import com.ruoyi.competition.domain.bo.NeeSelectionModelInofBeforeBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.NeeSelectionModelInofBeforeBo;
+import com.ruoyi.competition.domain.vo.NeeSelectionModelInofBeforeVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -26,6 +25,7 @@ public interface INeeSelectionModelInofBeforeService {
      * 查询模型遴选数据(前）列表
      */
     List<NeeSelectionModelInofBeforeVo> queryPageList(NeeSelectionModelInofBeforeBo bo);
+    TableDataInfo<NeeSelectionModelInofBeforeVo> pageList(NeeSelectionModelInofBeforeBo bo, PageQuery pageQuery);
 
     /**
      * 迭代模型列表(需求创建)

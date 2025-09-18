@@ -11,12 +11,14 @@ public class ModelScoreDetailRespVo {
     private NeeSelectionModelInofBeforeVo neeSelectionModelInofBeforeVo;
     private List<Level2_3NodeVO> level2_3Nodes;
     private List<Level2NodeVO> level2Nodes;
+    private List<Level3NodeVO> level3Nodes;
 
     @Data
     public static class Level2NodeVO {
         private Long level2Node;
         private String level2NodeName;
-        private Double score;
+        private Double systemScore;
+        private Double checkScore;
         /**
          * 权重
          */
@@ -32,11 +34,13 @@ public class ModelScoreDetailRespVo {
         private Long level2Node;
         private String level2NodeName;
         private Double level2Weight;
-        private Double level2Score;
-        private List<Level3Node> level3Nodes;
+        private Double level2systemScore;
+        private Double level2checkScore;
+        private BigDecimal percentage;
+        private List<Level3NodeVO> level3Nodes;
     }
     @Data
-    public static class Level3Node {
+    public static class Level3NodeVO {
         private Long level3Node;
         private String level3NodeName;
         private Long parentNodeId;
@@ -52,5 +56,8 @@ public class ModelScoreDetailRespVo {
          * 人工校正分数
          */
         private Double checkScore;
+        private BigDecimal percentage;
+        private Long modelId;
+        private String modelName;
     }
 }

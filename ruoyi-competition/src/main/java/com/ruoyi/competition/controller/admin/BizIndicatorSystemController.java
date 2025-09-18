@@ -116,8 +116,6 @@ public class BizIndicatorSystemController extends BaseController {
     @DeleteMapping("/{id}")
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long id) {
-//        return toAjax(iBizIndicatorSystemService.deleteWithValidByIds(Arrays.asList(ids), true));
-//        return toAjax(iBizIndicatorSystemService.deleteWithValidById(id, true));
 
         BizIndicatorSystemVo bizIndicatorSystemVo = iBizIndicatorSystemService.queryById(id);
         if (bizIndicatorSystemVo == null) {

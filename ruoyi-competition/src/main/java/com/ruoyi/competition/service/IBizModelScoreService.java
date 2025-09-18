@@ -1,10 +1,13 @@
 package com.ruoyi.competition.service;
 
-import com.ruoyi.competition.domain.BizModelScore;
-import com.ruoyi.competition.domain.vo.BizModelScoreVo;
-import com.ruoyi.competition.domain.bo.BizModelScoreBo;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationCorrectBo;
+import com.ruoyi.competition.domain.bo.BizModelScoreBo;
+import com.ruoyi.competition.domain.vo.BizModelScoreVo;
+import com.ruoyi.competition.domain.vo.FeedbackEvaluationCompareVO;
+import com.ruoyi.competition.domain.vo.ModelCorrectDetailVO;
+import com.ruoyi.competition.domain.vo.ModelDetailVO;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +49,12 @@ public interface IBizModelScoreService {
      * 校验并批量删除模型评分信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    ModelDetailVO detail(Long id);
+
+    Boolean correct(BizModelFeedbackEvaluationCorrectBo bo);
+
+    FeedbackEvaluationCompareVO compare(Long[] ids);
+
+    ModelCorrectDetailVO getCorrectInfo(Long id);
 }

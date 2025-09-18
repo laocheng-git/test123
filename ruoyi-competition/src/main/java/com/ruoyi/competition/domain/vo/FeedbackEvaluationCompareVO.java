@@ -1,5 +1,6 @@
 package com.ruoyi.competition.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,71 +13,97 @@ public class FeedbackEvaluationCompareVO {
 
     private List<FeedbackEvaluationCompareBaseItem> baseItems;
     private List<FeedbackEvaluationCompareScoreItem> scoreItems;
-    private List<FeedbackEvaluationCompareDataItem> qualityItemList;
-    private List<FeedbackEvaluationCompareDataItem> contributionItemList;
-    private List<FeedbackEvaluationCompareDataItem> realismItemList;
+    private List<FeedbackEvaluationCompareDataItem> itemDetailList;
+/*    private List<FeedbackEvaluationCompareDataItem> contributionItemList;
+    private List<FeedbackEvaluationCompareDataItem> realismItemList;*/
 
     @Data
     public static class FeedbackEvaluationCompareBaseItem {
         /**
-         * 模型领域
+         * 模型名称
          */
-        private String modelField;
-        private String modelFieldDesc;
-
-        private String name;
-        /**
-         * 技术分类
-         */
-        private Long techClass;
-        private String techClassDesc;
+        @ExcelProperty(value = "模型名称")
+        private String modelName;
 
         /**
-         * 注册时间
+         * 提交单位
          */
-        private Date registTime;
+        @ExcelProperty(value = "提交单位")
+        private String subUnit;
 
         /**
-         * 提交人USER_ID
+         * 提交部门
          */
-        private Long submitUserId;
+        @ExcelProperty(value = "提交部门")
+        private String subDept;
 
         /**
-         * 提交人名称
+         * 关键词
          */
-        private String submitUserName;
+        @ExcelProperty(value = "关键词")
+        private String keyWords;
 
         /**
-         * 工作单位
+         * 相似度
          */
-        private String workPlace;
+        @ExcelProperty(value = "相似度")
+        private String similarity;
 
         /**
-         * 联系电话
+         * 反馈分数
          */
-        private String phone;
+        @ExcelProperty(value = "反馈分数")
+        private Double feedbackScore;
 
         /**
-         * 部门
+         * 提交时间
          */
-        private String deptName;
+        @ExcelProperty(value = "提交时间")
+        private Date subTime;
+
+        /**
+         * 模型id
+         */
+        @ExcelProperty(value = "模型id")
+        private Long modelId;
+
+        /**
+         * 技术分类  java\python\c\c++
+         */
+        @ExcelProperty(value = "技术分类")
+        private String techniqueClass;
+        /**
+         * 所属领域  H、L、K、HJJ
+         */
+        @ExcelProperty(value = "所属领域")
+        private String belongingField;
+
+        /**
+         * 任务场景
+         */
+        private Long taskScene;
+        /**
+         * 任务方向
+         */
+        private Long taskDirection;
     }
     @Data
     public static class FeedbackEvaluationCompareScoreItem {
         /**
          * 指标名称
          */
-        private String name;
+        private Long modelId;
+        private String modelName;
 
-        private Double socre;
+        private Double score;
     }
 
     @Data
     public static class FeedbackEvaluationCompareDataItem {
         /**
-         * 指标名称
+         * 标题
          */
-        private String nodeName;
+        private String titleName;
 
         private List<FeedbackEvaluationCompareDataItemDetail> detailList;
     }
@@ -85,6 +112,19 @@ public class FeedbackEvaluationCompareVO {
     @AllArgsConstructor
     @Data
     public static class FeedbackEvaluationCompareDataItemDetail {
+
+        private String nodeName;
+
+        private List<ModelNodeScoreVO> modelNodeScoreList;
+    }
+
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Data
+    public static class ModelNodeScoreVO {
+
+        private Long modelId;
+
         /**
          * 模型
          */
