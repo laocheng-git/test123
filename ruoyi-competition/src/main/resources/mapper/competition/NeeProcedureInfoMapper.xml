@@ -167,5 +167,77 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         ORDER BY
             t.DEMAND_CHECK_STATE
     </select>
+    <!-- 公共动态条件 -->
+    <sql id="BaseCondition">
+        <if test="bo.demandCheckState != null and bo.demandCheckState.size() > 0">
+            AND t.DEMAND_CHECK_STATE IN
+            <foreach collection="bo.demandCheckState" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="bo.demandName != null and bo.demandName != ''">
+            AND t.DEMAND_NAME LIKE concat('%', #{bo.demandName}, '%')
+        </if>
+        <if test="bo.demandType != null and bo.demandType != ''">
+            AND t.DEMAND_TYPE = #{bo.demandType}
+        </if>
+        <if test="bo.belongingField != null and bo.belongingField != ''">
+            AND t.BELONGING_FIELD = #{bo.belongingField}
+        </if>
+        <if test="bo.techniqueClass != null and bo.techniqueClass != ''">
+            AND t.TECHNIQUE_CLASS = #{bo.techniqueClass}
+        </if>
+        <if test="bo.releaseScope != null and bo.releaseScope != ''">
+            AND t.RELEASE_SCOPE = #{bo.releaseScope}
+        </if>
+        <if test="bo.keyWords != null and bo.keyWords != ''">
+            AND t.KEY_WORDS LIKE concat('%', #{bo.keyWords}, '%')
+        </if>
+        <if test="bo.startTime != null and bo.endTime != null">
+            <![CDATA[ AND t.create_time >= #{bo.startTime} AND t.create_time < #{bo.endTime} ]]>
+        </if>
+        <if test="bo.startTime != null and bo.endTime == null">
+            <![CDATA[ AND t.create_time >= #{bo.startTime} ]]>
+        </if>
+        <if test="bo.startTime == null and bo.endTime != null">
+            <![CDATA[ AND t.create_time <= #{bo.endTime} ]]>
+        </if>
+    </sql>
+
+    <!-- 主查询：热度前三 + 剩余分页 -->
+    <select id="allDemandList" resultType="com.ruoyi.competition.domain.vo.NeeProcedureInfoVo">
+        (
+        SELECT *
+        FROM NEE_PROCEDURE_INFO t
+        WHERE t.comment_num > 0
+        <include refid="BaseCondition"/>
+        ORDER BY t.comment_num DESC, t.create_time DESC
+        LIMIT 3
+        )
+        UNION ALL
+        (
+        SELECT *
+        FROM NEE_PROCEDURE_INFO t
+        WHERE t.id NOT IN (
+        SELECT id
+        FROM NEE_PROCEDURE_INFO t
+        WHERE t.comment_num > 0
+        <include refid="BaseCondition"/>
+        ORDER BY t.comment_num DESC, t.create_time DESC
+        LIMIT 3
+        )
+        <include refid="BaseCondition"/>
+        ORDER BY t.create_time DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+        )
+    </select>
+
+    <!-- 总数统计 -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM NEE_PROCEDURE_INFO t
+        WHERE 1=1
+        <include refid="BaseCondition"/>
+    </select>
 
 </mapper>

@@ -1,10 +1,14 @@
 package com.ruoyi.competition.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.competition.domain.NeeProcedureInfo;
 import com.ruoyi.competition.domain.bo.NeeProcedureInfoBo;
 import com.ruoyi.competition.domain.vo.NeeDemandQuantityVo;
 import com.ruoyi.competition.domain.vo.NeeProcedureInfoVo;
 import com.ruoyi.common.core.mapper.BaseMapperPlus;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -23,5 +27,11 @@ public interface NeeProcedureInfoMapper extends BaseMapperPlus<NeeProcedureInfoM
     List<NeeDemandQuantityVo> selectDemandTechnologyList(NeeProcedureInfoBo bo);
 
     List<NeeDemandQuantityVo> selectDemandStateList(NeeProcedureInfoBo bo);
+
+    List<NeeProcedureInfoVo> allDemandList(@Param("bo") NeeProcedureInfoBo bo,
+                                           @Param("pageSize") int pageSize,
+                                           @Param("offset") int offset);
+    long countAll(@Param("bo") NeeProcedureInfoBo bo);
+
 
 }

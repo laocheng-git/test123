@@ -160,6 +160,37 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     }
 
     /**
+     * 需求提报（全部--按热度排序）
+     */
+    @Override
+    public TableDataInfo<NeeProcedureInfoVo> allDemandList(NeeProcedureInfoBo bo, PageQuery pageQuery) {
+        //查评论数前三
+        LambdaQueryWrapper<NeeProcedureInfo> top3Wrapper = new LambdaQueryWrapper<>();
+        top3Wrapper.gt(NeeProcedureInfo::getCommentNum, 0L)
+            .orderByDesc(NeeProcedureInfo::getCommentNum)
+            .orderByDesc(NeeProcedureInfo::getCreateTime)
+            .last("LIMIT 3");
+        List<NeeProcedureInfoVo> top3List = baseMapper.selectVoList(top3Wrapper);
+        // 提取前三的 ID
+        List<Long> top3Ids = top3List.stream()
+            .map(NeeProcedureInfoVo::getId)
+            .collect(Collectors.toList());
+        // 查剩余的按时间排序
+        LambdaQueryWrapper<NeeProcedureInfo> restWrapper = new LambdaQueryWrapper<>();
+        if (!top3Ids.isEmpty()) {
+            restWrapper.notIn(NeeProcedureInfo::getId, top3Ids);
+        }
+        restWrapper.orderByDesc(NeeProcedureInfo::getCreateTime);
+        List<NeeProcedureInfoVo> otherList = baseMapper.selectVoList(restWrapper);
+
+        //拼接结果
+        List<NeeProcedureInfoVo> result = new ArrayList<>();
+        result.addAll(top3List);
+        result.addAll(otherList);
+        return TableDataInfo.build(result);
+    }
+
+    /**
      * 需求整合下发列表
      */
     @Override
@@ -334,6 +365,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             .setDelFlag(DelFlagEnum.NORMAL.getCode())
             .setDemandUnit(userData.getWorkPlace())
             .setDemandDept(userData.getDeptName())
+            .setCommentNum(0L)
             .setUserId(LoginHelper.getUserId())
             .setCreateBy(LoginHelper.getUsername())
             .setCreateTime(new Date());
