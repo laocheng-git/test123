@@ -2,29 +2,35 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
-import com.ruoyi.common.utils.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.PageQuery;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.config.QueryCondition;
 import com.ruoyi.competition.config.milvus.MilvusModelSelectionClient;
 import com.ruoyi.competition.config.ollama.ProblemToCondition;
 import com.ruoyi.competition.constant.FieldNameType;
 import com.ruoyi.competition.constant.FieldOpType;
+import com.ruoyi.competition.constant.IndicatorSystemType;
 import com.ruoyi.competition.domain.ModIndicatorInfo;
 import com.ruoyi.competition.domain.ModIndicatorSystemInfo;
-import com.ruoyi.competition.domain.vo.*;
-import com.ruoyi.competition.enums.*;
+import com.ruoyi.competition.domain.NeeSelectionModelInofBefore;
+import com.ruoyi.competition.domain.bo.NeeSelectionModelInofBeforeBo;
+import com.ruoyi.competition.domain.vo.MilvusModelSelectionOptrateVo;
+import com.ruoyi.competition.domain.vo.ModIndicatorInfoVo;
+import com.ruoyi.competition.domain.vo.NeeSelectionModelInofBeforeVo;
+import com.ruoyi.competition.enums.DelFlagEnum;
+import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
 import com.ruoyi.competition.mapper.ModIndicatorInfoMapper;
 import com.ruoyi.competition.mapper.ModIndicatorSystemInfoMapper;
+import com.ruoyi.competition.mapper.NeeSelectionModelInofBeforeMapper;
+import com.ruoyi.competition.service.INeeSelectionModelInofBeforeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import com.ruoyi.competition.domain.bo.NeeSelectionModelInofBeforeBo;
-import com.ruoyi.competition.domain.NeeSelectionModelInofBefore;
-import com.ruoyi.competition.mapper.NeeSelectionModelInofBeforeMapper;
-import com.ruoyi.competition.constant.IndicatorSystemType;
-import com.ruoyi.competition.service.INeeSelectionModelInofBeforeService;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -60,6 +66,16 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
     @Override
     public NeeSelectionModelInofBeforeVo queryById(Long id){
         return baseMapper.selectVoById(id);
+    }
+
+    /**
+     * 查询模型遴选数据(前）列表
+     */
+    @Override
+    public TableDataInfo<NeeSelectionModelInofBeforeVo> pageList(NeeSelectionModelInofBeforeBo bo, PageQuery pageQuery) {
+        LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = buildQueryWrapper(bo);
+        Page<NeeSelectionModelInofBeforeVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
     }
 
     /**

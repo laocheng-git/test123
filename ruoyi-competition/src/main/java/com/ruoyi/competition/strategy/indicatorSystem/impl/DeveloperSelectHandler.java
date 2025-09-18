@@ -23,6 +23,7 @@ import com.ruoyi.competition.domain.vo.BizIndicatorSystemVo;
 import com.ruoyi.competition.enums.DelFlagEnum;
 import com.ruoyi.competition.enums.IndicatorSystemBizTypeEnum;
 import com.ruoyi.competition.enums.IndicatorSystemStatusEnum;
+import com.ruoyi.competition.jobs.DevelopCalcScoreJob;
 import com.ruoyi.competition.mapper.BizIndicatorSystemMapper;
 import com.ruoyi.competition.repository.IndicatorSystemItemRepository;
 import com.ruoyi.competition.strategy.indicatorSystem.AbstractSystemHandler;
@@ -33,6 +34,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
@@ -41,6 +43,7 @@ import java.util.stream.Collectors;
 public class DeveloperSelectHandler extends AbstractSystemHandler {
     private final BizIndicatorSystemMapper baseMapper;
     private final IndicatorSystemItemRepository systemItemRepository;
+    private final DevelopCalcScoreJob developCalcScoreJob;
 
     @Override
     public String getBizType() {
@@ -49,12 +52,10 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
 
     private static Map<String, String> belongFieldMap = new HashMap<>();
     private static Map<String, String> sumMethodMap = new HashMap<>();
-    private static Map<String, String> calcMethodMap = new HashMap<>();
 
     static {
         belongFieldMap = convertDictDataToMap("belong_field");
         sumMethodMap = convertDictDataToMap("indicator_sum_method");
-        calcMethodMap = convertDictDataToMap("indicator_calc_method");
     }
     private static Map<String, String> convertDictDataToMap(String dictDataType) {
         List<SysDictData> dictDataList = CacheUtils.get(CacheNames.SYS_DICT, dictDataType);
@@ -134,12 +135,6 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
      */
     @Override
     public Boolean addData(BizIndicatorSystemBo bo) {
-        String modelField = bo.getModelField();
-       /* Long aLong = baseMapper.selectCount(new LambdaQueryWrapper<BizIndicatorSystem>().in(BizIndicatorSystem::getModelField, modelField));
-        if (aLong > 0) {
-            throw new ValidateParamException("该模型领域已存在指标体系");
-        }*/
-
         BizIndicatorSystem add = BeanUtil.toBean(bo, BizIndicatorSystem.class);
         BizIndicatorSystemItemAddBo systemItemAddBo = bo.getSystemItemAddBo();
 
@@ -155,12 +150,12 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
         if (flag) {
             bo.setId(add.getId());
 
-            this.saveSystemItem(systemItemAddBo, add.getId(), null, add.getBizType());
+            this.saveSystemItem(systemItemAddBo, add.getId(), null, add.getBizType(), 0L);
         }
         return flag;
     }
 
-    private void saveSystemItem(BizIndicatorSystemItemAddBo item, Long systemId, Long parentId, Long bizType) {
+    private void saveSystemItem(BizIndicatorSystemItemAddBo item, Long systemId, Long parentId, Long bizType, Long systemVersion) {
 
         BizIndicatorSystemItem entity = BeanUtil.copyProperties(item, BizIndicatorSystemItem.class);
         entity.setSystemId(systemId);
@@ -170,12 +165,13 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
         entity.setCreateBy(LoginHelper.getUsername());
         entity.setOperatorId(LoginHelper.getUserId());
         entity.setBizType(bizType);
+        entity.setSystemVersion(systemVersion);
         entity.setId(null);
         systemItemRepository.insert(entity);
         // 2. 如果有子节点，继续递归保存
         if (CollectionUtils.isNotEmpty(item.getChildItemAddList())) {
             for (BizIndicatorSystemItemAddBo child : item.getChildItemAddList()) {
-                saveSystemItem(child, systemId, entity.getId(), bizType);
+                saveSystemItem(child, systemId, entity.getId(), bizType, systemVersion);
             }
         }
     }
@@ -261,7 +257,7 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
         int updateResult = baseMapper.updateById(update);
         if (updateResult > 0) {
             systemItemRepository.deleteSystemItemBySystemId(bo.getId());
-            this.saveSystemItem(bo.getSystemItemAddBo(), bo.getId(), null, bo.getBizType());
+            this.saveSystemItem(bo.getSystemItemAddBo(), bo.getId(), null, bo.getBizType(), newVersion);
         }
         return updateResult > 0;
     }
@@ -314,6 +310,11 @@ public class DeveloperSelectHandler extends AbstractSystemHandler {
         if (update < 1) {
             throw new ValidateParamException("指标体系不存在或应用失败");
         }
+
+        // 应用指标后，要重新计算分数
+        ForkJoinPool.commonPool().execute(()-> {
+            developCalcScoreJob.calcScore();
+        });
 
         return update > 0;
     }

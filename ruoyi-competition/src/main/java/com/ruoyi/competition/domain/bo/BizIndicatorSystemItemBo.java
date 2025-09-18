@@ -82,4 +82,8 @@ public class BizIndicatorSystemItemBo extends BaseEntity {
 
     private Long bizType;
 
+    /**
+     * 版本
+     */
+    private Long systemVersion;
 }

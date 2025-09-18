@@ -86,4 +86,9 @@ public class BizIndicatorSystemItemVo implements Serializable {
      * 子指标体系
      */
     private List<BizIndicatorSystemItemVo> children = new ArrayList<>();
+
+    /**
+     * 版本
+     */
+    private Long systemVersion;
 }
