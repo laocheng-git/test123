@@ -184,7 +184,7 @@ public class DevelopCalcScoreJob {
                     }
                 }
             } else {
-                score = parentWeight * indicatorWeight;
+                score = parentWeight * indicatorWeight /100.0;
                 level3Node.setScore(score);
             }
             level3NodeList.add(level3Node);
