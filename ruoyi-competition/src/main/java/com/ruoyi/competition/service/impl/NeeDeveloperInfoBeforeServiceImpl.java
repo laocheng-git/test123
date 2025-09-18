@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.config.QueryCondition;
 import com.ruoyi.competition.config.ollama.ProblemToCondition;
@@ -124,7 +125,7 @@ public class NeeDeveloperInfoBeforeServiceImpl implements INeeDeveloperInfoBefor
         }
         List<NeeDeveloperInfoBeforeVo> voList = baseMapper.selectVoList(lqw);
         if(voList.isEmpty()){
-            throw new RuntimeException("未查询到开发者人员相关的数据。");
+            throw new ValidateParamException("未查询到开发者人员相关的数据。");
         }
         return voList;
     }

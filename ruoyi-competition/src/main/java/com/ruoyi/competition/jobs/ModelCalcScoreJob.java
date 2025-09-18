@@ -139,7 +139,7 @@ public class ModelCalcScoreJob {
             level3Node.setSystemScore(score);
             level3Node.setCheckScore(score);
             level3NodeList.add(level3Node);
-            score = parentWeight * indicatorWeight;
+            score = parentWeight * indicatorWeight /100.0;
         }
         resultMap.put("systemScore", score);
         resultMap.put("checkScore", score);
