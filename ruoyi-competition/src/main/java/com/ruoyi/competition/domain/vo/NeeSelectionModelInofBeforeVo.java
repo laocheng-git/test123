@@ -1,15 +1,11 @@
 package com.ruoyi.competition.domain.vo;
 
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.ruoyi.common.annotation.ExcelDictFormat;
-import com.ruoyi.common.convert.ExcelDictConvert;
 import lombok.Data;
-import java.util.Date;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 模型遴选数据(前）视图对象 nee_selection_model_inof_before
@@ -95,7 +91,8 @@ public class NeeSelectionModelInofBeforeVo implements Serializable {
     private String belongingField;
 
 
-
+    private String nickName;
+    private String createBy;
     /**
      * 任务场景
      */
