@@ -206,37 +206,45 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <!-- 主查询：热度前三 + 剩余分页 -->
     <select id="allDemandList" resultType="com.ruoyi.competition.domain.vo.NeeProcedureInfoVo">
-        (
         SELECT *
+        FROM (
+        SELECT *
+        FROM (
+        SELECT t.*
         FROM NEE_PROCEDURE_INFO t
         WHERE t.comment_num > 0
-        <include refid="BaseCondition"/>
+        AND t.DEL_FLAG = 0
         ORDER BY t.comment_num DESC, t.create_time DESC
-        LIMIT 3
-        )
+        FETCH FIRST 3 ROWS ONLY
+        ) a
         UNION ALL
-        (
         SELECT *
+        FROM (
+        SELECT t.*
         FROM NEE_PROCEDURE_INFO t
         WHERE t.id NOT IN (
         SELECT id
-        FROM NEE_PROCEDURE_INFO t
-        WHERE t.comment_num > 0
-        <include refid="BaseCondition"/>
-        ORDER BY t.comment_num DESC, t.create_time DESC
-        LIMIT 3
+        FROM (
+        SELECT t1.id
+        FROM NEE_PROCEDURE_INFO t1
+        WHERE t1.comment_num > 0
+        AND t.DEL_FLAG = 0
+        ORDER BY t1.comment_num DESC, t1.create_time DESC
+        FETCH FIRST 3 ROWS ONLY
+        ) x
         )
         <include refid="BaseCondition"/>
         ORDER BY t.create_time DESC
-        LIMIT #{pageSize} OFFSET #{offset}
-        )
+        ) b
+        ) sub
+        OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
     </select>
 
     <!-- 总数统计 -->
     <select id="countAll" resultType="long">
         SELECT COUNT(*)
         FROM NEE_PROCEDURE_INFO t
-        WHERE 1=1
+        WHERE t.DEL_FLAG = 0
         <include refid="BaseCondition"/>
     </select>
 

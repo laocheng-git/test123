@@ -2,6 +2,7 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.http.HttpStatus;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -164,30 +165,19 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
      */
     @Override
     public TableDataInfo<NeeProcedureInfoVo> allDemandList(NeeProcedureInfoBo bo, PageQuery pageQuery) {
-        //查评论数前三
-        LambdaQueryWrapper<NeeProcedureInfo> top3Wrapper = new LambdaQueryWrapper<>();
-        top3Wrapper.gt(NeeProcedureInfo::getCommentNum, 0L)
-            .orderByDesc(NeeProcedureInfo::getCommentNum)
-            .orderByDesc(NeeProcedureInfo::getCreateTime)
-            .last("LIMIT 3");
-        List<NeeProcedureInfoVo> top3List = baseMapper.selectVoList(top3Wrapper);
-        // 提取前三的 ID
-        List<Long> top3Ids = top3List.stream()
-            .map(NeeProcedureInfoVo::getId)
-            .collect(Collectors.toList());
-        // 查剩余的按时间排序
-        LambdaQueryWrapper<NeeProcedureInfo> restWrapper = new LambdaQueryWrapper<>();
-        if (!top3Ids.isEmpty()) {
-            restWrapper.notIn(NeeProcedureInfo::getId, top3Ids);
-        }
-        restWrapper.orderByDesc(NeeProcedureInfo::getCreateTime);
-        List<NeeProcedureInfoVo> otherList = baseMapper.selectVoList(restWrapper);
+        int pageSize = pageQuery.getPageSize();
+        int pageNum = pageQuery.getPageNum();
+        int offset = (pageNum - 1) * pageSize;
 
-        //拼接结果
-        List<NeeProcedureInfoVo> result = new ArrayList<>();
-        result.addAll(top3List);
-        result.addAll(otherList);
-        return TableDataInfo.build(result);
+        List<NeeProcedureInfoVo> result = baseMapper.allDemandList(bo, pageSize, offset);
+        long total = baseMapper.countAll(bo);
+
+        TableDataInfo<NeeProcedureInfoVo> rspData = new TableDataInfo<>();
+        rspData.setCode(HttpStatus.HTTP_OK);
+        rspData.setMsg("查询成功");
+        rspData.setRows(result);
+        rspData.setTotal(total);
+        return rspData;
     }
 
     /**
