@@ -29,6 +29,11 @@ public interface INeeProcedureInfoService {
     TableDataInfo<NeeProcedureInfoVo> queryPageList(NeeProcedureInfoBo bo, PageQuery pageQuery);
 
     /**
+     * 需求提报（全部--按热度排序）
+     */
+    TableDataInfo<NeeProcedureInfoVo> allDemandList(NeeProcedureInfoBo bo, PageQuery pageQuery);
+
+    /**
      * 需求整合下发列表
      */
     List<NeeProcedureInfoVo> demandIntegrationList(NeeProcedureInfoBo bo);
