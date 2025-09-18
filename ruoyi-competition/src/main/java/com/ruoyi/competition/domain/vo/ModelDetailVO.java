@@ -81,7 +81,10 @@ public class ModelDetailVO {
     private String belongingField;
 
 
+    private String nickName;
+    private String phone;
 
+    private String createBy;
     /**
      * 任务场景
      */
