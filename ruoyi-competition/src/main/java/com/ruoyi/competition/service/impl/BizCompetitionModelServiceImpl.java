@@ -27,6 +27,8 @@ import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
 import com.ruoyi.competition.repository.CompetitionDatasetInfoRepository;
 import com.ruoyi.competition.service.*;
+import com.ruoyi.competition.strategy.modelScore.ModelScoreHandler;
+import com.ruoyi.competition.strategy.modelScore.ModelScoreHandlerHolder;
 import com.ruoyi.system.repository.SysUserRepository;
 import io.ipfs.api.IPFS;
 import io.ipfs.multihash.Multihash;
@@ -237,9 +239,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
+//        String fileHash = bo.getFileHash();
 
         // todo:根据文件下载地址
-
 
         /*Long runFileUrlId = bo.getRunFileUrlId();
         SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
@@ -252,6 +254,15 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         if (sourceFileOss == null) {
             throw new RuntimeException("模型源代码文件信息不存在");
         }*/
+        String algorithmMethod = bizCompetitionInfoVo.getAlgorithmMethod();
+        if (StringUtils.isBlank(algorithmMethod)) {
+            throw new ValidateParamException("算法方法不存在");
+        }
+
+        CompetitionAlgorithmMethodEnum objByCode = CompetitionAlgorithmMethodEnum.getObjByCode(algorithmMethod);
+        if (objByCode == null) {
+            throw new ValidateParamException("算法方法不存在");
+        }
 
         TeamInfoVO teamInfoVO = new TeamInfoVO();
         teamInfoVO.setBizCompetitionTeamVo(bizCompetitionTeamVo);
@@ -261,6 +272,24 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         }
 
         // todo: 校验IPFS文件是否存在
+        try {
+            IPFS ipfs = new IPFS(ipfsIp4Url);
+            // 将字符串 CID 转换为 Multihash 对象
+            Multihash fileHash = Multihash.fromBase58(bo.getFileHash());
+            if (fileHash == null) {
+                throw new ValidateParamException("IPFS文件不存在");
+            }
+            byte[] fileData = ipfs.cat(fileHash);
+            if (fileData == null) {
+                throw new ValidateParamException("IPFS文件不存在");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new ValidateParamException("IPFS文件不存在");
+        }
+
+
+
         String folderName = bo.getCompetitionId() + "_" + bo.getTeamId() + "_" + System.currentTimeMillis();
         String hashVal = toSHA256(folderName);
 
@@ -302,9 +331,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         int result = baseMapper.insert(model);
         if (result>0) {
             Long modelId = model.getId();
+
             ForkJoinPool.commonPool().execute(()-> {
                 try {
-                    this.autoScoreTask(modelId, bo.getCompetitionId(), bo.getFileHash(), hashVal);
+                    ModelScoreHandler fetch = ModelScoreHandlerHolder.fetch(objByCode.getCode());
+                    fetch.autoScore(modelId, bo.getCompetitionId(), bo.getFileHash(), hashVal);
+//                    this.autoScoreTask(modelId, bo.getCompetitionId(), bo.getFileHash(), hashVal);
                 } catch (Exception e) {
                     log.error("异步处理模型失败，modelId: {}", modelId, e);
                 }
@@ -596,7 +628,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
-        String ipfsCid = bo.getFileHash();
         // todo:根据文件下载地址
         String folderName = bo.getCompetitionId() + "_" + userId + "_" + System.currentTimeMillis();
         String hashVal = toSHA256(folderName);
