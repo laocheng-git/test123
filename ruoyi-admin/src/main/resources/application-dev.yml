@@ -104,15 +104,20 @@ milvus:
   vectorField: emb_doc
 #Ollama配置
 ollama:
+  #将text转变成向量
   ollamaBgem3: http://192.168.1.247:11435/api/embeddings
   modelNameBge3: bge-m3
-#  embedDIM: 1024
-#  ollamaTimeout: 20
+  #根据提示词生成对应的描述
   ollamaQianWen: http://192.168.1.218:9998/v1/chat/completions
   apiKey: EMPTY
   qianWenModel: qwen/Qwen2.5-32B-Instruct
+  #文本描述转查询条件
   problemToCondition: http://192.168.1.244/v1/workflows/run
   problemToken: Bearer app-Vj6Nx6uEazYViYY4X1mj89ag
+dify:
+  #将text转变成向量
+  bgem3Url: http://192.168.1.219:8091/bge_m3_embedding
+  bgem3Model: doc
 
 ipfs:
   predCid:
