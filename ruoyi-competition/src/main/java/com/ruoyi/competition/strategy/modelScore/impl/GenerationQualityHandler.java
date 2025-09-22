@@ -22,12 +22,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -137,8 +138,6 @@ public class GenerationQualityHandler extends AbstractModelScoreHandler {
         downPredFile(predVal, dirPath+"/input/");
         // 2、处理压缩文件
         LinuxExtractFileUtils.extractFile(ipfsFile, inputDir, fileType);
-//        extractTarFile(ipfsFile, inputDir);
-//        renameImageFile(extractedFolder);
         // 3、处理标准集结果
         File standardSetFile = downloadFileFromMinIO(competitionId, inputDir.getAbsolutePath()+"/");
 
@@ -146,10 +145,6 @@ public class GenerationQualityHandler extends AbstractModelScoreHandler {
         Files.move(new File(inputDir, "image.tar").toPath(), new File(dirPath, "image.tar").toPath());
         Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"/output", "pred.csv").toPath());
 
-        // todo: 将pred文件复制到 output 文件夹
-
-        // Copy the standard set file into the resource directory
-//        Files.copy(standardSetFile.toPath(), new File(inputDir, standardSetFile.getName()).toPath());
 
         // Step 6: Generate meta.json file
         generateMetaJson(uniqueFolder, folderName);
@@ -250,45 +245,6 @@ public class GenerationQualityHandler extends AbstractModelScoreHandler {
         return file;
     }
 
-    private void renameImageFile(File extractedFolder) {
-        log.info("---------------------->>>> 2-2、重命名文件 ---------------------->>>>");
-        File imageFile = new File(extractedFolder, "image.tar");
-        if (imageFile.exists()) {
-            File renamedFile = new File(extractedFolder, "image.tar");
-            imageFile.renameTo(renamedFile);
-        }
-    }
-
-    private void extractTarFile(File tarFile, File inputDir) throws Exception {
-        log.info("---------------------->>>> 2、处理压缩文件 ---------------------->>>>");
-       /* File destDir = new File(dirPath+"extracted");
-        if (!destDir.exists()) destDir.mkdirs();*/
-
-        ProcessBuilder processBuilder = new ProcessBuilder("tar", "-xvf", tarFile.getAbsolutePath(), "-C", inputDir.getAbsolutePath());
-        processBuilder.redirectErrorStream(true);
-        Process process = processBuilder.start();
-
-        // 读取 tar 输出日志（可选）
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                log.info("[tar] {}", line);
-            }
-        }
-
-        // 等待执行完成
-        int exitCode = process.waitFor();
-        if (exitCode != 0) {
-            throw new IOException("解压失败，exitCode=" + exitCode);
-        }
-
-        log.info("文件已成功解压到目录: {}", inputDir.getAbsolutePath());
-        if (tarFile.exists()) {
-            tarFile.delete();
-        }
-//        return destDir;
-    }
-
     private Map<String,Object> downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
         log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
         IPFS ipfs = new IPFS(ipfsIp4Url);
@@ -342,29 +298,6 @@ public class GenerationQualityHandler extends AbstractModelScoreHandler {
         // 将数据写入文件
         try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
             fos.write(fileData);
-        }
-    }
-
-    /**
-     * 使用 SHA-256 对字符串进行哈希处理
-     * @param input 输入字符串
-     * @return SHA-256 哈希值的十六进制表示
-     */
-    private String toSHA256(String input) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(input.getBytes());
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) {
-                    hexString.append('0');
-                }
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("SHA-256 算法不可用", e);
         }
     }
 

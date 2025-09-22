@@ -136,17 +136,12 @@ public class TextRePrfHandler extends AbstractModelScoreHandler {
         downPredFile(predVal, dirPath+"/input/");
         // 2、处理压缩文件
         LinuxExtractFileUtils.extractFile(ipfsFile, inputDir, fileType);
-//        extractTarFile(ipfsFile, inputDir);
-//        renameImageFile(extractedFolder);
         // 3、处理标准集结果
         downloadFileFromMinIO(competitionId, inputDir.getAbsolutePath()+"/");
 
         // Copy the extracted image into input directory
         Files.move(new File(inputDir, "image.tar").toPath(), new File(dirPath, "image.tar").toPath());
         Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"/output", "pred.csv").toPath());
-
-        // Copy the standard set file into the resource directory
-//        Files.copy(standardSetFile.toPath(), new File(inputDir, standardSetFile.getName()).toPath());
 
         // Step 6: Generate meta.json file
         generateMetaJson(uniqueFolder, folderName);
@@ -268,45 +263,6 @@ public class TextRePrfHandler extends AbstractModelScoreHandler {
             e.printStackTrace();
         }
         return file;
-    }
-
-    private void renameImageFile(File extractedFolder) {
-        log.info("---------------------->>>> 2-2、重命名文件 ---------------------->>>>");
-        File imageFile = new File(extractedFolder, "image.tar");
-        if (imageFile.exists()) {
-            File renamedFile = new File(extractedFolder, "image.tar");
-            imageFile.renameTo(renamedFile);
-        }
-    }
-
-    private void extractTarFile(File tarFile, File inputDir) throws Exception {
-        log.info("---------------------->>>> 2、处理压缩文件 ---------------------->>>>");
-       /* File destDir = new File(dirPath+"extracted");
-        if (!destDir.exists()) destDir.mkdirs();*/
-
-        ProcessBuilder processBuilder = new ProcessBuilder("tar", "-xvf", tarFile.getAbsolutePath(), "-C", inputDir.getAbsolutePath());
-        processBuilder.redirectErrorStream(true);
-        Process process = processBuilder.start();
-
-        // 读取 tar 输出日志（可选）
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                log.info("[tar] {}", line);
-            }
-        }
-
-        // 等待执行完成
-        int exitCode = process.waitFor();
-        if (exitCode != 0) {
-            throw new IOException("解压失败，exitCode=" + exitCode);
-        }
-
-        log.info("文件已成功解压到目录: {}", inputDir.getAbsolutePath());
-        if (tarFile.exists()) {
-            tarFile.delete();
-        }
-//        return destDir;
     }
 
     private Map<String,Object> downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
