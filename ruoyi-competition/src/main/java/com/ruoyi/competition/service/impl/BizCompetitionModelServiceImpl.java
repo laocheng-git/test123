@@ -620,10 +620,27 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
-        String fileHash = bo.getFileHash();
+        String modelFileHash = bo.getFileHash();
         // todo:根据文件下载地址
         String folderName = bo.getCompetitionId() + "_" + userId + "_" + System.currentTimeMillis();
         String hashVal = toSHA256(folderName);
+
+        // todo: 校验IPFS文件是否存在
+        try {
+            IPFS ipfs = new IPFS(ipfsIp4Url);
+            // 将字符串 CID 转换为 Multihash 对象
+            Multihash fileHash = Multihash.fromBase58(bo.getFileHash());
+            if (fileHash == null) {
+                throw new ValidateParamException("IPFS文件不存在");
+            }
+            byte[] fileData = ipfs.cat(fileHash);
+            if (fileData == null) {
+                throw new ValidateParamException("IPFS文件不存在");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new ValidateParamException("IPFS文件不存在");
+        }
 
       /*  Long runFileUrlId = bo.getRunFileUrlId();
         SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
@@ -656,7 +673,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setModelFileUrl(modelFileUrl);
         model.setModelFileUserName(userName);
         model.setModelFilePassword(password);
-        model.setModelFileHash(fileHash);
+        model.setModelFileHash(modelFileHash);
 
         model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
