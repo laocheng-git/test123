@@ -2,7 +2,9 @@ package com.ruoyi.competition.strategy.modelScore.impl;
 
 import cn.hutool.http.HttpUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.utils.FileUtils;
 import com.ruoyi.common.utils.JsonUtils;
+import com.ruoyi.common.utils.LinuxExtractFileUtils;
 import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.vo.AutoScoreSubmitReq;
@@ -50,7 +52,7 @@ public class TextEventExtractionPrfHandler extends AbstractModelScoreHandler {
     private String callBackUrl;
     @Value("${autoScore.submitUrl}")
     private String submitUrl;
-    @Value("${ipfs.predCid.generation_quality}")
+    @Value("${ipfs.predCid.text_event_extraction_prf}")
     private String predVal;
     /**
      * 获取算法
@@ -59,7 +61,7 @@ public class TextEventExtractionPrfHandler extends AbstractModelScoreHandler {
      */
     @Override
     public String getAlgorithmMethod() {
-        return CompetitionAlgorithmMethodEnum.TEXT_RE_PRF.getCode();
+        return CompetitionAlgorithmMethodEnum.TEXT_EVENT_EXTRACTION_PRF.getCode();
     }
 
     @Override
@@ -129,19 +131,21 @@ public class TextEventExtractionPrfHandler extends AbstractModelScoreHandler {
         inputDir.mkdirs();
         outputDir.mkdirs();
         // 1、ipfs下载文件
-        File ipfsFile = downloadFileFromIPFS(ipfsCid, dirPath);
-
+        Map<String,Object> ipfsMap = downloadFileFromIPFS(ipfsCid, dirPath);
+        File ipfsFile = (File) ipfsMap.get("ipfsFile");
+        String fileType = (String)ipfsMap.get("fileType");
         // todo: 将pred文件放到input文件夹
-        downPredFile(predVal, dirPath+"/input");
+        downPredFile(predVal, dirPath+"/input/");
         // 2、处理压缩文件
-        extractTarFile(ipfsFile, inputDir);
+        LinuxExtractFileUtils.extractFile(ipfsFile, inputDir, fileType);
+//        extractTarFile(ipfsFile, inputDir);
 //        renameImageFile(extractedFolder);
         // 3、处理标准集结果
         File standardSetFile = downloadFileFromMinIO(competitionId, inputDir.getAbsolutePath()+"/");
 
         // Copy the extracted image into input directory
         Files.move(new File(inputDir, "image.tar").toPath(), new File(dirPath, "image.tar").toPath());
-        Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"/output", "image.tar").toPath());
+        Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"/output", "pred.csv").toPath());
 
         // Copy the standard set file into the resource directory
 //        Files.copy(standardSetFile.toPath(), new File(inputDir, standardSetFile.getName()).toPath());
@@ -153,7 +157,7 @@ public class TextEventExtractionPrfHandler extends AbstractModelScoreHandler {
 
 
     private void downPredFile(String ipfsCid, String dirPath) throws IOException {
-        log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
+        log.info("---------------------->>>> 1、ipfs下载pred文件至input文件夹 ---------------------->>>>");
         IPFS ipfs = new IPFS(ipfsIp4Url);
         // 将字符串 CID 转换为 Multihash 对象
         Multihash fileHash = Multihash.fromBase58(ipfsCid);
@@ -309,15 +313,22 @@ public class TextEventExtractionPrfHandler extends AbstractModelScoreHandler {
 //        return destDir;
     }
 
-    private File downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
+    private Map<String,Object> downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
         log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
         IPFS ipfs = new IPFS(ipfsIp4Url);
         // 将字符串 CID 转换为 Multihash 对象
         Multihash fileHash = Multihash.fromBase58(ipfsCid);
         byte[] fileData = ipfs.cat(fileHash);
 
+        String fileType = FileUtils.getFileType(fileData);
+        log.info("检测到文件类型: {}", fileType);
+        if (fileType==null) {
+            throw new IOException("不支持的解压格式: " + fileType);
+        }
+
+        Map<String,Object> resultMap = new HashMap<>();
         // 创建目标文件路径
-        String fileName = "aaa.tar.gz";
+        String fileName = "template."+fileType;
         String filePath = dirPath+fileName;
         File ipfsFile = new File(filePath);
 
@@ -330,7 +341,9 @@ public class TextEventExtractionPrfHandler extends AbstractModelScoreHandler {
         try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
             fos.write(fileData);
         }
-        return ipfsFile;
+        resultMap.put("fileType", fileType);
+        resultMap.put("ipfsFile", ipfsFile);
+        return resultMap;
     }
 
     /**

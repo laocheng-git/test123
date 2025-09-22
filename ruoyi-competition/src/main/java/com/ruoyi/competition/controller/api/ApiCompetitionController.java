@@ -5,6 +5,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.DoubleUtils;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
@@ -182,7 +183,7 @@ public class ApiCompetitionController extends BaseController {
                     Double score = summary.getScore();
                     BizCompetitionModel model = new BizCompetitionModel();
                     model.setId(modelVo.getId());
-                    model.setScore(score*100);
+                    model.setScore(DoubleUtils.formatTwoDecimal(score*100));
                     model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.SUCCESS.getCode());
                     model.setAutoScoreRemark("回调 自动评分任务成功");
                     model.setAutoScoreCallback(JsonUtils.toJsonString(taskRespVo));
@@ -197,6 +198,18 @@ public class ApiCompetitionController extends BaseController {
                 }
             }
 
+        } else {
+            String task_id = taskRespVo.getMeta().getTask_id();
+            BizCompetitionModelVo modelVo = bizCompetitionModelService.selectByTaskId(task_id);
+            if (modelVo == null) {
+                log.error(" {}模型信息不存在", task_id);
+            }
+            BizCompetitionModel model = new BizCompetitionModel();
+            model.setId(modelVo.getId());
+            model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.FAIL.getCode());
+            model.setAutoScoreCallback(JsonUtils.toJsonString(taskRespVo));
+            model.setAutoScoreRemark("回调 自动评分任务失败");
+            bizCompetitionModelService.updateById(model);
         }
         return R.ok();
     }

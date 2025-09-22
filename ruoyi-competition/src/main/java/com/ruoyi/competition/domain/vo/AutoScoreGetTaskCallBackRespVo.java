@@ -2,6 +2,7 @@ package com.ruoyi.competition.domain.vo;
 
 import lombok.Data;
 
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -9,6 +10,21 @@ public class AutoScoreGetTaskCallBackRespVo {
     private Boolean ok;
     private DataInfo data;
     private Meta meta;
+    private ErrorData error;
+
+    @Data
+    public static class ErrorData {
+        private String code;
+        private String message;
+        private String stage;
+        private ErrorDetail detail;
+    }
+
+    @Data
+    public static class ErrorDetail {
+        private String workspace;
+        private List<String> all_errors;
+    }
 
     @Data
     public static class DataInfo {

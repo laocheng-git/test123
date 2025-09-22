@@ -30,6 +30,9 @@ public class LinuxExtractFileUtils {
             case "tar.gz":
                 extractTarGzFile(file, inputDir);
                 break;
+            case "gzip":
+                extractTarGzFile(file, inputDir);
+                break;
             case "zip":
                 extractZipFile(file, inputDir);
                 break;

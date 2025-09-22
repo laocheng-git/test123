@@ -138,7 +138,7 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
         File ipfsFile = (File) ipfsMap.get("ipfsFile");
         String fileType = (String)ipfsMap.get("fileType");
         // todo: 将pred文件放到input文件夹
-        downPredFile(predVal, dirPath+"/input");
+        downPredFile(predVal, dirPath+"/input/");
         // 2、处理压缩文件
         LinuxExtractFileUtils.extractFile(ipfsFile, inputDir, fileType);
 //        renameImageFile(extractedFolder);
@@ -147,7 +147,7 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
 
         // Copy the extracted image into input directory
         Files.move(new File(inputDir, "image.tar").toPath(), new File(dirPath, "image.tar").toPath());
-        Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"/output", "image.tar").toPath());
+        Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"/output", "pred.csv").toPath());
 
         // Copy the standard set file into the resource directory
 //        Files.copy(standardSetFile.toPath(), new File(inputDir, standardSetFile.getName()).toPath());
@@ -158,7 +158,7 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
     }
 
     private void downPredFile(String ipfsCid, String dirPath) throws IOException {
-        log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
+        log.info("---------------------->>>> 1、ipfs下载pred文件至input文件夹 ---------------------->>>>");
         IPFS ipfs = new IPFS(ipfsIp4Url);
         // 将字符串 CID 转换为 Multihash 对象
         Multihash fileHash = Multihash.fromBase58(ipfsCid);
@@ -191,12 +191,12 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
 
         // 创建 MetaDataJsonReq 对象
         MetaDataJsonReq metaDataJsonReq = new MetaDataJsonReq();
-        metaDataJsonReq.setJobId(hashVal);
-        metaDataJsonReq.setTaskType("classification");
+        metaDataJsonReq.setJob_id(hashVal);
+        metaDataJsonReq.setTask_type("classification");
         metaDataJsonReq.setScorer("text_classification_prf");
-        metaDataJsonReq.setInputUri("file://./input");
-        metaDataJsonReq.setOutputUri("file://./output");
-        metaDataJsonReq.setTimeLimit(60);
+        metaDataJsonReq.setInput_uri("file://./input");
+        metaDataJsonReq.setOutput_uri("file://./output");
+        metaDataJsonReq.setTime_limit(60);
         metaDataJsonReq.setResources(resources);
         metaDataJsonReq.setContainer(container);
 
@@ -321,12 +321,12 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
 
     @Data
     public static class MetaDataJsonReq {
-        public String jobId;
-        public String taskType;
+        public String job_id;
+        public String task_type;
         public String scorer;
-        public String inputUri;
-        public String outputUri;
-        public int timeLimit;
+        public String input_uri;
+        public String output_uri;
+        public int time_limit;
         public Resources resources;
         public Container container;
 

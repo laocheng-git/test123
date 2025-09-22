@@ -419,18 +419,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new ValidateParamException("IPFS文件不存在");
         }
 
-      /*  Long runFileUrlId = bo.getRunFileUrlId();
-        SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
-        if (runFileOss == null) {
-            throw new RuntimeException("模型运行文件信息不存在");
-        }
-
-        Long sourceFileUrlId = bo.getSourceFileUrlId();
-        SysOssVo sourceFileOss = sysOssService.getById(sourceFileUrlId);
-        if (sourceFileOss == null) {
-            throw new RuntimeException("模型源代码文件信息不存在");
-        }*/
-
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
 
         BizCompetitionModel model = new BizCompetitionModel();
