@@ -118,3 +118,14 @@ dify:
   #将text转变成向量
   bgem3Url: http://192.168.1.219:8091/bge_m3_embedding
   bgem3Model: doc
+
+ipfs:
+  predCid:
+    text_classification_dichotomy: QmSbtCWC6WgdtP2EViZrSeBMs4Yvgsn7g6ay3Jwccbybpy
+    text_classification_multi: QmeXDYuyVzMbp6vyMmpAHQ6wrtiJrAaPP4SQu2qkoZzHTq
+    classification_multi: QmQfCchhtcxo6cdsFinVcFcp6Nf1UC6s2jLipxCuqJcbNK
+    text_re_prf: QmdCcroB2JnxsY7YcSHpge4NTGTuFTuzY2Y4SXVqk8FCFG
+    generation_quality: QmcoyPXBEiX8qeShbHt6cLh77o4m8hH1gnUNnvMY5yMSML
+    text_event_extraction_prf: QmWtkp4qKLUmrP3iRV55H2RuJ2wb8CNAPuVFy4Ui9aexeR
+    text_qa_semantic: QmW2q8YiUm3bDtq9MteGSG1FUNZPCD5e3fBbjS15MTRg61
+    text_generation_quality: QmRdpf87drjttgstsX61E3WaZuEGKyR4xnYAGUkD7oWwKY

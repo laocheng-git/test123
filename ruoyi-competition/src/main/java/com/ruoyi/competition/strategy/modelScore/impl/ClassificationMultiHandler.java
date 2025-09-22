@@ -1,0 +1,371 @@
+package com.ruoyi.competition.strategy.modelScore.impl;
+
+import cn.hutool.http.HttpUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.utils.FileUtils;
+import com.ruoyi.common.utils.JsonUtils;
+import com.ruoyi.common.utils.LinuxExtractFileUtils;
+import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
+import com.ruoyi.competition.domain.BizCompetitionModel;
+import com.ruoyi.competition.domain.vo.AutoScoreSubmitReq;
+import com.ruoyi.competition.domain.vo.AutoScoreSubmitRsp;
+import com.ruoyi.competition.enums.AutoScoreTaskStatusEnums;
+import com.ruoyi.competition.enums.CompetitionAlgorithmMethodEnum;
+import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
+import com.ruoyi.competition.repository.CompetitionDatasetInfoRepository;
+import com.ruoyi.competition.strategy.modelScore.AbstractModelScoreHandler;
+import io.ipfs.api.IPFS;
+import io.ipfs.multihash.Multihash;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RequiredArgsConstructor
+@Slf4j
+@Component("classificationMulti")
+public class ClassificationMultiHandler extends AbstractModelScoreHandler {
+
+
+    private final BizCompetitionModelMapper baseMapper;
+    private final CompetitionDatasetInfoRepository competitionDatasetInfoRepository;
+
+    @Value("${ipfs.ip4Url}")
+    private String ipfsIp4Url;
+    @Value("${autoScore.docker.resourceDir}")
+    private String dockerResourceDir;
+    @Value("${autoScore.docker.targetDir}")
+    private String dockerTargetDir;
+    @Value("${autoScore.callBackUrl}")
+    private String callBackUrl;
+    @Value("${autoScore.submitUrl}")
+    private String submitUrl;
+    @Value("${ipfs.predCid.classification_multi}")
+    private String predVal;
+    /**
+     * 获取算法
+     *
+     * @return
+     */
+    @Override
+    public String getAlgorithmMethod() {
+        return CompetitionAlgorithmMethodEnum.CLASSIFICATION_MULTI.getCode();
+    }
+
+    @Override
+    public void autoScore(Long modelId, Long competitionId, String ipfsCid, String folderName) {
+// 处理模型信息
+        try {
+            this.processFile(ipfsCid, competitionId, folderName);
+            log.info("处理模型hashVal {}", folderName);
+
+            AutoScoreSubmitReq autoScoreSubmitReq = new AutoScoreSubmitReq();
+            autoScoreSubmitReq.setAction("pipeline");
+            autoScoreSubmitReq.setWorkspace(dockerTargetDir+  folderName);
+            autoScoreSubmitReq.setCallback_url(callBackUrl);
+            String taskIdResult = HttpUtil.post(submitUrl, JsonUtils.toJsonString(autoScoreSubmitReq));
+
+            AutoScoreSubmitRsp autoScoreSubmitRsp = JsonUtils.parseObject(taskIdResult, AutoScoreSubmitRsp.class);
+            log.info("请求结果-----{}", JsonUtils.toJsonString(autoScoreSubmitRsp));
+
+            String taskId = autoScoreSubmitRsp.getData().getTask_id();
+            log.info("请求结果task_id ----->>>>> {}", taskId);
+
+            if (autoScoreSubmitRsp.getOk()) {
+                BizCompetitionModel model = new BizCompetitionModel();
+                model.setAutoScoreTaskId(taskId);
+                model.setId(modelId);
+                model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.RUNNING.getCode());
+                model.setAutoScoreTaskResult(JsonUtils.toJsonString(autoScoreSubmitRsp));
+                baseMapper.updateById(model);
+            } else {
+                BizCompetitionModel model = new BizCompetitionModel();
+                model.setAutoScoreTaskId(taskId);
+                model.setId(modelId);
+                model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.FAIL.getCode());
+                model.setAutoScoreTaskResult(JsonUtils.toJsonString(autoScoreSubmitRsp));
+                model.setAutoScoreRemark("自动评分任务失败");
+                baseMapper.updateById(model);
+            }
+        } catch (Exception e) {
+            log.error("处理模型信息异常", e);
+
+            BizCompetitionModel model = new BizCompetitionModel();
+            model.setAutoScoreTaskId(null);
+            model.setId(modelId);
+            model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.FAIL.getCode());
+            model.setAutoScoreTaskResult(null);
+            model.setAutoScoreRemark("自动评分任务失败出现异常："+e.getMessage());
+            baseMapper.updateById(model);
+        }
+    }
+
+    /**
+     * 处理 文件
+     * @param ipfsCid
+     * @param competitionId
+     * @param folderName
+     * @return
+     */
+    private void processFile(String ipfsCid, Long competitionId, String folderName) throws Exception{
+
+        log.info("---------------------->>>> 开始处理模型评分文件 ---------------------->>>>");
+        String dirPath = dockerResourceDir + folderName +"/";
+        // 0 创建文件夹
+        File uniqueFolder = createUniqueFolder(folderName);
+        log.info("---------------------->>>> 1 创建子文件夹input , output ---------------------->>>>");
+        File inputDir = new File(uniqueFolder, "input");
+        File outputDir = new File(uniqueFolder, "output");
+        inputDir.mkdirs();
+        outputDir.mkdirs();
+        // 1、ipfs下载文件
+        Map<String,Object> ipfsMap = downloadFileFromIPFS(ipfsCid, dirPath);
+        File ipfsFile = (File) ipfsMap.get("ipfsFile");
+        String fileType = (String)ipfsMap.get("fileType");
+        // todo: 将pred文件放到input文件夹
+        downPredFile(predVal, dirPath+"/input/");
+        // 2、处理压缩文件
+        LinuxExtractFileUtils.extractFile(ipfsFile, inputDir, fileType);
+//        extractTarFile(ipfsFile, inputDir);
+//        renameImageFile(extractedFolder);
+        // 3、处理标准集结果
+        downloadFileFromMinIO(competitionId, inputDir.getAbsolutePath()+"/");
+
+        // Copy the extracted image into input directory
+        Files.move(new File(inputDir, "image.tar").toPath(), new File(dirPath, "image.tar").toPath());
+        Files.copy(new File(inputDir, "pred.csv").toPath(), new File(dirPath+"output", "pred.tar").toPath());
+
+        // Copy the standard set file into the resource directory
+//        Files.copy(standardSetFile.toPath(), new File(inputDir, standardSetFile.getName()).toPath());
+
+        // Step 6: Generate meta.json file
+        generateMetaJson(uniqueFolder, folderName);
+
+    }
+
+    private void downPredFile(String ipfsCid, String dirPath) throws IOException {
+        log.info("---------------------->>>> 1、ipfs下载pred文件至input文件夹 ---------------------->>>>");
+        IPFS ipfs = new IPFS(ipfsIp4Url);
+        // 将字符串 CID 转换为 Multihash 对象
+        Multihash fileHash = Multihash.fromBase58(ipfsCid);
+        byte[] fileData = ipfs.cat(fileHash);
+
+        // 创建目标文件路径
+        String fileName = "pred.csv";
+        String filePath = dirPath+fileName;
+        File ipfsFile = new File(filePath);
+
+        // 确保目录存在
+        if (!ipfsFile.getParentFile().exists()) {
+            ipfsFile.getParentFile().mkdirs();
+        }
+
+        // 将数据写入文件
+        try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
+            fos.write(fileData);
+        }
+    }
+
+    private void generateMetaJson(File uniqueFolder, String hashVal) throws IOException {
+        log.info("---------------------->>>> 6 创建meta.json文件 ---------------------->>>>");
+        // 创建 Resources 对象
+        Resources resources = new Resources(1, "1Gi", 0);
+
+        // 创建 Container 对象
+        Container container = new Container("image.tar",
+            Arrays.asList("python", "/workspace/run.py"));
+
+        // 创建 MetaDataJsonReq 对象
+        MetaDataJsonReq metaDataJsonReq = new MetaDataJsonReq();
+        metaDataJsonReq.setJob_id(hashVal);
+        metaDataJsonReq.setTask_type("classification");
+        metaDataJsonReq.setScorer("text_ner_prf");
+        metaDataJsonReq.setInput_uri("file://./input");
+        metaDataJsonReq.setOutput_uri("file://./output");
+        metaDataJsonReq.setTime_limit(60);
+        metaDataJsonReq.setResources(resources);
+        metaDataJsonReq.setContainer(container);
+        // Write to file using Jackson
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new File(uniqueFolder, "meta.json"), metaDataJsonReq);
+
+        System.out.println("meta.json file has been created.");
+    }
+
+    private File createUniqueFolder(String hashVal) {
+        log.info("---------------------->>>> 0 开始创建文件 ---------------------->>>>");
+        File uniqueFolder = new File(dockerResourceDir + hashVal);
+
+        if (!uniqueFolder.exists()) {
+            uniqueFolder.mkdirs();
+        }
+
+        return uniqueFolder;
+    }
+
+    private File downloadFileFromMinIO(Long competitionId, String dirPath) {
+        log.info("---------------------->>>> 3、处理标准集结果 ---------------------->>>>");
+        BizCompetitionDatasetInfo useDatasetInfo = competitionDatasetInfoRepository.getUseDatasetInfo(competitionId);
+        String fileName = useDatasetInfo.getFileName();
+        String fileUrl = useDatasetInfo.getOssUrl();
+        File file = null;
+        try {
+            // 创建 URL 对象
+            URL url = new URL(fileUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+            // 设置请求方法为 GET
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);  // 设置连接超时
+            connection.setReadTimeout(5000);  // 设置读取超时
+
+            // 连接到 URL
+            connection.connect();
+            file = new File(dirPath + fileName);
+            // 获取文件内容的输入流
+            InputStream inputStream = connection.getInputStream();
+            FileOutputStream outputStream = new FileOutputStream(file);
+
+            // 读取字节并写入本地文件
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+
+            // 关闭流
+            inputStream.close();
+            outputStream.close();
+
+            log.info("File downloaded to: " + dirPath + fileName);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return file;
+    }
+
+    private void renameImageFile(File extractedFolder) {
+        log.info("---------------------->>>> 2-2、重命名文件 ---------------------->>>>");
+        File imageFile = new File(extractedFolder, "image.tar");
+        if (imageFile.exists()) {
+            File renamedFile = new File(extractedFolder, "image.tar");
+            imageFile.renameTo(renamedFile);
+        }
+    }
+
+    private void extractTarFile(File tarFile, File inputDir) throws Exception {
+        log.info("---------------------->>>> 2、处理压缩文件 ---------------------->>>>");
+       /* File destDir = new File(dirPath+"extracted");
+        if (!destDir.exists()) destDir.mkdirs();*/
+
+        ProcessBuilder processBuilder = new ProcessBuilder("tar", "-xvf", tarFile.getAbsolutePath(), "-C", inputDir.getAbsolutePath());
+        processBuilder.redirectErrorStream(true);
+        Process process = processBuilder.start();
+
+        // 读取 tar 输出日志（可选）
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                log.info("[tar] {}", line);
+            }
+        }
+
+        // 等待执行完成
+        int exitCode = process.waitFor();
+        if (exitCode != 0) {
+            throw new IOException("解压失败，exitCode=" + exitCode);
+        }
+
+        log.info("文件已成功解压到目录: {}", inputDir.getAbsolutePath());
+        if (tarFile.exists()) {
+            tarFile.delete();
+        }
+//        return destDir;
+    }
+
+    private Map<String,Object> downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
+        log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
+        IPFS ipfs = new IPFS(ipfsIp4Url);
+        // 将字符串 CID 转换为 Multihash 对象
+        Multihash fileHash = Multihash.fromBase58(ipfsCid);
+        byte[] fileData = ipfs.cat(fileHash);
+
+        String fileType = FileUtils.getFileType(fileData);
+        log.info("检测到文件类型: {}", fileType);
+        if (fileType==null) {
+            throw new IOException("不支持的解压格式: " + fileType);
+        }
+
+        Map<String,Object> resultMap = new HashMap<>();
+        // 创建目标文件路径
+        String fileName = "template."+fileType;
+        String filePath = dirPath+fileName;
+        File ipfsFile = new File(filePath);
+
+        // 确保目录存在
+        if (!ipfsFile.getParentFile().exists()) {
+            ipfsFile.getParentFile().mkdirs();
+        }
+
+        // 将数据写入文件
+        try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
+            fos.write(fileData);
+        }
+        resultMap.put("fileType", fileType);
+        resultMap.put("ipfsFile", ipfsFile);
+        return resultMap;
+    }
+
+    @Data
+    public static class MetaDataJsonReq {
+        private String job_id;
+        private String task_type;
+        private String scorer;
+        private String input_uri;
+        private String output_uri;
+        private int time_limit;
+        private Resources resources;
+        private Container container;
+
+
+    }
+
+    // 内部类 Resources
+    @Data
+    public static class Resources {
+        private int cpu;
+        private String memory;
+        private int gpus;
+
+        // 构造器
+        public Resources(int cpu, String memory, int gpus) {
+            this.cpu = cpu;
+            this.memory = memory;
+            this.gpus = gpus;
+        }
+    }
+
+    // 内部类 Container
+    @Data
+    public static class Container {
+        private String image;
+        private List<String> cmd;
+
+        // 构造器
+        public Container(String image, List<String> cmd) {
+            this.image = image;
+            this.cmd = cmd;
+        }
+    }
+}

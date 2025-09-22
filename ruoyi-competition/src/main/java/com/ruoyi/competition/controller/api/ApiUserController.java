@@ -91,6 +91,7 @@ public class ApiUserController extends BaseController {
      */
     @GetMapping("/relatedCompetitionList")
     public R<List<BizCompetitionInfoVo>> relatedCompetitionList() {
+        eventPublisher.publishEvent(new SynStatusEvent(this,null));
         return R.ok(competitionFacadeService.relatedCompetitionList());
     }
 

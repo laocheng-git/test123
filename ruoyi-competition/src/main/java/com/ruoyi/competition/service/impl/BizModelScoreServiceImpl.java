@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizIndicatorInfo;
 import com.ruoyi.competition.domain.BizModelScore;
+import com.ruoyi.competition.domain.NeeDeveloperInfoBefore;
 import com.ruoyi.competition.domain.NeeSelectionModelInofBefore;
 import com.ruoyi.competition.domain.bo.BizModelFeedbackEvaluationCorrectBo;
 import com.ruoyi.competition.domain.bo.BizModelScoreBo;
@@ -19,6 +20,7 @@ import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.IndicatorSystemBizTypeEnum;
 import com.ruoyi.competition.mapper.BizIndicatorInfoMapper;
 import com.ruoyi.competition.mapper.BizModelScoreMapper;
+import com.ruoyi.competition.mapper.NeeDeveloperInfoBeforeMapper;
 import com.ruoyi.competition.mapper.NeeSelectionModelInofBeforeMapper;
 import com.ruoyi.competition.service.IBizModelScoreService;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +46,7 @@ public class BizModelScoreServiceImpl implements IBizModelScoreService {
 
     private final BizModelScoreMapper baseMapper;
     private final NeeSelectionModelInofBeforeMapper modelInofBeforeMapper;
+    private final NeeDeveloperInfoBeforeMapper developerInfoBeforeMapper;
     private final BizModelScoreMapper bizModelScoreMapper;
     private final BizIndicatorInfoMapper bizIndicatorInfoMapper;
 
@@ -150,6 +153,12 @@ public class BizModelScoreServiceImpl implements IBizModelScoreService {
         }
         ModelDetailVO detailVO = BeanUtil.copyProperties(neeSelectionModelInofBeforeVo, ModelDetailVO.class);
         Long modelId = neeSelectionModelInofBeforeVo.getId();
+        String createBy = detailVO.getCreateBy();
+        NeeDeveloperInfoBefore neeDeveloperInfoBefore = developerInfoBeforeMapper.selectOne(new LambdaQueryWrapper<NeeDeveloperInfoBefore>().eq(NeeDeveloperInfoBefore::getCreateBy, createBy).last("limit 1"));
+        if (neeDeveloperInfoBefore !=null) {
+            detailVO.setNickName(neeDeveloperInfoBefore.getNickName());
+            detailVO.setPhone(neeDeveloperInfoBefore.getContactInformation());
+        }
         BizModelScore bizModelScore = baseMapper.selectOne(new LambdaQueryWrapper<BizModelScore>().eq(BizModelScore::getModelId, modelId).orderByDesc(BizModelScore::getCreateTime).last("limit 1"));
         if (bizModelScore == null) {
             log.info("模型评分不存在");

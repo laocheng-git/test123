@@ -38,6 +38,11 @@ public class ModelScoreDetailRespVo {
         private Double level2checkScore;
         private BigDecimal percentage;
         private List<Level3NodeVO> level3Nodes;
+
+        private Double score;
+        public Double getScore() {
+            return level2checkScore!=null?level2checkScore:level2systemScore;
+        }
     }
     @Data
     public static class Level3NodeVO {
@@ -59,5 +64,10 @@ public class ModelScoreDetailRespVo {
         private BigDecimal percentage;
         private Long modelId;
         private String modelName;
+
+        private Double score;
+        public Double getScore() {
+            return checkScore!=null?checkScore:systemScore;
+        }
     }
 }

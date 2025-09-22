@@ -7,14 +7,25 @@ import lombok.Getter;
 @Getter
 public enum CompetitionAlgorithmMethodEnum {
 
-    CLASSIFICATION("classification","实体识别"),
-    TEXT_CLASSIFICATION_PRF("text_classification_prf","文本分类"),
-    TEXT_RE_PRF("text_re_prf","关系抽取类PRF"),
-    TEXT_GENERATION_QUALITY("text_generation_quality","生成类算法"),
+
+    TEXT_CLASSIFICATION_DICHOTOMY("text_classification_dichotomy","文本分类-二分类"),
+    TEXT_CLASSIFICATION_MULTI("text_classification_multi","文本分类-多分类"),
+    CLASSIFICATION_MULTI("classification_multi","实体识别"),
+    TEXT_RE_PRF("text_re_prf","关系抽取类"),
+    TEXT_GENERATION_QUALITY("text_generation_quality","语义文本生成"),
     TEXT_EVENT_EXTRACTION_PRF("text_event_extraction_prf","事件抽取PRF"),
-    TEXT_GENERATION_SEMANTIC("text_generation_semantic","反馈技术分类"),
+    GENERATION_QUALITY("generation_quality","生成类算法质量评估"),
     TEXT_QA_SEMANTIC("text_qa_semantic","智能问答场景");
 
     private final String code;
     private final String msg;
+
+    public static CompetitionAlgorithmMethodEnum getObjByCode(String code) {
+        for (CompetitionAlgorithmMethodEnum obj : CompetitionAlgorithmMethodEnum.values()) {
+            if (obj.getCode().equals(code)) {
+                return obj;
+            }
+        }
+        return null;
+    }
 }
