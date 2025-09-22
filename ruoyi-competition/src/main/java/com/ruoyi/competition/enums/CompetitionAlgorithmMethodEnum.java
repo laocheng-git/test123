@@ -9,7 +9,7 @@ public enum CompetitionAlgorithmMethodEnum {
 
 
     TEXT_CLASSIFICATION_DICHOTOMY("text_classification_dichotomy","文本分类-二分类"),
-    TEXT_CLASSIFICATION_MULTI("text_classification_multi","实体识别-多分类"),
+    TEXT_CLASSIFICATION_MULTI("text_classification_multi","文本分类-多分类"),
     CLASSIFICATION_MULTI("classification_multi","实体识别"),
     TEXT_RE_PRF("text_re_prf","关系抽取类"),
     TEXT_GENERATION_QUALITY("text_generation_quality","语义文本生成"),

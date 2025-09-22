@@ -156,9 +156,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
 
             if (CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode().equals(bizCompetitionInfoVo.getStatus())) {
                 bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.YES.getCode());
-                if (bizCompetitionInfoVo.getSubmitStartTime().getTime()<System.currentTimeMillis() && bizCompetitionInfoVo.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
-                    bizCompetitionInfoVo.setShowSubmitModelButton(true);
-                }
                 if (sysUser ==null || sysUser.getSecretLevel()<bizCompetitionInfoVo.getPublishScopeId()) {
                     bizCompetitionInfoVo.setShowApplyButton(CommonYesOrNoEnum.NO.getCode());
                 } else {
@@ -177,6 +174,10 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
                             bizCompetitionInfoVo.setOldApplyId(competitionApply.getId());
                         }
                     }
+                }
+            } else if (CompetitionStatusEnum.REGISTRATION_ENDED.getCode().equals(bizCompetitionInfoVo.getStatus())) {
+                if (bizCompetitionInfoVo.getSubmitStartTime().getTime()<System.currentTimeMillis() && bizCompetitionInfoVo.getSubmitEndTime().getTime()>System.currentTimeMillis()) {
+                    bizCompetitionInfoVo.setShowSubmitModelButton(true);
                 }
             }
         }
@@ -823,14 +824,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             } else  if (CompetitionModelTypeEnum.TEAM.getCode().equals(modelTypeId)) {
                 bizCompetitionApply = teamAppliesMap.get(item.getId());
             }
-
-            // 报名成功后开发下载资料赛事
-//            BizCompetitionApply bizCompetitionApply = bizCompetitionApplyMapper.selectOne(new LambdaQueryWrapper<BizCompetitionApply>()
-//                .eq(BizCompetitionApply::getCompetitionId, record.getId())
-//                .like(BizCompetitionApply::getApplyMemberJson, userId)
-////                .eq(BizCompetitionApply::getApprovalStatus, CompetitionApplyApprovalStatusEnum.PASS.getCode())
-//                .last("limit 1")
-//            );
 
             if (bizCompetitionApply == null) {
                 continue;

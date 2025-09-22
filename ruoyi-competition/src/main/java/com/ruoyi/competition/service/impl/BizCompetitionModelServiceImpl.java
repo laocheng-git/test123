@@ -239,7 +239,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
-//        String fileHash = bo.getFileHash();
+        String modelFileHash = bo.getFileHash();
 
         // todo:根据文件下载地址
 
@@ -304,21 +304,14 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setBizId(bo.getTeamId());
 
         model.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
-//        model.setRunFileId(runFileUrlId);
-//        model.setRunFileName(runFileOss.getOriginalName());
-//        model.setRunFileUrl(runFileOss.getUrl());
-//        model.setSourceFileId(sourceFileUrlId);
-//        model.setSourceFileName(sourceFileOss.getOriginalName());
-//        model.setSourceFileUrl(sourceFileOss.getUrl());
         model.setModelFileUrl(modelFileUrl);
         model.setModelFileUserName(userName);
         model.setModelFilePassword(password);
+        model.setModelFileHash(modelFileHash);
         model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         model.setBizName(bizCompetitionTeamVo.getTeamName());
 
         model.setBizType(CompetitionBizTypeEnum.TEAM.getCode());
-        // todo: 随机打分
-//        model.setScore(DoubleUtils.randomScale2Value(80,100));
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
         model.setCreateTime(new Date());
@@ -336,7 +329,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 try {
                     ModelScoreHandler fetch = ModelScoreHandlerHolder.fetch(objByCode.getCode());
                     fetch.autoScore(modelId, bo.getCompetitionId(), bo.getFileHash(), hashVal);
-//                    this.autoScoreTask(modelId, bo.getCompetitionId(), bo.getFileHash(), hashVal);
                 } catch (Exception e) {
                     log.error("异步处理模型失败，modelId: {}", modelId, e);
                 }
@@ -628,6 +620,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
+        String fileHash = bo.getFileHash();
         // todo:根据文件下载地址
         String folderName = bo.getCompetitionId() + "_" + userId + "_" + System.currentTimeMillis();
         String hashVal = toSHA256(folderName);
@@ -663,9 +656,8 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setModelFileUrl(modelFileUrl);
         model.setModelFileUserName(userName);
         model.setModelFilePassword(password);
+        model.setModelFileHash(fileHash);
 
-        // todo: 随机打分
-//        model.setScore(DoubleUtils.randomScale2Value(80,100));
         model.setBizType(CompetitionBizTypeEnum.PERSONAL.getCode());
         model.setSubmitTime(new Date());
         model.setCreateBy(LoginHelper.getUsername());
