@@ -54,7 +54,7 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
     private String callBackUrl;
     @Value("${autoScore.submitUrl}")
     private String submitUrl;
-    @Value("${ipfs.predCid.classification_multi}")
+    @Value("${ipfs.predCid.text_classification_multi}")
     private String predVal;
     /**
      * 获取算法
@@ -193,7 +193,7 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
         MetaDataJsonReq metaDataJsonReq = new MetaDataJsonReq();
         metaDataJsonReq.setJob_id(hashVal);
         metaDataJsonReq.setTask_type("classification");
-        metaDataJsonReq.setScorer("text_classification_prf");
+        metaDataJsonReq.setScorer("text_classification_prf_ovr");
         metaDataJsonReq.setInput_uri("file://./input");
         metaDataJsonReq.setOutput_uri("file://./output");
         metaDataJsonReq.setTime_limit(60);

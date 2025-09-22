@@ -24,13 +24,12 @@ public class LinuxExtractFileUtils {
         log.info("---------------------->>>> 2、处理压缩文件 ---------------------->>>>");
 
         switch (fileType.toLowerCase()) {
-            case "tar":
+            case "x-gtar":
                 extractTarFile(file, inputDir);
                 break;
             case "tar.gz":
-                extractTarGzFile(file, inputDir);
-                break;
             case "gzip":
+                // tar.gz文件
                 extractTarGzFile(file, inputDir);
                 break;
             case "zip":
@@ -39,9 +38,46 @@ public class LinuxExtractFileUtils {
             case "gz":
                 extractGzFile(file, inputDir);
                 break;
+            case "x-rar-compressed; version=5":
+                extractRarFile(file, inputDir);
+                break;
             default:
                 throw new IllegalArgumentException("不支持的文件类型: " + fileType);
         }
+    }
+
+    private static void extractRarFile(File file, File inputDir) throws Exception {
+        log.info("解压 .rar 文件: {}", file.getName());
+
+        // 检查 unrar 命令是否存在
+        ProcessBuilder checkProcessBuilder = new ProcessBuilder("which", "unrar");
+        Process checkProcess = checkProcessBuilder.start();
+        int checkExitCode = checkProcess.waitFor();
+
+        if (checkExitCode != 0) {
+            throw new IOException("系统未安装 unrar 工具，请先安装: sudo apt-get install unrar");
+        }
+
+        // 使用 unrar 命令解压 RAR 文件
+        ProcessBuilder processBuilder = new ProcessBuilder("unrar", "x", "-o+", file.getAbsolutePath(), inputDir.getAbsolutePath());
+        processBuilder.redirectErrorStream(true);
+        Process process = processBuilder.start();
+
+        // 读取解压过程中的输出日志
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                log.info("[unrar] {}", line);
+            }
+        }
+
+        // 等待解压完成
+        int exitCode = process.waitFor();
+        if (exitCode != 0) {
+            throw new IOException("解压 RAR 文件失败，exitCode=" + exitCode);
+        }
+
+        log.info("RAR 文件已成功解压到目录: {}", inputDir.getAbsolutePath());
     }
 
     /**

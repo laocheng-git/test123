@@ -163,7 +163,7 @@ public class GenerationQualityHandler extends AbstractModelScoreHandler {
         // 设置基本属性
         jobConfig.job_id = hashVal;
         jobConfig.task_type = "text";
-        jobConfig.scorer = "text_event_extraction_prf";
+        jobConfig.scorer = "text_generation_quality";
         jobConfig.input_uri = "file://./input";
         jobConfig.output_uri = "file://./output";
         jobConfig.time_limit = 1800;

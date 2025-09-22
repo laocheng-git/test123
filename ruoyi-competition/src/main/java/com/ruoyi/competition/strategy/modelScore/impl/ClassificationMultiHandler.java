@@ -189,7 +189,7 @@ public class ClassificationMultiHandler extends AbstractModelScoreHandler {
         MetaDataJsonReq metaDataJsonReq = new MetaDataJsonReq();
         metaDataJsonReq.setJob_id(hashVal);
         metaDataJsonReq.setTask_type("classification");
-        metaDataJsonReq.setScorer("text_classification_prf_ovr");
+        metaDataJsonReq.setScorer("text_ner_prf");
         metaDataJsonReq.setInput_uri("file://./input");
         metaDataJsonReq.setOutput_uri("file://./output");
         metaDataJsonReq.setTime_limit(60);
