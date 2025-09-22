@@ -2,7 +2,9 @@ package com.ruoyi.competition.strategy.modelScore.impl;
 
 import cn.hutool.http.HttpUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.utils.FileUtils;
 import com.ruoyi.common.utils.JsonUtils;
+import com.ruoyi.common.utils.LinuxExtractFileUtils;
 import com.ruoyi.competition.domain.BizCompetitionDatasetInfo;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.vo.AutoScoreSubmitReq;
@@ -19,15 +21,19 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -127,12 +133,14 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
         inputDir.mkdirs();
         outputDir.mkdirs();
         // 1、ipfs下载文件
-        File ipfsFile = downloadFileFromIPFS(ipfsCid, dirPath);
-
+//        File ipfsFile = downloadFileFromIPFS(ipfsCid, dirPath);
+        Map<String,Object> ipfsMap = downloadFileFromIPFS(ipfsCid, dirPath);
+        File ipfsFile = (File) ipfsMap.get("ipfsFile");
+        String fileType = (String)ipfsMap.get("fileType");
         // todo: 将pred文件放到input文件夹
         downPredFile(predVal, dirPath+"/input");
         // 2、处理压缩文件
-        extractTarFile(ipfsFile, inputDir);
+        LinuxExtractFileUtils.extractFile(ipfsFile, inputDir, fileType);
 //        renameImageFile(extractedFolder);
         // 3、处理标准集结果
         File standardSetFile = downloadFileFromMinIO(competitionId, inputDir.getAbsolutePath()+"/");
@@ -253,54 +261,24 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
         return file;
     }
 
-    private void renameImageFile(File extractedFolder) {
-        log.info("---------------------->>>> 2-2、重命名文件 ---------------------->>>>");
-        File imageFile = new File(extractedFolder, "image.tar");
-        if (imageFile.exists()) {
-            File renamedFile = new File(extractedFolder, "image.tar");
-            imageFile.renameTo(renamedFile);
-        }
-    }
 
-    private void extractTarFile(File tarFile, File inputDir) throws Exception {
-        log.info("---------------------->>>> 2、处理压缩文件 ---------------------->>>>");
-       /* File destDir = new File(dirPath+"extracted");
-        if (!destDir.exists()) destDir.mkdirs();*/
 
-        ProcessBuilder processBuilder = new ProcessBuilder("tar", "-xvf", tarFile.getAbsolutePath(), "-C", inputDir.getAbsolutePath());
-        processBuilder.redirectErrorStream(true);
-        Process process = processBuilder.start();
-
-        // 读取 tar 输出日志（可选）
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                log.info("[tar] {}", line);
-            }
-        }
-
-        // 等待执行完成
-        int exitCode = process.waitFor();
-        if (exitCode != 0) {
-            throw new IOException("解压失败，exitCode=" + exitCode);
-        }
-
-        log.info("文件已成功解压到目录: {}", inputDir.getAbsolutePath());
-        if (tarFile.exists()) {
-            tarFile.delete();
-        }
-//        return destDir;
-    }
-
-    private File downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
+    private Map<String,Object> downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception {
         log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
         IPFS ipfs = new IPFS(ipfsIp4Url);
         // 将字符串 CID 转换为 Multihash 对象
         Multihash fileHash = Multihash.fromBase58(ipfsCid);
         byte[] fileData = ipfs.cat(fileHash);
 
+        String fileType = FileUtils.getFileType(fileData);
+        log.info("检测到文件类型: {}", fileType);
+        if (fileType==null) {
+            throw new IOException("不支持的解压格式: " + fileType);
+        }
+
+        Map<String,Object> resultMap = new HashMap<>();
         // 创建目标文件路径
-        String fileName = "aaa.tar.gz";
+        String fileName = "template."+fileType;
         String filePath = dirPath+fileName;
         File ipfsFile = new File(filePath);
 
@@ -313,7 +291,9 @@ public class TextClassificationMultiHandler extends AbstractModelScoreHandler {
         try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
             fos.write(fileData);
         }
-        return ipfsFile;
+        resultMap.put("fileType", fileType);
+        resultMap.put("ipfsFile", ipfsFile);
+        return resultMap;
     }
 
     /**
