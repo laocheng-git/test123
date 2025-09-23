@@ -22,7 +22,6 @@ import com.ruoyi.competition.domain.bo.api.ApiUserReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.mapper.BizCompetitionModelMapper;
-import com.ruoyi.competition.repository.CompetitionDatasetInfoRepository;
 import com.ruoyi.competition.service.*;
 import com.ruoyi.competition.strategy.modelScore.ModelScoreHandler;
 import com.ruoyi.competition.strategy.modelScore.ModelScoreHandlerHolder;
@@ -59,11 +58,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private final IBizCompetitionTeamService bizCompetitionTeamService;
     private final IBizCompetitionApplyService bizCompetitionApplyService;
     private final IBizCompetitionTeamUserService bizCompetitionTeamUserService;
-    private final CompetitionDatasetInfoRepository competitionDatasetInfoRepository;
-
-    /*private static final String IPFS_URL = "/ip4/192.168.1.203/tcp/5001"; // IPFS node address
-    private static final String RESOURCE_DIR = "/app/model_workspace/";
-    private static final String SUBMIT_DIR = "/data/examples/";*/
 
     @Value("${ipfs.ip4Url}")
     private String ipfsIp4Url;
@@ -426,12 +420,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setBizId(LoginHelper.getUserId());
 
         model.setCompetitionName(bizCompetitionInfoVo.getCompetitionName());
-      /*  model.setRunFileId(runFileUrlId);
-        model.setRunFileName(runFileOss.getOriginalName());
-        model.setRunFileUrl(runFileOss.getUrl());
-        model.setSourceFileId(sourceFileUrlId);
-        model.setSourceFileName(sourceFileOss.getOriginalName());
-        model.setSourceFileUrl(sourceFileOss.getUrl());*/
         model.setCompetitionTypeId(bizCompetitionInfoVo.getTypeId());
         model.setBizName(LoginHelper.getUsername());
 
