@@ -11,6 +11,7 @@ import com.ruoyi.common.core.domain.vo.BizSysUserVo;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.utils.EncryptionUtils;
 import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
@@ -34,8 +35,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.Function;
@@ -278,7 +277,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
 
         String folderName = bo.getCompetitionId() + "_" + bo.getTeamId() + "_" + System.currentTimeMillis();
-        String hashVal = toSHA256(folderName);
+        String hashVal = EncryptionUtils.toSHA256(folderName);
 
 
         List<Long> userIdList = bizCompetitionTeamUserVoList.stream().map(BizCompetitionTeamUserVo::getUserId).collect(Collectors.toList());
@@ -325,29 +324,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         return result>0;
     }
 
-    /**
-     * 使用 SHA-256 对字符串进行哈希处理
-     * @param input 输入字符串
-     * @return SHA-256 哈希值的十六进制表示
-     */
-    private String toSHA256(String input) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(input.getBytes());
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) {
-                    hexString.append('0');
-                }
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("SHA-256 算法不可用", e);
-        }
-    }
-
     @Override
     public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo)  {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
@@ -392,11 +368,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
         String modelFileHash = bo.getFileHash();
-        // todo:根据文件下载地址
         String folderName = bo.getCompetitionId() + "_" + userId + "_" + System.currentTimeMillis();
-        String hashVal = toSHA256(folderName);
+        String hashVal = EncryptionUtils.toSHA256(folderName);
 
-        // todo: 校验IPFS文件是否存在
         try {
             IPFS ipfs = new IPFS(ipfsIp4Url);
             // 将字符串 CID 转换为 Multihash 对象

@@ -34,7 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
@@ -821,7 +820,6 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
 
     @Override
     public List<NeeProcedureInfo> queryRelationFinishNeeInfoList(Long userId) {
-        List<Long> totalNeedIdList = new ArrayList<>();
         List<NeeDemandDeveloperInfoVo> neeDemandDeveloperInfoVos = neeDemandDeveloperInfoMapper.selectVoList(new LambdaQueryWrapper<NeeDemandDeveloperInfo>().eq(NeeDemandDeveloperInfo::getDevelopId, userId));
         if (CollectionUtil.isNotEmpty(neeDemandDeveloperInfoVos)) {
             List<Long> needIdList = neeDemandDeveloperInfoVos.stream().map(item -> item.getDemandId()).collect(Collectors.toList());
