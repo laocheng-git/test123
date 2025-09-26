@@ -13,9 +13,9 @@ import com.ruoyi.competition.mapper.BizCommentLikeMapper;
 import com.ruoyi.competition.service.IBizCommentLikeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 评论点赞Service业务层处理
@@ -57,8 +57,7 @@ public class BizCommentLikeServiceImpl implements IBizCommentLikeService {
     }
 
     private LambdaQueryWrapper<BizCommentLike> buildQueryWrapper(BizCommentLikeBo bo) {
-        Map<String, Object> params = bo.getParams();
-        LambdaQueryWrapper<BizCommentLike> lqw = Wrappers.lambdaQuery();
+        LambdaQueryWrapper<BizCommentLike> lqw = Wrappers.<BizCommentLike>lambdaQuery();
         lqw.eq(bo.getBizId() != null, BizCommentLike::getBizId, bo.getBizId());
         lqw.eq(bo.getCommentId() != null, BizCommentLike::getCommentId, bo.getCommentId());
         lqw.eq(bo.getBizType()!= null, BizCommentLike::getBizType, bo.getBizType());

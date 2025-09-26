@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.*;
+import com.ruoyi.competition.enums.AntiCheatCallBackStatusEnum;
 import com.ruoyi.competition.enums.AutoScoreTaskStatusEnums;
 import com.ruoyi.competition.event.SynStatusEvent;
 import com.ruoyi.competition.service.IBizCompetitionInfoService;
@@ -161,6 +162,30 @@ public class ApiCompetitionController extends BaseController {
         AutoScoreRespVO.Scorers scorers = autoScoreRespVO.getData().getScorers();
         return R.ok(scorers);
     }
+
+
+    /**
+     * 反作弊作业 对比作业
+     * @param req
+     * @return
+     */
+    @PostMapping("/antiCheat/callBack")
+    public R<Void> antiCheatCallBack(@RequestBody AntiCheatTaskCallBackReq req) {
+        log.info("反作弊回调结果 antiCheatCallBack>>>>>>>>>> {}", JsonUtils.toJsonString(req) );
+
+        // 成功
+        if (AntiCheatCallBackStatusEnum.SUCCEEDED.getCode().equals(req.getStatus())) {
+
+        }
+        // 失败
+        else if (AntiCheatCallBackStatusEnum.FAILED.getCode().equals(req.getStatus())) {
+            String error = req.getError();
+            log.error(" {} 反作弊回调结果 {}", req.getJob_id(), error);
+        }
+        return null;
+    }
+
+
 
     /**
      * 回调接口 无权限验证

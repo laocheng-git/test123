@@ -60,14 +60,6 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Value("${ipfs.ip4Url}")
     private String ipfsIp4Url;
-    @Value("${autoScore.docker.resourceDir}")
-    private String dockerResourceDir;
-    @Value("${autoScore.docker.targetDir}")
-    private String dockerTargetDir;
-    @Value("${autoScore.callBackUrl}")
-    private String callBackUrl;
-    @Value("${autoScore.submitUrl}")
-    private String submitUrl;
 
     /**
      * 查询模型
