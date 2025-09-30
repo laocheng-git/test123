@@ -15,7 +15,6 @@ import com.ruoyi.competition.mapper.*;
 import com.ruoyi.system.service.ISysDictDataService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -41,7 +40,7 @@ public class DevelopCalcScoreJob {
     private final NeeDemandDeveloperInfoMapper developerInfoMapper;
     private final NeeDeveloperScoreMapper neeDeveloperScoreMapper;
 
-    @Scheduled(cron = "0 */10 * * * ?")
+//    @Scheduled(cron = "0 */10 * * * ?")
     public void calcScore()
     {
         LambdaQueryWrapper<BizIndicatorSystem> lqw = new LambdaQueryWrapper<BizIndicatorSystem>();

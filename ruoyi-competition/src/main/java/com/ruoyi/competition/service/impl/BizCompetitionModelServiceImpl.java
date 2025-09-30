@@ -293,7 +293,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             antiCheatTaskJobReq.setCallback_url(antiCheatCallBackUrl);
             antiCheatTaskJobReq.setOptions( options);
             cheatReq = JsonUtils.toJsonString(antiCheatTaskJobReq);
+            log.info("反作弊作业请求:{}", cheatReq);
             String cheatResult = HttpUtil.post(antiCheatCompareJobUrl, cheatReq);
+            log.info("反作弊作业结果:{}", cheatResult);
             cheatResp = cheatResult;
             AntiCheatTaskJobResp antiCheatTaskJobResp = JsonUtils.parseObject(cheatResult, AntiCheatTaskJobResp.class);
             if (!antiCheatTaskJobResp.getOk()) {
@@ -439,7 +441,9 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             antiCheatTaskJobReq.setCallback_url(antiCheatCallBackUrl);
             antiCheatTaskJobReq.setOptions( options);
             cheatReq = JsonUtils.toJsonString(antiCheatTaskJobReq);
+            log.info("反作弊作业请求:{}", cheatReq);
             String cheatResult = HttpUtil.post(antiCheatCompareJobUrl, cheatReq);
+            log.info("反作弊作业结果:{}", cheatResult);
             cheatResp = cheatResult;
             AntiCheatTaskJobResp antiCheatTaskJobResp = JsonUtils.parseObject(cheatResult, AntiCheatTaskJobResp.class);
             if (!antiCheatTaskJobResp.getOk()) {

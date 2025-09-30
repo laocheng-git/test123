@@ -1,6 +1,8 @@
 package com.ruoyi.competition.domain.vo;
 
 import lombok.Data;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,7 +20,7 @@ public class AntiCheatTaskJobReq {
         private int top_k = 5;
         private Thresholds thresholds;
         private Weights weights;
-        private Map<String, Object> jplag; // 如果 jplag 内部将来有参数，可以换成一个具体类
+        private Map<String, Object> jplag = new HashMap<>(); // 如果 jplag 内部将来有参数，可以换成一个具体类
     }
 
     @Data

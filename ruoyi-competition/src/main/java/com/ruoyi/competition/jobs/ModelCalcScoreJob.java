@@ -18,8 +18,8 @@ import com.ruoyi.competition.mapper.BizModelScoreMapper;
 import com.ruoyi.competition.mapper.NeeSelectionModelInofBeforeMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -38,7 +38,7 @@ public class ModelCalcScoreJob {
     private final BizIndicatorSystemItemMapper bizIndicatorSystemItemMapper;
     private final BizModelScoreMapper bizModelScoreMapper;
 
-    @Scheduled(cron = "0 */10 * * * ?")
+//    @Scheduled(cron = "0 */10 * * * ?")
     public void calcScore() {
         log.info("开始执行模型反馈评价的计算分数任务");
 

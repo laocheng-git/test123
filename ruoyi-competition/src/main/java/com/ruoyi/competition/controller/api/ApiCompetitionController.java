@@ -170,7 +170,7 @@ public class ApiCompetitionController extends BaseController {
      * @param req
      * @return
      */
-    @PostMapping("/antiCheat/callBack")
+    @PostMapping("/antiCheat/callBackUrl")
     public R<Void> antiCheatCallBack(@RequestBody AntiCheatTaskCallBackReq req) {
         String callBackData = JsonUtils.toJsonString(req);
         log.info("反作弊回调结果 antiCheatCallBack>>>>>>>>>> {}", callBackData);
