@@ -63,7 +63,7 @@ public class ClassificationMultiHandler extends AbstractModelScoreHandler {
     }
 
     @Override
-    public void autoScore(Long modelId, Long competitionId, String ipfsCid, String folderName) {
+    public void  autoScore(Long modelId, Long competitionId, String ipfsCid, String folderName) {
 // 处理模型信息
         try {
             this.processFile(ipfsCid, competitionId, folderName);

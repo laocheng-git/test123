@@ -175,4 +175,35 @@ public class BizCompetitionModelVo implements Serializable {
      * 创建时间
      */
     private Date createTime;
+    /**
+     * 反作弊状态
+     */
+    @ExcelProperty(value = "反作弊状态")
+    private Long antiCheatStatus;
+
+    /**
+     * 反作弊请求参数
+     */
+    @ExcelProperty(value = "反作弊请求参数")
+    private String antiCheatReq;
+
+    /**
+     * 反作弊请求返回
+     */
+    @ExcelProperty(value = "反作弊请求返回")
+    private String antiCheatResp;
+
+    /**
+     * 反作弊回调
+     */
+    @ExcelProperty(value = "反作弊回调")
+    private String antiCheatCallback;
+
+    /**
+     * 反作弊任务ID
+     */
+    @ExcelProperty(value = "反作弊任务ID")
+    private String antiCheatJobId;
+
+
 }

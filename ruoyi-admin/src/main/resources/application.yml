@@ -143,6 +143,7 @@ security:
     - /api/competition/list
     - /api/competition/detail/**
     - /api/competition/score/**
+    - /api/competition/antiCheat/**
     # 评论
     - /api/comment/treeList
     # 字典控制
@@ -300,3 +301,10 @@ autoScore:
     targetDir: /data/examples/
   callBackUrl: http://192.168.1.203:18080/api/competition/score/callBackUrl
   submitUrl: http://192.168.1.203:13501/submit
+
+# 反作弊
+antiCheat:
+  docker:
+    path: /app/model_workspace/
+  compareJobUrl: 192.168.1.203:18081/api/v1/compare-jobs
+  callBackUrl: http://192.168.1.203:18080/api/competition/antiCheat/callBackUrl

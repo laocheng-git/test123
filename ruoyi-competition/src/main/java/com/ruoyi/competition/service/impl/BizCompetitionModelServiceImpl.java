@@ -2,6 +2,7 @@ package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.http.HttpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -60,6 +61,11 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
     @Value("${ipfs.ip4Url}")
     private String ipfsIp4Url;
+
+    @Value("${antiCheat.callBackUrl}")
+    private String antiCheatCallBackUrl;
+    @Value("${antiCheat.compareJobUrl}")
+    private String antiCheatCompareJobUrl;
 
     /**
      * 查询模型
@@ -266,7 +272,36 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new ValidateParamException("IPFS文件不存在");
         }
 
+        String cheatReq = null;
+        String cheatResp = null;
+        String cheatJobId = null;
+        // todo: 语言选择
+        Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
+        // 如果提交源码 需要对源码进行反作弊校验
+        if (submitSourceCode == 1L) {
+            String submissionDir = "incoming/studentA1";
+            List<String> corpusDirs = Arrays.asList("corpus","corpus/assignment");
+            AntiCheatTaskJobReq.Options options = new AntiCheatTaskJobReq.Options();
+            AntiCheatTaskJobReq.Thresholds thresholds = new AntiCheatTaskJobReq.Thresholds();
+            options.setThresholds(thresholds);
+            AntiCheatTaskJobReq.Weights weights = new AntiCheatTaskJobReq.Weights();
+            options.setWeights(weights);
 
+            AntiCheatTaskJobReq antiCheatTaskJobReq = new AntiCheatTaskJobReq();
+            antiCheatTaskJobReq.setSubmission_dir(submissionDir);
+            antiCheatTaskJobReq.setCorpus_dirs(corpusDirs);
+            antiCheatTaskJobReq.setCallback_url(antiCheatCallBackUrl);
+            antiCheatTaskJobReq.setOptions( options);
+            cheatReq = JsonUtils.toJsonString(antiCheatTaskJobReq);
+            String cheatResult = HttpUtil.post(antiCheatCompareJobUrl, cheatReq);
+            cheatResp = cheatResult;
+            AntiCheatTaskJobResp antiCheatTaskJobResp = JsonUtils.parseObject(cheatResult, AntiCheatTaskJobResp.class);
+            if (!antiCheatTaskJobResp.getOk()) {
+                throw new ValidateParamException("反作弊作业失败");
+            }
+            String job_id = antiCheatTaskJobResp.getData().getJob_id();
+            cheatJobId = job_id;
+        }
 
         String folderName = bo.getCompetitionId() + "_" + bo.getTeamId() + "_" + System.currentTimeMillis();
         String hashVal = EncryptionUtils.toSHA256(folderName);
@@ -299,8 +334,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setMemberJson(JsonUtils.toJsonString(teamInfoVO));
         model.setAutoScoreDirPath(hashVal);
         model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.WAIT_PROCESS.getCode());
+        model.setAntiCheatStatus(AntiCheatTaskStatusEnum.RUNNING.getCode());
+        model.setAntiCheatReq(cheatReq);
+        model.setAntiCheatResp(cheatResp);
+        model.setAntiCheatJobId(cheatJobId);
         int result = baseMapper.insert(model);
-        if (result>0) {
+       /* if (result>0) {
             Long modelId = model.getId();
 
             ForkJoinPool.commonPool().execute(()-> {
@@ -311,7 +350,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                     log.error("异步处理模型失败，modelId: {}", modelId, e);
                 }
             });
-        }
+        }*/
 
         return result>0;
     }
@@ -379,6 +418,37 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new ValidateParamException("IPFS文件不存在");
         }
 
+        String cheatReq = null;
+        String cheatResp = null;
+        String cheatJobId = null;
+        // todo: 语言选择
+        Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
+        // 如果提交源码 需要对源码进行反作弊校验
+        if (submitSourceCode == 1L) {
+            String submissionDir = "incoming/studentA1";
+            List<String> corpusDirs = Arrays.asList("corpus","corpus/assignment");
+            AntiCheatTaskJobReq.Options options = new AntiCheatTaskJobReq.Options();
+            AntiCheatTaskJobReq.Thresholds thresholds = new AntiCheatTaskJobReq.Thresholds();
+            options.setThresholds(thresholds);
+            AntiCheatTaskJobReq.Weights weights = new AntiCheatTaskJobReq.Weights();
+            options.setWeights(weights);
+
+            AntiCheatTaskJobReq antiCheatTaskJobReq = new AntiCheatTaskJobReq();
+            antiCheatTaskJobReq.setSubmission_dir(submissionDir);
+            antiCheatTaskJobReq.setCorpus_dirs(corpusDirs);
+            antiCheatTaskJobReq.setCallback_url(antiCheatCallBackUrl);
+            antiCheatTaskJobReq.setOptions( options);
+            cheatReq = JsonUtils.toJsonString(antiCheatTaskJobReq);
+            String cheatResult = HttpUtil.post(antiCheatCompareJobUrl, cheatReq);
+            cheatResp = cheatResult;
+            AntiCheatTaskJobResp antiCheatTaskJobResp = JsonUtils.parseObject(cheatResult, AntiCheatTaskJobResp.class);
+            if (!antiCheatTaskJobResp.getOk()) {
+                throw new ValidateParamException("反作弊作业失败");
+            }
+            String job_id = antiCheatTaskJobResp.getData().getJob_id();
+            cheatJobId = job_id;
+        }
+
         BizSysUserVo sysUserVo = BeanUtil.copyProperties(sysUser, BizSysUserVo.class);
 
         BizCompetitionModel model = new BizCompetitionModel();
@@ -404,10 +474,15 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         model.setMemberJson(JsonUtils.toJsonString(sysUserVo));
         model.setAutoScoreDirPath(hashVal);
         model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.WAIT_PROCESS.getCode());
+        model.setAntiCheatStatus(AntiCheatTaskStatusEnum.RUNNING.getCode());
+        model.setAntiCheatReq(cheatReq);
+        model.setAntiCheatResp(cheatResp);
+        model.setAntiCheatJobId(cheatJobId);
         int insert = baseMapper.insert(model);
 
         if (insert>0) {
-            Long modelId = model.getId();
+
+          /*  Long modelId = model.getId();
             ForkJoinPool.commonPool().execute(()-> {
                 try {
                     ModelScoreHandler fetch = ModelScoreHandlerHolder.fetch(objByCode.getCode());
@@ -415,7 +490,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 } catch (Exception e) {
                     log.error("异步处理模型失败，modelId: {}", modelId, e);
                 }
-            });
+            });*/
         }
         return insert>0;
     }
@@ -572,5 +647,32 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     @Override
     public void updateById(BizCompetitionModel model) {
         baseMapper.updateById( model);
+    }
+
+    @Override
+    public BizCompetitionModelVo queryByAntiCheatJobId(String jobId) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<BizCompetitionModel>().eq(BizCompetitionModel::getAntiCheatJobId, jobId).last("limit 1"));
+    }
+
+    @Override
+    public void autoScore(BizCompetitionModel model) {
+        Long modelId = model.getId();
+        BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(model.getCompetitionId());
+        String algorithmMethod = bizCompetitionInfoVo.getAlgorithmMethod();
+        CompetitionAlgorithmMethodEnum objByCode = CompetitionAlgorithmMethodEnum.getObjByCode(algorithmMethod);
+        if (objByCode == null) {
+            throw new ValidateParamException("算法方法不存在");
+        }
+        Long bizId = model.getBizId();
+        String folderName = model.getCompetitionId() + "_" + bizId + "_" + System.currentTimeMillis();
+        String hashVal = EncryptionUtils.toSHA256(folderName);
+        ForkJoinPool.commonPool().execute(()-> {
+            try {
+                ModelScoreHandler fetch = ModelScoreHandlerHolder.fetch(objByCode.getCode());
+                fetch.autoScore(modelId, model.getCompetitionId(), model.getModelFileHash(), hashVal);
+            } catch (Exception e) {
+                log.error("异步处理模型失败，modelId: {}", modelId, e);
+            }
+        });
     }
 }

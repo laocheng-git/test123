@@ -151,4 +151,35 @@ public class BizCompetitionModelBo extends BaseEntity {
      * 模型作品备注
      */
     private String modelFileRemark;
+    /**
+     * 反作弊状态
+     */
+    @NotNull(message = "反作弊状态不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long antiCheatStatus;
+
+    /**
+     * 反作弊请求参数
+     */
+    @NotBlank(message = "反作弊请求参数不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String antiCheatReq;
+
+    /**
+     * 反作弊请求返回
+     */
+    @NotBlank(message = "反作弊请求返回不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String antiCheatResp;
+
+    /**
+     * 反作弊回调
+     */
+    @NotBlank(message = "反作弊回调不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String antiCheatCallback;
+
+    /**
+     * 反作弊任务ID
+     */
+    @NotBlank(message = "反作弊任务ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String antiCheatJobId;
+
+
 }

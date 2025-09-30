@@ -137,4 +137,25 @@ public class BizCompetitionModel extends BaseEntity {
     private String autoScoreTaskResult;
     private String autoScoreRemark;
     private String autoScoreCallback;
+    /**
+     * 反作弊状态
+     */
+    private Long antiCheatStatus;
+    /**
+     * 反作弊请求参数
+     */
+    private String antiCheatReq;
+    /**
+     * 反作弊请求返回
+     */
+    private String antiCheatResp;
+    /**
+     * 反作弊回调
+     */
+    private String antiCheatCallback;
+    /**
+     * 反作弊任务ID
+     */
+    private String antiCheatJobId;
+
 }

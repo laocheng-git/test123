@@ -39,8 +39,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="autoScoreTaskResult" column="auto_score_task_result"/>
         <result property="autoScoreRemark" column="auto_score_remark"/>
         <result property="autoScoreCallback" column="auto_score_callback"/>
+        <result property="antiCheatStatus" column="anti_cheat_status"/>
+        <result property="antiCheatReq" column="anti_cheat_req"/>
+        <result property="antiCheatResp" column="anti_cheat_resp"/>
+        <result property="antiCheatCallback" column="anti_cheat_callback"/>
+        <result property="antiCheatJobId" column="anti_cheat_job_id"/>
     </resultMap>
-
 
 
 </mapper>
