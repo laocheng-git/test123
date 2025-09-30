@@ -659,7 +659,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     }
 
     @Override
-    public void autoScore(BizCompetitionModel model) {
+    public void autoScore(BizCompetitionModelVo model) {
         Long modelId = model.getId();
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(model.getCompetitionId());
         String algorithmMethod = bizCompetitionInfoVo.getAlgorithmMethod();

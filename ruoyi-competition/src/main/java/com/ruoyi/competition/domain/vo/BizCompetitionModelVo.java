@@ -166,6 +166,9 @@ public class BizCompetitionModelVo implements Serializable {
      */
     private String modelFileRemark;
 
+
+    private String modelFileHash;
+
     /**
      * 自动评分失败原因
      */
