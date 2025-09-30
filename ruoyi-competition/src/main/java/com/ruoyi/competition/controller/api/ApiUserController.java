@@ -102,7 +102,7 @@ public class ApiUserController extends BaseController {
      * @return
      */
     @PostMapping("/submitTeamModel")
-    public R<Void> submitTeamModel(@Validated @RequestBody ApiUserReqBo.SubmitTeamModelBo bo) {
+    public R<Void> submitTeamModel(@Validated @RequestBody ApiUserReqBo.SubmitTeamModelBo bo) throws Exception {
         eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         return toAjax(competitionFacadeService.submitTeamModel(bo));
     }
@@ -113,7 +113,7 @@ public class ApiUserController extends BaseController {
      * @return
      */
     @PostMapping("/submitPersonalModel")
-    public R<Void> submitPersonalModel(@Validated @RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) {
+    public R<Void> submitPersonalModel(@Validated @RequestBody ApiUserReqBo.SubmitPersonalModelBo bo) throws Exception {
         eventPublisher.publishEvent(new SynStatusEvent(this,bo.getCompetitionId()));
         return toAjax(competitionFacadeService.submitPersonalModel(bo));
     }

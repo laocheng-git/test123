@@ -50,9 +50,9 @@ public interface IBizCompetitionModelService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) ;
+    Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) throws Exception;
 
-    Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) ;
+    Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) throws Exception;
 
     List<BizCompetitionModelVo> queryScoreList(ApiUserReqBo.ScoreBo bo);
 
@@ -70,4 +70,6 @@ public interface IBizCompetitionModelService {
     BizCompetitionModelVo queryByAntiCheatJobId(String jobId);
 
     void autoScore(BizCompetitionModelVo model);
+
+    void copyCheatSourceCode(BizCompetitionModelVo modelVo);
 }

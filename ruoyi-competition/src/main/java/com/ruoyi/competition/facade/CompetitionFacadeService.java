@@ -44,11 +44,11 @@ public class CompetitionFacadeService {
     }
 
 
-    public Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) {
+    public Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) throws Exception {
         return bizCompetitionModelService.submitTeamModel(bo);
     }
 
-    public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) {
+    public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) throws Exception {
         return bizCompetitionModelService.submitPersonalModel(bo);
     }
 

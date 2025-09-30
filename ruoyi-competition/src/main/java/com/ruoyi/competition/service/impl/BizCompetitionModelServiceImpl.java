@@ -14,7 +14,9 @@ import com.ruoyi.common.exception.ValidateParamException;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.EncryptionUtils;
 import com.ruoyi.common.utils.JsonUtils;
+import com.ruoyi.common.utils.LinuxExtractFileUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.competition.domain.BizCompetitionApply;
 import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.BizCompetitionModelBo;
@@ -36,6 +38,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.Function;
@@ -66,6 +71,13 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     private String antiCheatCallBackUrl;
     @Value("${antiCheat.compareJobUrl}")
     private String antiCheatCompareJobUrl;
+
+    @Value("${antiCheat.docker.corpusePath}")
+    private String corpusePath;
+    @Value("${antiCheat.docker.incomingPath}")
+    private String incomingPath;
+    @Value("${antiCheat.docker.tmpPath}")
+    private String anticodeCheatTmpPath;
 
     /**
      * 查询模型
@@ -181,9 +193,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     }
 
     @Override
-    public Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) {
-
-        // todo: 提交到第三方
+    public Boolean submitTeamModel(ApiUserReqBo.SubmitTeamModelBo bo) throws Exception {
 
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
@@ -220,24 +230,12 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             throw new ValidateParamException("只有队长可以提交");
         }
 
+        Long teamId = bo.getTeamId();
         String userName = bo.getUserName();
         String password = bo.getPassword();
         String modelFileUrl = bo.getModelFileUrl();
         String modelFileHash = bo.getFileHash();
 
-        // todo:根据文件下载地址
-
-        /*Long runFileUrlId = bo.getRunFileUrlId();
-        SysOssVo runFileOss = sysOssService.getById(runFileUrlId);
-        if (runFileOss == null) {
-            throw new RuntimeException("模型运行文件信息不存在");
-        }
-
-        Long sourceFileUrlId = bo.getSourceFileUrlId();
-        SysOssVo sourceFileOss = sysOssService.getById(sourceFileUrlId);
-        if (sourceFileOss == null) {
-            throw new RuntimeException("模型源代码文件信息不存在");
-        }*/
         String algorithmMethod = bizCompetitionInfoVo.getAlgorithmMethod();
         if (StringUtils.isBlank(algorithmMethod)) {
             throw new ValidateParamException("算法方法不存在");
@@ -277,10 +275,55 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String cheatJobId = null;
         // todo: 语言选择
         Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
+        Long competitionInfoId = bizCompetitionInfoVo.getId();
         // 如果提交源码 需要对源码进行反作弊校验
         if (submitSourceCode == 1L) {
-            String submissionDir = "incoming/studentA";
-            List<String> corpusDirs = Arrays.asList("corpus","corpus/assignment");
+            // 建立临时目录 temp用于存放解压文件 ， 只获取源码
+            // 解压IPFS文件路径，将源码放入到指定路径中
+            String tmpPath = anticodeCheatTmpPath + teamId+"_"+System.currentTimeMillis();
+            String competitionInfoIdStr = "competition_"+ competitionInfoId;
+            String userIdStr = "team_"+ teamId+"_"+System.currentTimeMillis();
+            String thisIncomingPath = incomingPath + competitionInfoIdStr+"/"+userIdStr;
+            String thisCorpusPath = corpusePath + competitionInfoIdStr;
+
+            log.info("递归删除 thisIncomingPath {}", incomingPath+competitionInfoIdStr);
+            FileUtils.deleteFoldersByPrefix(incomingPath+competitionInfoIdStr, "team_"+ teamId);
+            log.info("递归删除 thisCorpusPath {}", thisCorpusPath);
+            FileUtils.deleteFoldersByPrefix(thisCorpusPath, "user_"+ teamId);
+
+            // 递归创建路径
+            FileUtils.createDir(tmpPath);
+            FileUtils.createDir(thisIncomingPath);
+
+            log.info("创建CorpusPath================ {}", thisCorpusPath);
+            File corpusPath = new File(thisCorpusPath);
+            if (!corpusPath.exists()) {
+                corpusPath.mkdirs();
+            }
+
+
+
+            // 将临时目录下文件 移动到incoming目录下
+            // 1、ipfs下载文件
+            Map<String,Object> ipfsMap = downloadFileFromIPFS(modelFileHash, tmpPath);
+            File ipfsFile = (File) ipfsMap.get("ipfsFile");
+            String fileType = (String)ipfsMap.get("fileType");
+            // 2、处理压缩文件
+            File tempDir = new File(tmpPath);
+            LinuxExtractFileUtils.extractFile(ipfsFile, tempDir, fileType);
+
+            String sourceCodePath = tmpPath + "/source_code";
+            String thisIncomingPathStr = thisIncomingPath + "/source_code";
+            FileUtils.copyFolderRecursively(sourceCodePath, thisIncomingPathStr);
+
+            FileUtils.deleteFolders(tmpPath);
+            log.info("删除临时路径");
+
+            // 提交代码的目录路径
+            String submissionDir = "incoming/"+competitionInfoIdStr+"/"+userIdStr;
+            // todo: 创建incoming目录文件夹
+            // todo: 创建corpus目录文件夹， 通过后写入到目录中
+            List<String> corpusDirs = Arrays.asList("corpus/"+competitionInfoIdStr);
             AntiCheatTaskJobReq.Options options = new AntiCheatTaskJobReq.Options();
             AntiCheatTaskJobReq.Thresholds thresholds = new AntiCheatTaskJobReq.Thresholds();
             options.setThresholds(thresholds);
@@ -358,7 +401,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
     }
 
     @Override
-    public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo)  {
+    public Boolean submitPersonalModel(ApiUserReqBo.SubmitPersonalModelBo bo) throws Exception {
         BizCompetitionInfoVo bizCompetitionInfoVo = proxyCompetitionApi.queryById(bo.getCompetitionId());
         if(bizCompetitionInfoVo == null){
             throw new ValidateParamException("赛事信息不存在");
@@ -425,10 +468,55 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String cheatJobId = null;
         // todo: 语言选择
         Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
+        Long competitionInfoId = bizCompetitionInfoVo.getId();
         // 如果提交源码 需要对源码进行反作弊校验
         if (submitSourceCode == 1L) {
-            String submissionDir = "incoming/studentA";
-            List<String> corpusDirs = Arrays.asList("corpus","corpus/assignment");
+            // 建立临时目录 temp用于存放解压文件 ， 只获取源码
+            // 解压IPFS文件路径，将源码放入到指定路径中
+            String tmpPath = anticodeCheatTmpPath + userId+"_"+System.currentTimeMillis();
+            String competitionInfoIdStr = "competition_"+ competitionInfoId;
+            String userIdStr = "user_"+ userId+"_"+System.currentTimeMillis();
+            String thisIncomingPath = incomingPath + competitionInfoIdStr+"/"+userIdStr;
+            String thisCorpusPath = corpusePath + competitionInfoIdStr;
+
+            log.info("递归删除 thisIncomingPath {}", incomingPath+competitionInfoIdStr);
+            FileUtils.deleteFoldersByPrefix(incomingPath+competitionInfoIdStr, "user_"+ userId);
+            log.info("递归删除 thisCorpusPath {}", thisCorpusPath);
+            FileUtils.deleteFoldersByPrefix(thisCorpusPath, "user_"+ userId);
+
+            // 递归创建路径
+            FileUtils.createDir(tmpPath);
+            FileUtils.createDir(thisIncomingPath);
+
+            log.info("创建CorpusPath================ {}", thisCorpusPath);
+            File corpusPath = new File(thisCorpusPath);
+            if (!corpusPath.exists()) {
+                corpusPath.mkdirs();
+            }
+
+
+
+            // 将临时目录下文件 移动到incoming目录下
+            // 1、ipfs下载文件
+            Map<String,Object> ipfsMap = downloadFileFromIPFS(modelFileHash, tmpPath);
+            File ipfsFile = (File) ipfsMap.get("ipfsFile");
+            String fileType = (String)ipfsMap.get("fileType");
+            // 2、处理压缩文件
+            File tempDir = new File(tmpPath);
+            LinuxExtractFileUtils.extractFile(ipfsFile, tempDir, fileType);
+
+            String sourceCodePath = tmpPath + "/source_code";
+            String thisIncomingPathStr = thisIncomingPath + "/source_code";
+            FileUtils.copyFolderRecursively(sourceCodePath, thisIncomingPathStr);
+
+            FileUtils.deleteFolders(tmpPath);
+            log.info("删除临时路径");
+
+            // 提交代码的目录路径
+            String submissionDir = "incoming/"+competitionInfoIdStr+"/"+userIdStr;
+            // todo: 创建incoming目录文件夹
+            // todo: 创建corpus目录文件夹， 通过后写入到目录中
+            List<String> corpusDirs = Arrays.asList("corpus/"+competitionInfoIdStr);
             AntiCheatTaskJobReq.Options options = new AntiCheatTaskJobReq.Options();
             AntiCheatTaskJobReq.Thresholds thresholds = new AntiCheatTaskJobReq.Thresholds();
             options.setThresholds(thresholds);
@@ -486,7 +574,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
 
         if (insert>0) {
 
-          /*  Long modelId = model.getId();
+           /* Long modelId = model.getId();
             ForkJoinPool.commonPool().execute(()-> {
                 try {
                     ModelScoreHandler fetch = ModelScoreHandlerHolder.fetch(objByCode.getCode());
@@ -497,6 +585,39 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             });*/
         }
         return insert>0;
+    }
+
+    private Map<String, Object> downloadFileFromIPFS(String ipfsCid, String dirPath) throws Exception{
+        log.info("---------------------->>>> 1、ipfs下载文件 ---------------------->>>>");
+        IPFS ipfs = new IPFS(ipfsIp4Url);
+        // 将字符串 CID 转换为 Multihash 对象
+        Multihash fileHash = Multihash.fromBase58(ipfsCid);
+        byte[] fileData = ipfs.cat(fileHash);
+
+        String fileType = com.ruoyi.common.utils.FileUtils.getFileType(fileData);
+        log.info("检测到文件类型: {}", fileType);
+        if (fileType==null) {
+            throw new IOException("不支持的解压格式: " + fileType);
+        }
+
+        Map<String,Object> resultMap = new HashMap<>();
+        // 创建目标文件路径
+        String fileName = "template."+fileType;
+        String filePath = dirPath+fileName;
+        File ipfsFile = new File(filePath);
+
+        // 确保目录存在
+        if (!ipfsFile.getParentFile().exists()) {
+            ipfsFile.getParentFile().mkdirs();
+        }
+
+        // 将数据写入文件
+        try (FileOutputStream fos = new FileOutputStream(ipfsFile)) {
+            fos.write(fileData);
+        }
+        resultMap.put("fileType", fileType);
+        resultMap.put("ipfsFile", ipfsFile);
+        return resultMap;
     }
 
     @Override
@@ -678,5 +799,20 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
                 log.error("异步处理模型失败，modelId: {}", modelId, e);
             }
         });
+    }
+
+    @Override
+    public void copyCheatSourceCode(BizCompetitionModelVo modelVo) {
+        String antiCheatReq = modelVo.getAntiCheatReq();
+        log.info("antiCheatReq====>>> {}", antiCheatReq);
+        AntiCheatTaskJobReq antiCheatTaskJobReq = JsonUtils.parseObject(antiCheatReq, AntiCheatTaskJobReq.class);
+        log.info("antiCheatTaskJobReq====>>> {}", JsonUtils.toJsonString(antiCheatTaskJobReq));
+        String submissionDir = antiCheatTaskJobReq.getSubmission_dir();
+        String incoming = submissionDir.replace("incoming", "");
+        String sourceCodePath = incomingPath + incoming+"/source_code";
+        String targetPath = corpusePath + incoming + "/source_code";
+        FileUtils.copyFolderRecursively(sourceCodePath, targetPath);
+
+        log.info("复制源码成功至 corpus路径");
     }
 }

@@ -202,9 +202,15 @@ public class ApiCompetitionController extends BaseController {
                 bizCompetitionModelService.updateById( model);
 
                 bizCompetitionModelService.autoScore(modelVo);
+
+
+                // 将数据从incoming 赋值到 copor文件夹中一份
+                bizCompetitionModelService.copyCheatSourceCode(modelVo);
+
             } else if (AntiCheatLevelEnum.PLAGIARIZED.getCode().equals(decision)) {
                 BizCompetitionModel model = new BizCompetitionModel();
                 model.setId(modelVo.getId());
+                model.setScore(0D);
                 model.setAntiCheatStatus(AntiCheatTaskStatusEnum.FAIL.getCode());
                 model.setAntiCheatCallback(callBackData);
                 model.setAutoScoreRemark("作业有高度抄袭嫌疑");
@@ -219,8 +225,10 @@ public class ApiCompetitionController extends BaseController {
             BizCompetitionModelVo modelVo = bizCompetitionModelService.queryByAntiCheatJobId(job_id);
             BizCompetitionModel model = new BizCompetitionModel();
             model.setId(modelVo.getId());
+            model.setScore(0D);
             model.setAntiCheatStatus(AntiCheatTaskStatusEnum.FAIL.getCode());
             model.setAntiCheatCallback(callBackData);
+            model.setAutoScoreRemark(error);
             bizCompetitionModelService.updateById( model);
         }
         return R.ok();
@@ -257,6 +265,7 @@ public class ApiCompetitionController extends BaseController {
                 } else {
                     BizCompetitionModel model = new BizCompetitionModel();
                     model.setId(modelVo.getId());
+                    model.setScore(0D);
                     model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.FAIL.getCode());
                     model.setAutoScoreCallback(JsonUtils.toJsonString(taskRespVo));
                     model.setAutoScoreRemark("回调 自动评分任务失败");
@@ -272,6 +281,7 @@ public class ApiCompetitionController extends BaseController {
             }
             BizCompetitionModel model = new BizCompetitionModel();
             model.setId(modelVo.getId());
+            model.setScore(0D);
             model.setAutoScoreTaskStatus(AutoScoreTaskStatusEnums.FAIL.getCode());
             model.setAutoScoreCallback(JsonUtils.toJsonString(taskRespVo));
             model.setAutoScoreRemark("回调 自动评分任务失败");
