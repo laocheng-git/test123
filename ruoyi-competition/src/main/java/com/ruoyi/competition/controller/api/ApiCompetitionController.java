@@ -11,6 +11,7 @@ import com.ruoyi.competition.domain.BizCompetitionModel;
 import com.ruoyi.competition.domain.bo.api.ApiCompetiontionReqBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.AntiCheatCallBackStatusEnum;
+import com.ruoyi.competition.enums.AntiCheatLevelEnum;
 import com.ruoyi.competition.enums.AntiCheatTaskStatusEnum;
 import com.ruoyi.competition.enums.AutoScoreTaskStatusEnums;
 import com.ruoyi.competition.event.SynStatusEvent;
@@ -183,13 +184,32 @@ public class ApiCompetitionController extends BaseController {
                 log.error(" {}模型信息不存在", job_id);
                 return R.warn("模型信息不存在");
             }
-            BizCompetitionModel model = new BizCompetitionModel();
-            model.setId(modelVo.getId());
-            model.setAntiCheatStatus(AntiCheatTaskStatusEnum.SUCCESS.getCode());
-            model.setAntiCheatCallback(callBackData);
-            bizCompetitionModelService.updateById( model);
+            AntiCheatTaskCallBackReq.AntiCheatTaskCallBackResult results = req.getResults();
+            String decision = results.getDecision();
+            if (AntiCheatLevelEnum.CLEAN.getCode().equals( decision)) {
+                log.info("作业无抄袭嫌疑，作业id: {}", modelVo.getId());
+            } else if (AntiCheatLevelEnum.SUSPICIOUS.getCode().equals(decision)) {
+                log.warn("作业有疑似抄袭嫌疑，作业id: {}", modelVo.getId());
+            } else if (AntiCheatLevelEnum.PLAGIARIZED.getCode().equals(decision)) {
+                log.error("作业有高度抄袭嫌疑，作业id: {}", modelVo.getId());
+            }
 
-            bizCompetitionModelService.autoScore(model);
+            if (AntiCheatLevelEnum.CLEAN.getCode().equals( decision) || AntiCheatLevelEnum.SUSPICIOUS.getCode().equals(decision)) {
+                BizCompetitionModel model = new BizCompetitionModel();
+                model.setId(modelVo.getId());
+                model.setAntiCheatStatus(AntiCheatTaskStatusEnum.SUCCESS.getCode());
+                model.setAntiCheatCallback(callBackData);
+                bizCompetitionModelService.updateById( model);
+
+                bizCompetitionModelService.autoScore(modelVo);
+            } else if (AntiCheatLevelEnum.PLAGIARIZED.getCode().equals(decision)) {
+                BizCompetitionModel model = new BizCompetitionModel();
+                model.setId(modelVo.getId());
+                model.setAntiCheatStatus(AntiCheatTaskStatusEnum.FAIL.getCode());
+                model.setAntiCheatCallback(callBackData);
+                model.setAutoScoreRemark("作业有高度抄袭嫌疑");
+                bizCompetitionModelService.updateById( model);
+            }
         }
         // 失败
         else if (AntiCheatCallBackStatusEnum.FAILED.getCode().equals(req.getStatus())) {

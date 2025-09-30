@@ -69,5 +69,5 @@ public interface IBizCompetitionModelService {
 
     BizCompetitionModelVo queryByAntiCheatJobId(String jobId);
 
-    void autoScore(BizCompetitionModel model);
+    void autoScore(BizCompetitionModelVo model);
 }

@@ -279,7 +279,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
         // 如果提交源码 需要对源码进行反作弊校验
         if (submitSourceCode == 1L) {
-            String submissionDir = "incoming/studentA1";
+            String submissionDir = "incoming/studentA";
             List<String> corpusDirs = Arrays.asList("corpus","corpus/assignment");
             AntiCheatTaskJobReq.Options options = new AntiCheatTaskJobReq.Options();
             AntiCheatTaskJobReq.Thresholds thresholds = new AntiCheatTaskJobReq.Thresholds();
@@ -427,7 +427,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
         // 如果提交源码 需要对源码进行反作弊校验
         if (submitSourceCode == 1L) {
-            String submissionDir = "incoming/studentA1";
+            String submissionDir = "incoming/studentA";
             List<String> corpusDirs = Arrays.asList("corpus","corpus/assignment");
             AntiCheatTaskJobReq.Options options = new AntiCheatTaskJobReq.Options();
             AntiCheatTaskJobReq.Thresholds thresholds = new AntiCheatTaskJobReq.Thresholds();
