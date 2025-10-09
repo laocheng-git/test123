@@ -40,6 +40,11 @@ public class ApiCompetiontionReqBo {
          */
         private Long orderType=0L;
 
+        /**
+         * 开发语言
+         */
+        private String devLanguage;
+
     }
 
     @Data

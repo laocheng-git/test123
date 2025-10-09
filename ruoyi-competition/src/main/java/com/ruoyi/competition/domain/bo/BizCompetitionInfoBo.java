@@ -273,4 +273,11 @@ public class BizCompetitionInfoBo extends BaseEntity {
      */
     @NotBlank(message = "算法不能为空", groups = { AddGroup.class, EditGroup.class })
     private String algorithmMethod;
+
+
+    /**
+     * 开发语言
+     */
+    @NotBlank(message = "开发语言不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String devLanguage;
 }

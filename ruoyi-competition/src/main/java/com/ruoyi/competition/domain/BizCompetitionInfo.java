@@ -224,4 +224,9 @@ public class BizCompetitionInfo extends BaseEntity {
      */
     private String algorithmMethod;
 
+    /**
+     * 开发语言
+     */
+    private String devLanguage;
+
 }

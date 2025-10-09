@@ -255,6 +255,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         lqw.eq(bo.getApplyUserId() != null, BizCompetitionInfo::getApplyUserId, bo.getApplyUserId());
         lqw.eq(bo.getModelTypeId() != null, BizCompetitionInfo::getModelTypeId, bo.getModelTypeId());
         lqw.ge(bo.getApprovalFlag() != null, BizCompetitionInfo::getStatus, 1L);
+        lqw.ge(StringUtils.isNotBlank(bo.getDevLanguage()), BizCompetitionInfo::getDevLanguage, bo.getDevLanguage());
         return lqw;
     }
 
@@ -288,20 +289,29 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             add.setDataOssName(sysOssVo!=null?sysOssVo.getOriginalName():null);
         }
 
+        if (StringUtils.isBlank(add.getDevLanguage())) {
+            throw new ValidateParamException("请选择开发语言");
+        }
+
         NeeProcedureInfo needVo = new NeeProcedureInfo();
         Long needId = add.getNeedId();
         if (needId != null) {
             needVo = neeProcedureInfoMapper.selectById(needId);
             String demandType = needVo.getDemandType();
             if (!DemandTypeEnum.SS.getName().equals(demandType)) {
-                throw new RuntimeException("非赛事相关需求");
+                throw new ValidateParamException("非赛事相关需求");
             }
             Long demandCheckState = needVo.getDemandCheckState();
             if (!Arrays.asList(NeedStatusEnum.WAIT_ISSUE.getCode(), NeedStatusEnum.DEVELOPING.getCode()).contains(demandCheckState)) {
-                throw new RuntimeException("关联需求不存在或者状态异常");
+                throw new ValidateParamException("关联需求不存在或者状态异常");
             }
             // 校验需求是否被使用
             this.checkNeedUse(needId);
+
+            String techniqueClass = needVo.getTechniqueClass();
+            if (!add.getDevLanguage().equals(techniqueClass)) {
+                throw new ValidateParamException("开发语言不一致");
+            }
             add.setNeedJson(convertNeedJson(needVo));
             add.setNeedName(needVo!=null?needVo.getDemandName():null);
         }
@@ -379,7 +389,6 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
            throw new RuntimeException("需求已关联其他赛事");
        }
     }
-
     private void checkRepeatName(String competitionName) {
     }
 
@@ -680,6 +689,9 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
             lqw.le(BizCompetitionInfo::getPublishScopeId, secretLevel);
         }
         lqw.ge(BizCompetitionInfo::getStatus,CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode());
+        if (StringUtils.isNotBlank(bo.getDevLanguage())) {
+            lqw.like(BizCompetitionInfo::getDevLanguage, bo.getDevLanguage());
+        }
         Long orderType = bo.getOrderType();
         if (ApiCompetitionOrderTypeEnum.PUBLISH_TIME.getCode().equals(orderType)) {
             lqw.orderByDesc(BizCompetitionInfo::getCreateTime);

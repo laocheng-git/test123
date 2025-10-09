@@ -310,4 +310,9 @@ public class BizCompetitionInfoApprovalDetailVo implements Serializable {
     private String algorithmMethod;
     private String algorithmMethodName;
 
+    /**
+     * 开发语言
+     */
+    private String devLanguage;
+
 }

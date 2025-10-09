@@ -310,4 +310,5 @@ antiCheat:
     incomingPath : /app/anticodecheat_workspace/incoming/
     tmpPath: /app/anticodecheat_workspace/tmp/
   compareJobUrl: 192.168.1.203:18081/api/v1/compare-jobs
+  downReportUrl: 192.168.1.203:18081/api/v1/jobs/{jobId}/report?download=true
   callBackUrl: http://192.168.1.203:18080/api/competition/antiCheat/callBackUrl

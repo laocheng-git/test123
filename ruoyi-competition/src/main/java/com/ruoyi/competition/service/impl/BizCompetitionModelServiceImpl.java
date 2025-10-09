@@ -273,7 +273,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String cheatReq = null;
         String cheatResp = null;
         String cheatJobId = null;
-        // todo: 语言选择
+        String devLanguage = bizCompetitionInfoVo.getDevLanguage();
         Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
         Long competitionInfoId = bizCompetitionInfoVo.getId();
         // 如果提交源码 需要对源码进行反作弊校验
@@ -335,6 +335,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             antiCheatTaskJobReq.setCorpus_dirs(corpusDirs);
             antiCheatTaskJobReq.setCallback_url(antiCheatCallBackUrl);
             antiCheatTaskJobReq.setOptions( options);
+            antiCheatTaskJobReq.setLanguage(devLanguage);
             cheatReq = JsonUtils.toJsonString(antiCheatTaskJobReq);
             log.info("反作弊作业请求:{}", cheatReq);
             String cheatResult = HttpUtil.post(antiCheatCompareJobUrl, cheatReq);
@@ -466,7 +467,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
         String cheatReq = null;
         String cheatResp = null;
         String cheatJobId = null;
-        // todo: 语言选择
+        String devLanguage = bizCompetitionInfoVo.getDevLanguage();
         Long submitSourceCode = bizCompetitionInfoVo.getSubmitSourceCode();
         Long competitionInfoId = bizCompetitionInfoVo.getId();
         // 如果提交源码 需要对源码进行反作弊校验
@@ -528,6 +529,7 @@ public class BizCompetitionModelServiceImpl implements IBizCompetitionModelServi
             antiCheatTaskJobReq.setCorpus_dirs(corpusDirs);
             antiCheatTaskJobReq.setCallback_url(antiCheatCallBackUrl);
             antiCheatTaskJobReq.setOptions( options);
+            antiCheatTaskJobReq.setLanguage(devLanguage);
             cheatReq = JsonUtils.toJsonString(antiCheatTaskJobReq);
             log.info("反作弊作业请求:{}", cheatReq);
             String cheatResult = HttpUtil.post(antiCheatCompareJobUrl, cheatReq);

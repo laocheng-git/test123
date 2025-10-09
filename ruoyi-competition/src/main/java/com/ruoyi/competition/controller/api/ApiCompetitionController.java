@@ -22,6 +22,7 @@ import com.ruoyi.competition.service.IBizCompetitionTeamService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -45,6 +46,8 @@ public class ApiCompetitionController extends BaseController {
     private final IBizCompetitionModelService bizCompetitionModelService;
 
     private final ApplicationEventPublisher eventPublisher;
+    @Value("${antiCheat.downReportUrl}")
+    private String downloadReportUrl;
 
     /**
      * 赛事列表
@@ -208,12 +211,14 @@ public class ApiCompetitionController extends BaseController {
                 bizCompetitionModelService.copyCheatSourceCode(modelVo);
 
             } else if (AntiCheatLevelEnum.PLAGIARIZED.getCode().equals(decision)) {
+
+                String reportUrl = downloadReportUrl.replace("{jobId}", job_id);
                 BizCompetitionModel model = new BizCompetitionModel();
                 model.setId(modelVo.getId());
                 model.setScore(0D);
                 model.setAntiCheatStatus(AntiCheatTaskStatusEnum.FAIL.getCode());
                 model.setAntiCheatCallback(callBackData);
-                model.setAutoScoreRemark("作业有高度抄袭嫌疑");
+                model.setAutoScoreRemark("提交的作品存在作弊嫌疑，详情查看反作弊<a href='"+reportUrl+"'>检查报告</a>");
                 bizCompetitionModelService.updateById( model);
             }
         }

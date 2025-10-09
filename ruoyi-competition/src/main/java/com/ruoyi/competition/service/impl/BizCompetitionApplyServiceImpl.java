@@ -90,6 +90,7 @@ public class BizCompetitionApplyServiceImpl implements IBizCompetitionApplyServi
                 if (StringUtils.isNotBlank(jsonStr)) {
                     BizCompetitionInfoVo bizCompetitionInfoVo = JsonUtils.parseObject(jsonStr, BizCompetitionInfoVo.class);
                     vo.setCompetitionTypeName(bizCompetitionInfoVo.getTypeName());
+                    vo.setDevLanguage(bizCompetitionInfoVo.getDevLanguage());
                     vo.setNeedName(bizCompetitionInfoVo.getNeedName());
                     vo.setModelTypeName(bizCompetitionInfoVo.getModelTypeName());
                     vo.setTypeName(bizCompetitionInfoVo.getTypeName());

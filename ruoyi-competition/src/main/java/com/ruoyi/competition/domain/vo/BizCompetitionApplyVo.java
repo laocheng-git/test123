@@ -184,4 +184,9 @@ public class BizCompetitionApplyVo implements Serializable {
      */
     private Long applyUserId;
 
+    /**
+     * 开发语言
+     */
+    private String devLanguage;
+
 }
