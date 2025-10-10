@@ -410,7 +410,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         bizRelateNeedVo.setBelongField(needVo.getBelongingField());
         // 技术分类 techniqueClass
 //        bizRelateNeedVo.setTechnicalClassId(needVo.getTechniqueClass()==null?null:Long.valueOf(needVo.getTechniqueClass()));
-        bizRelateNeedVo.setTechnicalClass(needVo.getTechniqueClass());
+        bizRelateNeedVo.setTechniqueClass(needVo.getTechniqueClass());
         // 关键词
         bizRelateNeedVo.setKeyWords(needVo.getKeyWords());
 

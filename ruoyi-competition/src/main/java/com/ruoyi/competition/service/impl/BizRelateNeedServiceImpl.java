@@ -42,7 +42,7 @@ public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
             .eq(NeeProcedureInfo::getDemandType, DemandTypeEnum.SS.getName())
             .eq(NeeProcedureInfo::getUserId, LoginHelper.getUserId())
             .in(NeeProcedureInfo::getDemandCheckState, Arrays.asList(NeedStatusEnum.DEVELOPING.getCode() + "", NeedStatusEnum.WAIT_ISSUE.getCode() + ""))
-            .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName));
+            .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName, NeeProcedureInfo::getTechniqueClass));
         if (CollectionUtil.isEmpty(neeProcedureInfoVos)) {
             return Collections.emptyList();
         }
@@ -65,6 +65,7 @@ public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
             BizRelateNeedVo needVo = new BizRelateNeedVo();
             needVo.setId(item.getId());
             needVo.setName(item.getDemandName());
+            needVo.setTechniqueClass(item.getTechniqueClass());
             return needVo;
         }).collect(Collectors.toList());
     }

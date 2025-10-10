@@ -37,13 +37,9 @@ public class BizRelateNeedVo implements Serializable {
     private String belongField;
 
     /**
-     * 技术分类ID
-     */
-    private Long technicalClassId;
-    /**
      * 技术分类
      */
-    private String technicalClass;
+    private String techniqueClass;
 
     /**
      * 关键词
