@@ -12,5 +12,5 @@ import java.util.List;
 public interface IBizRelateNeedService {
 
 
-    List<BizRelateNeedVo> getNameList();
+    List<BizRelateNeedVo> getNameList(Long id);
 }

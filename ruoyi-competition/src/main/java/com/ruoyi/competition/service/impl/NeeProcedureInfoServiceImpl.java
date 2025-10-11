@@ -290,7 +290,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             }
             return npivList;
         }catch(Exception e){
-            throw new RuntimeException("获取需求列表数据异常，" + e);
+            throw new ValidateParamException("获取需求列表数据异常，" + e);
         }
     }
 
@@ -397,11 +397,11 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
     private void insertDataSetData(Long demandId, Long ossId, Long datesetType) {
         SysOssVo sysOssVo = sysOssService.getById(ossId);
         if (sysOssVo == null) {
-            throw new RuntimeException("文件信息不存在");
+            throw new ValidateParamException("文件信息不存在");
         }
         String fileType = StandardsetFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
         if (fileType == null) {
-            throw new RuntimeException("文件类型不符合要求");
+            throw new ValidateParamException("文件类型不符合要求");
         }
         NeeDataSet neeDataSet = new NeeDataSet()
             .setDemandId(demandId)
@@ -456,7 +456,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 List<Long> originalDemandIds = bo.getOriginalDemandIds();
                 if(!originalDemandIds.isEmpty()){
                     if(originalDemandIds.size() < 2){
-                        throw new RuntimeException("整合的需求数量需>=2,请重新选择。");
+                        throw new ValidateParamException("整合的需求数量需>=2,请重新选择。");
                     }
                     String result = originalDemandIds.stream()
                         .map(String::valueOf)
@@ -480,7 +480,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                     log.info("未关联任何原始需求,整合需求id: {}", demandId);
                 }
             }else{
-                throw new RuntimeException("新增整合需求异常，请联系管理员。");
+                throw new ValidateParamException("新增整合需求异常，请联系管理员。");
             }
         }else{//非需求整合
             //获取原始需求id
@@ -506,7 +506,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
             NeeProcedureInfo npi = baseMapper.selectById(demandId);
             if(npi == null){
-                throw new RuntimeException("需求信息不存在。");
+                throw new ValidateParamException("需求信息不存在。");
             }
             BeanUtils.copyProperties(npi, neeProcedureInfoBo);
             neeProcedureInfoBo.setDemandOpinion(bo.getDemandOpinion());//意见
@@ -517,7 +517,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
             NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
             NeeProcedureInfo npi = baseMapper.selectById(demandId);
             if(npi == null){
-                throw new RuntimeException("需求信息不存在。");
+                throw new ValidateParamException("需求信息不存在。");
             }
             BeanUtils.copyProperties(npi, neeProcedureInfoBo);
             neeProcedureInfoBo.setDemandOpinion(bo.getDemandOpinion());//意见
@@ -538,7 +538,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         Long demandId = bo.getId();
         List<NeeDemandDeveloperInfoBo> neeDemandDeveloperInfoBoList = bo.getChoseDevelopers();
         if(neeDemandDeveloperInfoBoList.isEmpty()){
-            throw new RuntimeException("需求开发者信息为空，请重新选择。");
+            throw new ValidateParamException("需求开发者信息为空，请重新选择。");
         }
         //开发者信息入库
         List<NeeDemandDeveloperInfo> neeDemandDeveloperInfoList = new ArrayList<>();
@@ -556,7 +556,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
         NeeProcedureInfo npi = baseMapper.selectById(demandId);
         if(npi == null){
-            throw new RuntimeException("需求信息不存在。");
+            throw new ValidateParamException("需求信息不存在。");
         }
         BeanUtils.copyProperties(npi, neeProcedureInfoBo);
         neeProcedureInfoBo.setDemandOpinion(bo.getDemandOpinion());//意见
@@ -597,7 +597,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         Boolean flag;
         NeeProcedureInfo npi = baseMapper.selectById(id);
         if(!Objects.equals(npi.getUserId(), LoginHelper.getUserId())){
-            throw new RuntimeException("非需求创建人操作，不可撤销。");
+            throw new ValidateParamException("非需求创建人操作，不可撤销。");
         }
         NeeProcedureInfoBo neeProcedureInfoBo = new NeeProcedureInfoBo();
         BeanUtils.copyProperties(npi, neeProcedureInfoBo);
@@ -670,7 +670,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 //需求下发提交处理时，应再校验一下需求状态是否撤回，如果已撤回则提示审核人员
                 NeeProcedureInfo npi1 = baseMapper.selectById(bo.getId());
                 if (Objects.equals(npi1.getDemandCheckState(), NeedStatusEnum.CANCEL_NEED.getCode())) {
-                    throw new RuntimeException("需求状态已撤回，请知悉。");
+                    throw new ValidateParamException("需求状态已撤回，请知悉。");
                 }
                 update.setDemandCheckState(NeedStatusEnum.DEVELOPING.getCode()); //开发中
                 log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.DEVELOPING.getDesc());
@@ -692,7 +692,7 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
                 log.info("当前需求ID: {}, 状态为: {}", update.getId(),NeedStatusEnum.CANCEL_NEED.getDesc());
                 break;
             default:
-                throw new RuntimeException("修改需求状态异常，请联系管理员。");
+                throw new ValidateParamException("修改需求状态异常，请联系管理员。");
         }
 //        validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
@@ -730,11 +730,11 @@ public class NeeProcedureInfoServiceImpl implements INeeProcedureInfoService {
         if (entity.getDemandFileId()!=null) {
             SysOssVo sysOssVo = sysOssService.getById(entity.getDemandFileId());
             if (sysOssVo == null) {
-                throw new RuntimeException("文件信息不存在");
+                throw new ValidateParamException("文件信息不存在");
             }
             String fileType = DemandFileTypeEnum.getValueByCode(sysOssVo.getFileSuffix());
             if (fileType == null) {
-                throw new RuntimeException("文件类型不符合要求");
+                throw new ValidateParamException("文件类型不符合要求");
             }
         }
     }

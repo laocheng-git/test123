@@ -4,11 +4,11 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.competition.domain.vo.BizRelateNeedVo;
 import com.ruoyi.competition.service.IBizRelateNeedService;
-import com.ruoyi.competition.service.INeeProcedureInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -33,9 +33,9 @@ public class BizRelateNeedController extends BaseController {
      * @return
      */
     @GetMapping("/getList")
-    public R<List<BizRelateNeedVo>> getNameList() {
+    public R<List<BizRelateNeedVo>> getNameList(@RequestParam(required = false) Long id ) {
 
-        List<BizRelateNeedVo> nameList = iBizRelateNeedService.getNameList();
+        List<BizRelateNeedVo> nameList = iBizRelateNeedService.getNameList(id);
         return R.ok(nameList);
     }
 

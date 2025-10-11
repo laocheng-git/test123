@@ -1,6 +1,7 @@
 package com.ruoyi.competition.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -240,12 +241,46 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
             "    }\n" +
             "}";
         List<QueryCondition> queryConditionList = problemToCondition.generateRequirement(question, cons);
+
+        // 处理数据value全部为”“的数据
+        boolean continueFlag = operateNullValue(queryConditionList);
+        if (!continueFlag) {
+            return Collections.emptyList();
+        }
+
         LambdaQueryWrapper<NeeSelectionModelInofBefore> lqw = new LambdaQueryWrapper<>();
         for (QueryCondition qc :queryConditionList) {
             lqw  = matchQueryConditions(lqw, qc.getField(), qc.getOp(), qc.getValue());
         }
         List<NeeSelectionModelInofBeforeVo> voList = baseMapper.selectVoList(lqw);
         return voList;
+    }
+
+    private boolean operateNullValue(List<QueryCondition> queryConditionList) {
+        if (CollectionUtil.isEmpty(queryConditionList)) {
+            return false;
+        }
+        int size = queryConditionList.size();
+        int blankNum = 0 ;
+        for (QueryCondition queryCondition : queryConditionList) {
+            String op = queryCondition.getOp();
+            Object value = queryCondition.getValue();
+            if ("contains".equals(op)) {
+                if (value == null || value.toString().isEmpty()) {
+                    blankNum ++;
+                }
+            } else if ("in".equals( op)) {
+                List<Object> values = (List<Object>) value;
+                if (CollectionUtil.isEmpty( values)) {
+                    blankNum ++;
+                }
+            }
+
+        }
+        if (size == blankNum) {
+            return false;
+        }
+        return true;
     }
 
     //匹配查询条件

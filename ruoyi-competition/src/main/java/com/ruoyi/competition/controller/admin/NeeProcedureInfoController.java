@@ -1,4 +1,4 @@
-package com.ruoyi.competition.controller.demand;
+package com.ruoyi.competition.controller.admin;
 
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -209,7 +209,7 @@ public class NeeProcedureInfoController extends BaseController {
      * 需求统计
      */
     @GetMapping("/DemandStatistics")
-    public R<NeeDemandStatisticsVo> DemandStatistics(NeeProcedureInfoBo bo) {
+    public R<NeeDemandStatisticsVo> demandStatistics(NeeProcedureInfoBo bo) {
         return R.ok(iNeeProcedureInfoService.DemandStatistics(bo));
     }
 }

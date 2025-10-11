@@ -16,7 +16,6 @@ import com.ruoyi.competition.repository.CompetitionInfoRepository;
 import com.ruoyi.competition.service.IBizRelateNeedService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -37,10 +36,11 @@ public class BizRelateNeedServiceImpl implements IBizRelateNeedService {
 
 
     @Override
-    public List<BizRelateNeedVo> getNameList() {
+    public List<BizRelateNeedVo> getNameList(Long id) {
         List<NeeProcedureInfoVo> neeProcedureInfoVos = neeProcedureInfoMapper.selectVoList(new LambdaQueryWrapper<NeeProcedureInfo>()
             .eq(NeeProcedureInfo::getDemandType, DemandTypeEnum.SS.getName())
             .eq(NeeProcedureInfo::getUserId, LoginHelper.getUserId())
+            .eq(id!=null,NeeProcedureInfo::getId, id)
             .in(NeeProcedureInfo::getDemandCheckState, Arrays.asList(NeedStatusEnum.DEVELOPING.getCode() + "", NeedStatusEnum.WAIT_ISSUE.getCode() + ""))
             .select(NeeProcedureInfo::getId, NeeProcedureInfo::getDemandName, NeeProcedureInfo::getTechniqueClass));
         if (CollectionUtil.isEmpty(neeProcedureInfoVos)) {

@@ -1,4 +1,4 @@
-package com.ruoyi.competition.controller.demand;
+package com.ruoyi.competition.controller.admin;
 
 import java.util.List;
 import java.util.Arrays;

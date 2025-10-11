@@ -1,4 +1,4 @@
-package com.ruoyi.competition.controller.demand;
+package com.ruoyi.competition.controller.admin;
 
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;

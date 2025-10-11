@@ -1,18 +1,23 @@
 package com.ruoyi.competition.config.ollama;
-import java.io.*;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.ruoyi.competition.config.QueryCondition;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.json.*;
-import com.ruoyi.competition.config.QueryCondition;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 /**
  *  问题描述转查询条件
@@ -42,13 +47,13 @@ public class ProblemToCondition {
 
             // 构造请求体
             JSONObject inputs = new JSONObject();
-            inputs.put("question", question);
-            inputs.put("cons", cons);
+            inputs.set("question", question);
+            inputs.set("cons", cons);
 
             JSONObject payload = new JSONObject();
-            payload.put("inputs", inputs);
-            payload.put("response_mode", "blocking");
-            payload.put("user", "abc-123");
+            payload.set("inputs", inputs);
+            payload.set("response_mode", "blocking");
+            payload.set("user", "abc-123");
 
             // 发送请求体
             try (OutputStream os = conn.getOutputStream()) {
