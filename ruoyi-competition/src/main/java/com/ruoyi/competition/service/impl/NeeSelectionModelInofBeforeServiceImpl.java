@@ -95,7 +95,7 @@ public class NeeSelectionModelInofBeforeServiceImpl implements INeeSelectionMode
         //获取应用的指标体系数据
         ModIndicatorSystemInfo modIndicatorSystemInfo = modIndicatorSystemInfoMapper.selectOne(new LambdaQueryWrapper<ModIndicatorSystemInfo>()
             .eq(ModIndicatorSystemInfo::getState, IndicatorSystemStatusEnum.APPLYING.getCode())
-            .last("LIMIT 1")
+            .last("limit 1")
         );
         if(modIndicatorSystemInfo == null){
             throw new RuntimeException("未查询到应用中的指标体系。");

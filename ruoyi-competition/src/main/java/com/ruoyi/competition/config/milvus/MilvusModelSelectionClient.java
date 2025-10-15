@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Floats;
 import com.ruoyi.competition.config.ollama.OllamaEmbedder;
 import com.ruoyi.competition.domain.MilvusModelSelectionOptrate;
 import com.ruoyi.competition.domain.vo.MilvusModelSelectionOptrateVo;
@@ -259,10 +260,11 @@ public class MilvusModelSelectionClient {
     public List<MilvusModelSelectionOptrateVo> search(List<Long> ids, String indicatorName, String keyword, int topk) throws Exception {
         List<MilvusModelSelectionOptrateVo> result = new ArrayList<>();
         float[] targetVectors = ollamaEmbedder.buildVectors("", keyword);
-        List<Float> targetVectorsList = new ArrayList<>(targetVectors.length);
+        List<Float> targetVectorsList = Floats.asList(targetVectors);
+       /* List<Float> targetVectorsList = new ArrayList<>(targetVectors.length);
         for (float value : targetVectors) {
             targetVectorsList.add(value);
-        }
+        }*/
         //查询条件
         String expr = "model_id in [" +
                 ids.stream()
