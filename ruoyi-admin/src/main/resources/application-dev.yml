@@ -97,7 +97,7 @@ ddioAppSecret: bB6rUZTZUrl6HPcttaJ1EgYtc6BCqqD1btkqbtK-mLEXU0a5WPOhSpPDsr2t5BZtb
 # Milvus配置
 milvus:
   ipAddr: 192.168.1.203
-  port: 19531
+  port: 19530
   collectionDemandName: demand_similarity
   collectionModelSelectionName: model_selection_similarity
   vectorDIM: 1024
