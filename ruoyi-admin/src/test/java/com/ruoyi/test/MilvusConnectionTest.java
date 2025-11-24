@@ -8,7 +8,7 @@ import io.milvus.param.collection.HasCollectionParam;
 public class MilvusConnectionTest {
 
     private static final String HOST = "192.168.1.203";
-    private static final int PORT = 19531;
+    private static final int PORT = 19530;
 
     public static void main(String[] args) {
         System.out.println("=== Milvus 连接测试 ===");
@@ -21,6 +21,7 @@ public class MilvusConnectionTest {
             // 2. 测试连接状态
             testConnection(client);
 
+//            insertDemo(client);
 
             System.out.println("✅ 所有测试通过！");
 
@@ -34,6 +35,33 @@ public class MilvusConnectionTest {
                 System.out.println("🔌 连接已关闭");
             }
         }
+    }
+
+    private static void insertDemo() {
+//        MilvusOptrate record  = new MilvusOptrate()
+//            .setDemand_id(1L)
+//            .setTitle("11223")
+//            .setDescription("234256");
+//        MilvusServiceClient client = createConnection();
+//
+//        List<InsertParam.Field> fields = new ArrayList<>();
+//        fields.add(new InsertParam.Field("demand_id", Collections.singletonList(record.getDemand_id())));
+//        fields.add(new InsertParam.Field("title", Collections.singletonList(record.getTitle())));
+//        fields.add(new InsertParam.Field("description", Collections.singletonList(record.getDescription())));
+//
+//        //获取模型数据
+//        float[] targetVectors = ollamaEmbedder.buildVectors("", record.getDescription());
+//        List<Float> targetVectorsList = new ArrayList<>(targetVectors.length);
+//        for (float value : targetVectors) {
+//            targetVectorsList.add(value);
+//        }
+//        fields.add(new InsertParam.Field("emb_doc", Collections.singletonList(targetVectorsList)));
+//        InsertParam insertParam = InsertParam.newBuilder()
+//            .withCollectionName(COLLECTION_NAME)
+//            .withFields(fields)
+//            .build();
+//        R<MutationResult> response = client.insert(insertParam);
+//        client.insert();
     }
 
     /**

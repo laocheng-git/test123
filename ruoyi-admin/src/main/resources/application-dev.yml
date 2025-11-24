@@ -105,8 +105,8 @@ milvus:
 #Ollama配置
 ollama:
   #将text转变成向量
-  ollamaBgem3: http://192.168.1.247:11435/api/embeddings
-  modelNameBge3: bge-m3
+  ollamaBgem3: http://172.16.7.203:11002/api/embeddings
+  modelNameBge3: bge-m3:latest
   #根据提示词生成对应的描述
   ollamaQianWen: http://192.168.1.218:9998/v1/chat/completions
   apiKey: EMPTY
@@ -116,7 +116,8 @@ ollama:
   problemToken: Bearer app-Vj6Nx6uEazYViYY4X1mj89ag
 dify:
   #将text转变成向量
-  bgem3Url: http://192.168.1.219:8091/bge_m3_embedding
+#  bgem3Url: http://172.16.7.203:11002/bge_m3_embedding
+  bgem3Url: http://192.168.1.210:8091/bge_m3_embedding
   bgem3Model: doc
 
 ipfs:
