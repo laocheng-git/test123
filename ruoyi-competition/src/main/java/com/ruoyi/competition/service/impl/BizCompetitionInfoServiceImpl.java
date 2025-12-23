@@ -255,7 +255,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         lqw.eq(bo.getApplyUserId() != null, BizCompetitionInfo::getApplyUserId, bo.getApplyUserId());
         lqw.eq(bo.getModelTypeId() != null, BizCompetitionInfo::getModelTypeId, bo.getModelTypeId());
         lqw.ge(bo.getApprovalFlag() != null, BizCompetitionInfo::getStatus, 1L);
-        lqw.ge(StringUtils.isNotBlank(bo.getDevLanguage()), BizCompetitionInfo::getDevLanguage, bo.getDevLanguage());
+        lqw.eq(StringUtils.isNotBlank(bo.getDevLanguage()), BizCompetitionInfo::getDevLanguage, bo.getDevLanguage());
         return lqw;
     }
 
@@ -1492,6 +1492,7 @@ public class BizCompetitionInfoServiceImpl implements IBizCompetitionInfoService
         LambdaQueryWrapper<BizCompetitionInfo> lqw = new LambdaQueryWrapper<BizCompetitionInfo>()
             .in(BizCompetitionInfo::getStatus, Arrays.asList(CompetitionStatusEnum.APPROVAL_ING.getCode(),
                 CompetitionStatusEnum.PASS.getCode(),
+                CompetitionStatusEnum.REGISTRATION_IN_PROGRESS.getCode(),
                 CompetitionStatusEnum.WAIT_FOR_REGISTRATION.getCode()
             ))
             .eq(BizCompetitionInfo::getApplyUserId, LoginHelper.getUserId())
