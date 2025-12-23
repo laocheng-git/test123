@@ -5,6 +5,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.competition.domain.BizCompetitionTeam;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
+import com.ruoyi.competition.domain.bo.api.ApiTeamUpdateBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
 import com.ruoyi.competition.domain.vo.CompetitionTeamDetailVo;
 
@@ -87,4 +88,6 @@ public interface IBizCompetitionTeamService {
     List<BizCompetitionTeam> queryLeadMeList(Long userId);
 
     Boolean updateById(BizCompetitionTeam bizCompetitionTeam);
+
+    Boolean updateMyTeamInfo(ApiTeamUpdateBo teamUpdateBo);
 }

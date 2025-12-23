@@ -18,6 +18,7 @@ import com.ruoyi.competition.domain.BizCompetitionTeamApply;
 import com.ruoyi.competition.domain.BizCompetitionTeamUser;
 import com.ruoyi.competition.domain.bo.BizCompetitionTeamBo;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
+import com.ruoyi.competition.domain.bo.api.ApiTeamUpdateBo;
 import com.ruoyi.competition.domain.vo.*;
 import com.ruoyi.competition.enums.*;
 import com.ruoyi.competition.event.LogEvent;
@@ -52,7 +53,6 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     private final BizCompetitionTeamApplyMapper bizCompetitionTeamApplyMapper;
     private final BizCompetitionApplyMapper bizCompetitionApplyMapper;
     private final BizCompetitionModelMapper bizCompetitionModelMapper;
-
     private final ApplicationEventPublisher eventPublisher;
 
     /**
@@ -655,6 +655,26 @@ public class BizCompetitionTeamServiceImpl implements IBizCompetitionTeamService
     @Override
     public Boolean updateById(BizCompetitionTeam bizCompetitionTeam) {
         return baseMapper.updateById(bizCompetitionTeam)>0;
+    }
+
+    @Override
+    public Boolean updateMyTeamInfo(ApiTeamUpdateBo teamUpdateBo) {
+        BizCompetitionTeamVo bizCompetitionTeamVo = baseMapper.selectVoById(teamUpdateBo.getId());
+        if (bizCompetitionTeamVo == null) {
+            throw new ValidateParamException("队伍不存在");
+        }
+
+        Long leaderUserId = bizCompetitionTeamVo.getLeaderUserId();
+        if (!leaderUserId.equals(LoginHelper.getUserId())) {
+            throw new ValidateParamException("只有队长才能修改队伍信息");
+        }
+        BizCompetitionTeam update = new BizCompetitionTeam();
+        update.setId(teamUpdateBo.getId());
+        update.setTeamName(teamUpdateBo.getTeamName());
+        update.setTeamDesc(teamUpdateBo.getTeamDesc());
+        update.setUpdateBy(LoginHelper.getUsername());
+        update.setUpdateTime(new Date());
+        return baseMapper.updateById(update)>0;
     }
 
     /**

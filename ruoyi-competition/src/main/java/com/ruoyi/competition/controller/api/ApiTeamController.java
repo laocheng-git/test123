@@ -3,6 +3,7 @@ package com.ruoyi.competition.controller.api;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.competition.domain.bo.api.ApiTeamReqBo;
+import com.ruoyi.competition.domain.bo.api.ApiTeamUpdateBo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamApplyVo;
 import com.ruoyi.competition.domain.vo.BizCompetitionTeamVo;
 import com.ruoyi.competition.facade.CompetitionFacadeService;
@@ -45,6 +46,15 @@ public class ApiTeamController extends BaseController {
         return R.ok(teamService.myLeaderTeamList());
     }
 
+
+    /**
+     * 队伍基本信息编辑
+     * @return
+     */
+    @PostMapping("/updateMyTeamInfo")
+    public R<Boolean> updateMyTeamInfo(@RequestBody ApiTeamUpdateBo bo) {
+        return R.ok(teamService.updateMyTeamInfo(bo));
+    }
 
     /**
      * 队伍详情
