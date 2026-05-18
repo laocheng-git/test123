@@ -43,6 +43,7 @@ public class BizCommentLikeController extends BaseController {
     // @SaCheckPermission("competition:commentLike:list")
     @GetMapping("/list")
     public TableDataInfo<BizCommentLikeVo> list(BizCommentLikeBo bo, PageQuery pageQuery) {
+        //查看评论点赞列表
         return iBizCommentLikeService.queryPageList(bo, pageQuery);
     }
 
